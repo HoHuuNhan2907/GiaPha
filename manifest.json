@@ -1,0 +1,15 @@
+{
+  "name": "Gia Phả Họ Hồ",
+  "short_name": "Gia Phả",
+  "start_url": "index_mobile.html",
+  "display": "standalone",
+  "background_color": "#0d0f1a",
+  "theme_color": "#0d0f1a",
+  "icons": [
+    {
+      "src": "app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
