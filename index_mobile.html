@@ -209,6 +209,7 @@
     <header id="header">
         <h1>🏮 Gia Phả</h1>
         <div id="header-actions">
+            <button class="btn btn-ghost" id="btn-export-xml">💾</button>
             <button class="btn btn-ghost" id="btn-reload-xml">📂</button>
             <button class="btn btn-ghost" id="btn-load-all">📚</button>
             <select id="theme-selector" class="btn btn-ghost" style="width: auto;">
@@ -297,6 +298,26 @@
         }
         async function clearDB() { await db.xmlData.clear(); await db.extFamilies.clear(); await db.ngayKyDo.clear(); }
 
+        async function exportXML() {
+            if (!xmlDoc) return showToast('Chưa có dữ liệu để xuất');
+            const ser = new XMLSerializer();
+            let xmlText = ser.serializeToString(xmlDoc);
+            
+            // Format XML (tùy chọn)
+            xmlText = xmlText.replace(/></g, '>\n<');
+
+            const blob = new Blob([xmlText], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'GiaPha_Export.xml';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất file XML');
+        }
+
         /* --- APP LOGIC --- */
         let xmlDoc = null, extFamiliesDoc = null, ngayKyDoDoc = null;
         let selectedNode = null;
@@ -318,6 +339,7 @@
             document.getElementById('btn-open-file').onclick = () => document.getElementById('file-input').click();
             document.getElementById('btn-open-all-files').onclick = () => document.getElementById('file-input-all').click();
             document.getElementById('btn-reload-xml').onclick = () => document.getElementById('file-input-reload').click();
+            document.getElementById('btn-export-xml').onclick = exportXML;
             
             document.getElementById('file-input').onchange = e => e.target.files[0] && loadFile(e.target.files[0]);
             document.getElementById('file-input-reload').onchange = e => e.target.files[0] && loadFile(e.target.files[0]);
