@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <meta name="format-detection" content="telephone=no"/>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0d0f1a">
+    <link rel="apple-touch-icon" href="app_icon.png">
+    <link rel="icon" type="image/png" href="app_icon.png">
+    <link rel="manifest" href="manifest.json">
+    <title>Gia Phả Họ Hồ - Mobile</title>
+    <!-- Dexie.js for IndexedDB -->
+    <script src="https://cdn.jsdelivr.net/npm/dexie@3/dist/dexie.min.js"></script>
+    <style>
+        /* CSS GỐC TỪ style.css + TỐI ƯU MOBILE */
+        :root {
+            --bg-deep: #0d0f1a;
+            --bg-panel: #141728;
+            --bg-card: #1c2040;
+            --bg-hover: #252b50;
+            --accent: #c9a96e;
+            --accent-light: #e8c97a;
+            --accent-glow: rgba(201,169,110,0.18);
+            --gold-dark: #7a5c20;
+            --red-clan: #a83232;
+            --text-primary: #f0e8d8;
+            --text-muted: #8a8fa8;
+            --text-dim: #555b7a;
+            --border: rgba(201,169,110,0.2);
+            --border-hover: rgba(201,169,110,0.5);
+            --shadow: 0 4px 24px rgba(0,0,0,0.5);
+            --radius: 10px;
+            --transition: 0.22s cubic-bezier(.4,0,.2,1);
+        }
+
+        body[data-theme='light'] {
+            --bg-deep: #f7f8fb; --bg-panel: #ffffff; --bg-card: #ffffff; --bg-hover: #eef2f8;
+            --accent: #1a5fb4; --accent-light: #4a8dd8; --accent-glow: rgba(26,95,180,0.18);
+            --gold-dark: #517093; --text-primary: #1f2a3a; --text-muted: #61748c;
+            --text-dim: #8a97aa; --border: rgba(26,95,180,0.25); --border-hover: rgba(26,95,180,0.5);
+            --shadow: 0 4px 24px rgba(0,0,0,0.12);
+        }
+
+        body[data-theme='sepia'] {
+            --bg-deep: #f4ece2; --bg-panel: #fff8ed; --bg-card: #fff8ed; --bg-hover: #ffefe2;
+            --accent: #8b5e3c; --accent-light: #b08559; --accent-glow: rgba(139,94,60,0.2);
+            --gold-dark: #a17045; --text-primary: #3b2f28; --text-muted: #6b5b4d;
+            --text-dim: #8d7968; --border: rgba(139,94,60,0.2); --border-hover: rgba(139,94,60,0.5);
+            --shadow: 0 4px 24px rgba(0,0,0,0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+        body {
+            font-family: 'Segoe UI', 'Be Vietnam Pro', Arial, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #header {
+            background: linear-gradient(135deg, #1a0a00 0%, #2d1a00 40%, #1a0a00 100%);
+            border-bottom: 2px solid var(--accent);
+            padding: 0 16px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        #header h1 { font-size: 1.1rem; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+
+        #header-actions { display: flex; gap: 6px; }
+        .btn {
+            border: none; cursor: pointer; padding: 6px 12px; border-radius: 8px;
+            font-size: 0.75rem; font-weight: 600; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--accent), var(--gold-dark)); color: #1a0a00; }
+        .btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+        .btn-danger { background: rgba(168,50,50,0.2); color: #e06060; border: 1px solid rgba(168,50,50,0.4); }
+
+        #main-content {
+            display: flex;
+            height: calc(100vh - 60px);
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #tree-panel {
+            width: 100%;
+            background: var(--bg-panel);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        #detail-panel {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-deep);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 50;
+            overflow-y: auto;
+        }
+
+        body.show-detail #tree-panel { transform: translateX(-100%); }
+        body.show-detail #detail-panel { transform: translateX(0); }
+
+        #tree-header { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+        #search-input {
+            width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+            background: var(--bg-card); color: var(--text-primary); font-size: 16px; 
+        }
+
+        #tree-container { flex: 1; overflow-y: auto; padding: 10px; }
+        .tree-item { padding: 8px; border-radius: 8px; display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .tree-item.selected { background: var(--accent-glow); border: 1px solid var(--border-hover); }
+        .member-name { font-size: 0.9rem; flex: 1; }
+        .gen-badge { font-size: 0.6rem; padding: 2px 5px; border-radius: 4px; background: var(--gold-dark); color: white; }
+
+        #detail-content { padding: 16px; }
+        .profile-card-mobile {
+            background: var(--bg-card); border-radius: 16px; padding: 16px; margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+        .profile-name { font-size: 1.4rem; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+        .profile-avatar { width: 100px; height: 130px; border-radius: 8px; object-fit: cover; margin-bottom: 12px; }
+
+        /* Nút quay lại trên mobile */
+        #btn-back-tree {
+            display: none;
+            position: fixed; bottom: 20px; right: 20px;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--accent); color: #000;
+            border: none; font-size: 1.5rem; z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            align-items: center; justify-content: center;
+        }
+        body.show-detail #btn-back-tree { display: flex; }
+
+        /* Overlay khi chưa có file */
+        #load-overlay {
+            position: fixed; inset: 0; background: var(--bg-deep);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000; padding: 20px; text-align: center;
+        }
+        .drop-zone { border: 2px dashed var(--border); padding: 30px; border-radius: 20px; margin-top: 20px; width: 100%; }
+
+        /* Styles cho modal */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            display: none; align-items: center; justify-content: center; z-index: 500;
+            padding: 16px;
+        }
+        .modal-content {
+            background: var(--bg-panel); border-radius: 20px; padding: 20px;
+            width: 100%; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border);
+        }
+        .modal-form-group { margin-bottom: 12px; }
+        .modal-form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+        input, select, textarea {
+            width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg-card); color: var(--text-primary); outline: none; font-size: 16px;
+        }
+
+        .toggle-btn { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+        .toggle-btn.collapsed { transform: rotate(-90deg); }
+        .tree-children { margin-left: 16px; border-left: 1px dashed var(--border); padding-left: 8px; }
+        .tree-children.hidden { display: none; }
+
+        /* RESIZER */
+        #resizer {
+            width: 6px;
+            background: var(--border);
+            cursor: ew-resize;
+            transition: background 0.2s;
+            flex-shrink: 0;
+            z-index: 60;
+            display: none;
+            position: relative;
+        }
+        #resizer::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0; left: -4px; right: -4px;
+        }
+        #resizer:hover, #resizer.active {
+            background: var(--accent);
+        }
+
+        @media (min-width: 768px) {
+            #main-content { position: static; display: flex; }
+            #tree-panel { 
+                width: 340px; 
+                min-width: 240px; 
+                max-width: 75%; 
+                transform: none !important; 
+                flex-shrink: 0;
+            }
+            #resizer { display: block; }
+            #detail-panel { 
+                position: static; 
+                flex: 1; 
+                transform: none !important; 
+                min-width: 0;
+            }
+            #btn-back-tree { display: none !important; }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <!-- XML LOAD OVERLAY -->
+    <div id="load-overlay">
+        <div style="font-size:3rem;">📜</div>
+        <h2 style="margin: 10px 0;">Gia Phả Portable</h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Vui lòng mở file XML để bắt đầu.</p>
+        <div class="drop-zone" id="drop-zone">
+            <div style="font-size:3rem; margin-bottom:1rem;">📂</div>
+            <button class="btn btn-primary" id="btn-open-file">📂 Chọn GiaPha.xml</button>
+            <button class="btn btn-ghost" id="btn-open-all-files" style="margin-top: 10px;">📚 Load tất cả XML</button>
+            <button class="btn btn-primary" id="btn-fetch-server" style="margin-top: 10px; display: none;">🔄 Tự động tải từ máy chủ</button>
+        </div>
+        <input type="file" id="file-input" accept=".xml" style="display:none;">
+        <input type="file" id="file-input-reload" accept=".xml" style="display:none;">
+        <input type="file" id="file-input-ext" accept=".xml" multiple style="display:none;">
+        <input type="file" id="file-input-all" accept=".xml" multiple style="display:none;">
+    </div>
+
+    <!-- HEADER -->
+    <header id="header">
+        <h1>🏮 Gia Phả</h1>
+        <div id="header-actions">
+            <button class="btn btn-ghost" id="btn-refresh-data" title="Làm mới dữ liệu từ server / Xóa cache">🔄</button>
+            <button class="btn btn-ghost" id="btn-export-xml" title="Xuất XML">💾</button>
+            <button class="btn btn-ghost" id="btn-reload-xml" title="Chọn file XML">📂</button>
+            <button class="btn btn-ghost" id="btn-load-all" title="Nạp toàn bộ XML">📚</button>
+            <select id="theme-selector" class="btn btn-ghost" style="width: auto;">
+                <option value="default">🌙</option>
+                <option value="light">☀️</option>
+                <option value="sepia">📖</option>
+            </select>
+        </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main id="main-content">
+        <div id="tree-panel">
+            <div id="tree-header">
+                <input type="text" id="search-input" placeholder="Tìm thành viên...">
+                <div style="display: flex; gap: 8px; font-size: 0.7rem; color: var(--text-muted);">
+                    <div id="stat-total">Tổng: 0</div>
+                    <div id="stat-gen">Đời: 0</div>
+                    <select id="filter-gen" style="padding: 2px; width: auto; font-size: 0.7rem;">
+                        <option value="all">Tất cả đời</option>
+                    </select>
+                </div>
+            </div>
+            <div id="tree-container"></div>
+        </div>
+
+        <!-- RESIZER -->
+        <div id="resizer" title="Kéo để thay đổi độ rộng cây gia phả"></div>
+
+        <div id="detail-panel">
+            <div id="detail-empty" style="text-align:center; padding: 40px; color: var(--text-dim);">
+                <div style="font-size:3rem;">👤</div>
+                <p>Chọn một người để xem chi tiết</p>
+            </div>
+            <div id="detail-content" style="display:none;"></div>
+        </div>
+    </main>
+
+    <button id="btn-back-tree">⬅️</button>
+
+    <!-- MODALS (Sửa/Thêm) -->
+    <div id="modal-overlay" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title" style="margin-bottom: 15px; color: var(--accent);">✏️ Thành viên</h3>
+            <div class="modal-form-group">
+                <label>Họ và tên *</label>
+                <input type="text" id="f-name" />
+            </div>
+            <div class="modal-form-group">
+                <label>Vợ / Chồng</label>
+                <input type="text" id="f-vochong" />
+            </div>
+            <div class="modal-form-group">
+                <label>Ghi chú</label>
+                <textarea id="f-note" rows="3"></textarea>
+            </div>
+            <div class="modal-form-group">
+                <label>Đường dẫn ảnh</label>
+                <input type="text" id="f-anh" />
+            </div>
+            <div class="modal-actions" style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn btn-ghost" id="btn-modal-cancel" style="flex:1">Hủy</button>
+                <button class="btn btn-primary" id="btn-modal-save" style="flex:1">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" style="position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--bg-card); padding:10px 20px; border-radius:10px; border-left:4px solid var(--accent); display:none; z-index:2000; box-shadow: var(--shadow);"></div>
+
+    <script>
+        /* --- DB LOGIC --- */
+        const db = new Dexie('GiaPhaDB_Mobile');
+        db.version(1).stores({ xmlData: 'id', extFamilies: 'id', ngayKyDo: 'id' });
+
+        async function saveXmlToDB(xmlDoc, type) {
+            const ser = new XMLSerializer();
+            const xmlText = ser.serializeToString(xmlDoc);
+            await db[type].put({ id: 1, xmlText, lastModified: new Date().toISOString() });
+        }
+
+        async function loadXmlFromDB(type) {
+            const record = await db[type].get(1);
+            if (record) {
+                const doc = new DOMParser().parseFromString(record.xmlText, 'application/xml');
+                return doc.querySelector('parsererror') ? null : doc;
+            }
+            return null;
+        }
+        async function clearDB() { await db.xmlData.clear(); await db.extFamilies.clear(); await db.ngayKyDo.clear(); }
+
+        async function exportXML() {
+            if (!xmlDoc) return showToast('Chưa có dữ liệu để xuất');
+            const ser = new XMLSerializer();
+            let xmlText = ser.serializeToString(xmlDoc);
+            
+            // Format XML
+            xmlText = xmlText.replace(/></g, '>\n<');
+
+            const blob = new Blob([xmlText], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'GiaPha_Export.xml';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất file XML');
+        }
+
+        /* --- APP LOGIC --- */
+        let xmlDoc = null, extFamiliesDoc = null, ngayKyDoDoc = null;
+        let selectedNode = null;
+        const elements = {
+            treeContainer: document.getElementById('tree-container'),
+            detailContent: document.getElementById('detail-content'),
+            detailEmpty: document.getElementById('detail-empty'),
+            loadOverlay: document.getElementById('load-overlay'),
+            searchInput: document.getElementById('search-input'),
+            filterGen: document.getElementById('filter-gen')
+        };
+
+        // Hàm nạp tự động file XML từ server chống cache
+        async function autoFetchXml(showNotify = false) {
+            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+            if (!isHttp) {
+                if (showNotify) showToast('Chạy qua file:// cục bộ, vui lòng dùng nút 📚 để chọn file XML');
+                return false;
+            }
+
+            const loadDoc = async (filename) => {
+                try {
+                    const url = new URL(filename + '?v=' + Date.now(), window.location.href);
+                    const resp = await fetch(url.href, { cache: 'no-store' });
+                    if (!resp.ok) return null;
+                    const text = await resp.text();
+                    const doc = new DOMParser().parseFromString(text, 'application/xml');
+                    if (doc.querySelector('parsererror')) return null;
+                    return doc;
+                } catch (e) {
+                    return null;
+                }
+            };
+
+            try {
+                let updated = false;
+                const gDoc = await loadDoc('GiaPha.xml');
+                if (gDoc) {
+                    xmlDoc = gDoc;
+                    await saveXmlToDB(xmlDoc, 'xmlData');
+                    updated = true;
+                }
+
+                const eDoc = await loadDoc('Ext_Familys.xml');
+                if (eDoc) {
+                    extFamiliesDoc = eDoc;
+                    await saveXmlToDB(extFamiliesDoc, 'extFamilies');
+                    updated = true;
+                }
+
+                const nDoc = await loadDoc('NgayKyDo.xml');
+                if (nDoc) {
+                    ngayKyDoDoc = nDoc;
+                    await saveXmlToDB(ngayKyDoDoc, 'ngayKyDo');
+                    updated = true;
+                }
+
+                if (updated) {
+                    initApp();
+                    if (showNotify) showToast('✅ Đã cập nhật dữ liệu mới nhất từ server!');
+                    return true;
+                } else {
+                    if (showNotify) showToast('Không tìm thấy file XML trên server', 'error');
+                    return false;
+                }
+            } catch (err) {
+                if (showNotify) showToast('Lỗi khi tải dữ liệu từ server', 'error');
+                return false;
+            }
+        }
+
+        async function init() {
+            const theme = localStorage.getItem('GiaPhaTheme') || 'default';
+            setTheme(theme);
+            document.getElementById('theme-selector').value = theme;
+            document.getElementById('theme-selector').onchange = (e) => setTheme(e.target.value);
+
+            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+            if (isHttp) {
+                const btnServer = document.getElementById('btn-fetch-server');
+                if (btnServer) {
+                    btnServer.style.display = 'inline-block';
+                    btnServer.onclick = () => autoFetchXml(true);
+                }
+            }
+
+            document.getElementById('btn-open-file').onclick = () => document.getElementById('file-input').click();
+            document.getElementById('btn-open-all-files').onclick = () => document.getElementById('file-input-all').click();
+            document.getElementById('btn-reload-xml').onclick = () => document.getElementById('file-input-reload').click();
+            document.getElementById('btn-load-all').onclick = () => document.getElementById('file-input-all').click();
+            document.getElementById('btn-export-xml').onclick = exportXML;
+            
+            document.getElementById('btn-refresh-data').onclick = async () => {
+                showToast('Đang làm mới dữ liệu...');
+                const success = await autoFetchXml(true);
+                if (!success && !isHttp) {
+                    if (confirm('Bạn đang mở dạng offline (file://). Bạn có muốn xóa dữ liệu đã lưu để chọn lại các file XML mới không?')) {
+                        await clearDB();
+                        location.reload();
+                    }
+                }
+            };
+            
+            document.getElementById('file-input').onchange = e => e.target.files[0] && loadFile(e.target.files[0]);
+            document.getElementById('file-input-reload').onchange = e => e.target.files[0] && loadFile(e.target.files[0]);
+            document.getElementById('file-input-all').onchange = e => e.target.files.length && loadMultipleFiles(Array.from(e.target.files));
+            
+            elements.searchInput.oninput = (e) => renderTree(e.target.value);
+            elements.filterGen.onchange = () => renderTree(elements.searchInput.value);
+            
+            document.getElementById('btn-back-tree').onclick = () => document.body.classList.remove('show-detail');
+            document.getElementById('btn-modal-cancel').onclick = () => document.getElementById('modal-overlay').style.display='none';
+            document.getElementById('btn-modal-save').onclick = handleModalSave;
+
+            setupResizer();
+
+            // 1. Tải từ DB nếu có
+            xmlDoc = await loadXmlFromDB('xmlData');
+            extFamiliesDoc = await loadXmlFromDB('extFamilies');
+            ngayKyDoDoc = await loadXmlFromDB('ngayKyDo');
+            if (xmlDoc) initApp();
+
+            // 2. Nếu đang chạy qua server HTTP/HTTPS, tự động cập nhật ngầm dữ liệu mới nhất
+            if (isHttp) {
+                autoFetchXml(false).then(loaded => {
+                    if (loaded && !xmlDoc) initApp();
+                });
+            }
+        }
+
+        function setTheme(theme) {
+            if (theme === 'default') document.body.removeAttribute('data-theme');
+            else document.body.setAttribute('data-theme', theme);
+            localStorage.setItem('GiaPhaTheme', theme);
+        }
+
+        async function loadFile(file) {
+            const text = await file.text();
+            const doc = new DOMParser().parseFromString(text, 'application/xml');
+            if (doc.querySelector('parsererror')) return showToast('XML không hợp lệ', 'error');
+            xmlDoc = doc;
+            await saveXmlToDB(xmlDoc, 'xmlData');
+            initApp();
+        }
+
+        async function loadMultipleFiles(files) {
+            for (const f of files) {
+                const text = await f.text();
+                const doc = new DOMParser().parseFromString(text, 'application/xml');
+                if (doc.querySelector('parsererror')) continue;
+                const name = f.name.toLowerCase();
+                if (name.includes('giapha')) { xmlDoc = doc; await saveXmlToDB(doc, 'xmlData'); }
+                else if (name.includes('ext_famil')) { extFamiliesDoc = doc; await saveXmlToDB(doc, 'extFamilies'); }
+                else if (name.includes('ngaykydo')) { ngayKyDoDoc = doc; await saveXmlToDB(doc, 'ngayKyDo'); }
+            }
+            if (xmlDoc) initApp();
+            showToast('Đã load dữ liệu thành công');
+        }
+
+        function initApp() {
+            elements.loadOverlay.style.display = 'none';
+            renderTree();
+            updateStats();
+        }
+
+        function updateStats() {
+            let total = 0, maxGen = 0;
+            function walk(el) {
+                for (const ch of el.children) {
+                    if (/^F\d+$/.test(ch.tagName)) {
+                        total++;
+                        maxGen = Math.max(maxGen, parseInt(ch.tagName.slice(1)));
+                        walk(ch);
+                    }
+                }
+            }
+            if (!xmlDoc) return;
+            walk(xmlDoc.documentElement);
+            document.getElementById('stat-total').textContent = 'Tổng: ' + total;
+            document.getElementById('stat-gen').textContent = 'Đời: ' + maxGen;
+            
+            elements.filterGen.innerHTML = '<option value="all">Tất cả đời</option>';
+            for (let i=0; i<=maxGen; i++) {
+                const opt = document.createElement('option'); opt.value = i; opt.textContent = 'F' + i;
+                elements.filterGen.appendChild(opt);
+            }
+        }
+
+        function normalizeValue(str) {
+            return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+        }
+
+        function getExtFamilyInfo(memberName) {
+            if (!extFamiliesDoc) return null;
+            const needle = normalizeValue(memberName);
+            const families = [...extFamiliesDoc.querySelectorAll('Family')];
+            let familyEl = families.find(f => normalizeValue(f.getAttribute('Name')) === needle);
+            if (!familyEl) {
+                familyEl = families.find(f => [...f.querySelectorAll('Nguoi')].some(n => normalizeValue(n.getAttribute('Name')) === needle));
+            }
+            if (!familyEl) return null;
+            const collect = (el) => {
+                const arr = [];
+                for (const n of el.children) {
+                    if (n.tagName !== 'Nguoi') continue;
+                    arr.push({
+                        id: n.getAttribute('ID'), name: n.getAttribute('Name'), relation: n.getAttribute('quanHe'),
+                        voChong: n.getAttribute('Vochong'), children: collect(n)
+                    });
+                }
+                return arr;
+            };
+            return { familyName: familyEl.getAttribute('Name'), members: collect(familyEl) };
+        }
+
+        function getNgayKyDoInfo(name, voChong) {
+            if (!ngayKyDoDoc) return [];
+            const results = [];
+            const searchNames = [normalizeValue(name)];
+            if (voChong) searchNames.push(normalizeValue(voChong));
+            // Tự động tìm cả trường hợp "Vợ + Tên" (ví dụ: Vợ Hồ Hữu Thi)
+            const wifePattern = normalizeValue("Vợ " + name);
+            if (!searchNames.includes(wifePattern)) searchNames.push(wifePattern);
+            
+            const people = [...ngayKyDoDoc.querySelectorAll('Nguoi')];
+            people.forEach(p => {
+                const ten = normalizeValue(p.getAttribute('Ten'));
+                const tenBa = normalizeValue(p.getAttribute('TenBa'));
+                if (searchNames.includes(ten) || searchNames.includes(tenBa)) {
+                    results.push({
+                        ten: p.getAttribute('Ten'),
+                        ngay: p.getAttribute('Ngay'), thang: p.getAttribute('Thang'),
+                        note: p.textContent.trim()
+                    });
+                }
+            });
+            return results;
+        }
+
+        function elToPtr(el) {
+            if (!xmlDoc || el === xmlDoc.documentElement) return '__root__';
+            const parts = []; let cur = el;
+            while (cur && cur !== xmlDoc.documentElement) {
+                const idx = [...cur.parentNode.children].indexOf(cur);
+                parts.unshift(idx); cur = cur.parentNode;
+            }
+            return parts.join('-');
+        }
+
+        function renderTree(filterText = '') {
+            elements.treeContainer.innerHTML = '';
+            const query = normalizeValue(filterText);
+            const genFilter = elements.filterGen.value;
+            if (!xmlDoc) return;
+
+            function buildNode(el, container) {
+                const tag = el.tagName;
+                if (!/^F\d+$/.test(tag)) return false;
+                const name = el.getAttribute('Name') || '';
+                const gen = parseInt(tag.slice(1));
+                const matchesText = !query || normalizeValue(name).includes(query) || normalizeValue(el.getAttribute('VoChong')).includes(query);
+                const matchesGen = genFilter === 'all' || gen === parseInt(genFilter);
+                
+                const hasVisibleChild = [...el.children].some(c => buildNode(c, document.createElement('div')));
+                if (!(matchesText && matchesGen) && !hasVisibleChild) return false;
+
+                const nodeDiv = document.createElement('div'); nodeDiv.className = 'tree-node';
+                const itemDiv = document.createElement('div'); itemDiv.className = 'tree-item';
+                itemDiv.dataset.ptr = elToPtr(el);
+                if (selectedNode === el) itemDiv.classList.add('selected');
+
+                const children = [...el.children].filter(c => /^F\d+$/.test(c.tagName));
+                if (children.length) {
+                    const tog = document.createElement('div'); tog.className = 'toggle-btn'; tog.innerHTML = '▼';
+                    tog.onclick = (e) => { e.stopPropagation(); nodeDiv.querySelector('.tree-children').classList.toggle('hidden'); tog.classList.toggle('collapsed'); };
+                    itemDiv.appendChild(tog);
+                } else itemDiv.appendChild(document.createElement('div')).className = 'toggle-btn';
+
+                const badge = document.createElement('div'); badge.className = 'gen-badge'; badge.textContent = 'F' + gen; itemDiv.appendChild(badge);
+                const nameEl = document.createElement('div'); nameEl.className = 'member-name'; nameEl.textContent = name; itemDiv.appendChild(nameEl);
+                
+                itemDiv.onclick = () => {
+                    selectedNode = el;
+                    document.querySelectorAll('.tree-item').forEach(i => i.classList.remove('selected'));
+                    itemDiv.classList.add('selected');
+                    renderDetail(el);
+                    if (window.innerWidth <= 768) document.body.classList.add('show-detail');
+                };
+                nodeDiv.appendChild(itemDiv);
+                if (children.length) {
+                    const cDiv = document.createElement('div'); cDiv.className = 'tree-children';
+                    if (gen >= 5 && !query) cDiv.classList.add('hidden');
+                    children.forEach(c => buildNode(c, cDiv));
+                    nodeDiv.appendChild(cDiv);
+                }
+                container.appendChild(nodeDiv);
+                return true;
+            }
+            for (const child of xmlDoc.documentElement.children) buildNode(child, elements.treeContainer);
+        }
+
+        function renderDetail(el) {
+            elements.detailEmpty.style.display = 'none';
+            elements.detailContent.style.display = 'block';
+            const name = el.getAttribute('Name'), gen = el.tagName, vochong = el.getAttribute('VoChong'), note = el.getAttribute('Note'), anh = el.getAttribute('path_anh');
+
+            let html = `
+                <div class="profile-card-mobile">
+                    ${anh ? `<img src="${anh}" class="profile-avatar" onerror="this.src='https://via.placeholder.com/100x130?text=👤'">` : ''}
+                    <div class="profile-name">${name}</div>
+                    <div class="profile-gen">Thế hệ: ${gen}</div>
+                    ${vochong ? `<div style="margin-top:8px;"><b>Vợ/Chồng:</b> ${vochong}</div>` : ''}
+                    ${note ? `<div style="margin-top:10px; background:rgba(0,0,0,0.05); padding:10px; border-left:3px solid var(--accent); white-space:pre-wrap; font-size:0.85rem;">${note}</div>` : ''}
+                    <div style="display:flex; gap:8px; margin-top:15px;">
+                        <button class="btn btn-primary btn-sm" onclick="openEditModal()">✏️ Sửa</button>
+                        <button class="btn btn-ghost btn-sm" onclick="addChild()">➕ Thêm con</button>
+                    </div>
+                </div>
+            `;
+
+            const kydo = getNgayKyDoInfo(name, vochong);
+            if (kydo.length > 0) {
+                html += `<div style="margin: 15px 0; border: 1px solid var(--accent); padding: 10px; border-radius: 12px; background: rgba(201,169,110,0.05);">
+                    <h4 style="color:var(--accent); font-size:0.9rem; margin-bottom:8px;">🕯️ Ngày kỵ giỗ</h4>`;
+                kydo.forEach(k => { html += `<div style="font-size:0.8rem; margin-bottom:4px;"><b>${k.ten}</b>: Ngày ${k.ngay}/${k.thang} (Âm lịch) ${k.note ? `<br><i>${k.note}</i>` : ''}</div>`; });
+                html += `</div>`;
+            }
+
+            const ext = getExtFamilyInfo(name);
+            if (ext) {
+                html += `<div style="margin: 15px 0; border: 1px solid var(--border); padding: 12px; border-radius: 12px;">
+                    <h4 style="color:var(--accent); font-size:0.9rem; margin-bottom:8px;">👪 Gia đình bên vợ/chồng (${ext.familyName})</h4>`;
+                const renderExt = (nodes) => {
+                    let h = '<div style="margin-left:10px; border-left:1px dashed var(--border); padding-left:10px;">';
+                    nodes.forEach(n => {
+                        h += `<div style="font-size:0.8rem; margin:5px 0;"><b>${n.name}</b> (${n.relation || ''}) ${n.voChong ? ` · ${n.voChong}` : ''}</div>`;
+                        if (n.children.length) h += renderExt(n.children);
+                    });
+                    return h + '</div>';
+                };
+                html += renderExt(ext.members) + `</div>`;
+            }
+
+            const children = [...el.children].filter(c => /^F\d+$/.test(c.tagName));
+            if (children.length) {
+                html += `<h4 style="margin: 20px 0 10px; color: var(--accent); font-size:1rem;">Con cháu (${children.length})</h4>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">`;
+                children.forEach(c => { html += `<div class="tree-item" style="border:1px solid var(--border); padding:10px; border-radius:10px;" onclick="scrollToMember('${elToPtr(c)}')"><span class="gen-badge">${c.tagName}</span><span style="font-size:0.8rem;">${c.getAttribute('Name')}</span></div>`; });
+                html += `</div>`;
+            }
+            elements.detailContent.innerHTML = html;
+        }
+
+        function scrollToMember(ptr) {
+            renderTree(elements.searchInput.value);
+            const el = document.querySelector(`[data-ptr="${ptr}"]`);
+            if (el) { el.click(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        }
+
+        let modalMode = 'edit'; // 'edit' hoặc 'add'
+
+        function openEditModal() {
+            if (!selectedNode) return;
+            modalMode = 'edit';
+            document.getElementById('modal-title').textContent = '✏️ Chỉnh sửa: ' + selectedNode.getAttribute('Name');
+            document.getElementById('f-name').value = selectedNode.getAttribute('Name') || '';
+            document.getElementById('f-vochong').value = selectedNode.getAttribute('VoChong') || '';
+            document.getElementById('f-note').value = selectedNode.getAttribute('Note') || '';
+            document.getElementById('f-anh').value = selectedNode.getAttribute('path_anh') || '';
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        function addChild() {
+            if (!selectedNode) return;
+            modalMode = 'add';
+            document.getElementById('modal-title').textContent = '➕ Thêm con cho: ' + selectedNode.getAttribute('Name');
+            document.getElementById('f-name').value = '';
+            document.getElementById('f-vochong').value = '';
+            document.getElementById('f-note').value = '';
+            document.getElementById('f-anh').value = '.\\\\HinhAnh\\\\AnhNhanoi\\\\macdinh.jpg';
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        async function handleModalSave() {
+            if (!selectedNode) return;
+            
+            const nameVal = document.getElementById('f-name').value.trim() || 'Thành viên mới';
+            const vochongVal = document.getElementById('f-vochong').value.trim();
+            const noteVal = document.getElementById('f-note').value.trim();
+            const anhVal = document.getElementById('f-anh').value.trim();
+
+            if (modalMode === 'add') {
+                const newTagName = 'F' + (parseInt(selectedNode.tagName.slice(1)) + 1);
+                const newNode = xmlDoc.createElement(newTagName);
+                newNode.setAttribute('Name', nameVal);
+                newNode.setAttribute('VoChong', vochongVal);
+                newNode.setAttribute('Note', noteVal);
+                newNode.setAttribute('path_anh', anhVal);
+                selectedNode.appendChild(newNode);
+                selectedNode = newNode; // Chuyển sang xem node mới
+                showToast('Đã thêm thành viên');
+            } else {
+                selectedNode.setAttribute('Name', nameVal);
+                selectedNode.setAttribute('VoChong', vochongVal);
+                selectedNode.setAttribute('Note', noteVal);
+                selectedNode.setAttribute('path_anh', anhVal);
+                showToast('Đã lưu dữ liệu');
+            }
+            
+            await saveXmlToDB(xmlDoc, 'xmlData');
+            document.getElementById('modal-overlay').style.display = 'none';
+            renderTree(elements.searchInput.value); 
+            renderDetail(selectedNode);
+            updateStats();
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        // -------- RESIZE FUNCTIONALITY (KÉO THAY ĐỔI ĐỘ RỘNG CÂY GIA PHẢ) --------
+        function setupResizer() {
+            const resizer = document.getElementById('resizer');
+            const treePanel = document.getElementById('tree-panel');
+            if (!resizer || !treePanel) return;
+
+            const savedWidth = localStorage.getItem('GiaPhaTreeWidth_Mobile');
+            if (savedWidth && window.innerWidth >= 768) {
+                treePanel.style.width = savedWidth + 'px';
+            }
+
+            let isResizing = false;
+            let startX = 0, startWidth = 0;
+
+            const startResize = (clientX) => {
+                isResizing = true;
+                startX = clientX;
+                startWidth = treePanel.offsetWidth;
+                resizer.classList.add('active');
+                document.body.style.cursor = 'ew-resize';
+                document.body.style.userSelect = 'none';
+            };
+
+            const doResize = (clientX) => {
+                if (!isResizing) return;
+                const dx = clientX - startX;
+                const minW = 220;
+                const maxW = Math.max(minW, window.innerWidth * 0.75);
+                const newWidth = Math.min(Math.max(minW, startWidth + dx), maxW);
+                treePanel.style.width = newWidth + 'px';
+                localStorage.setItem('GiaPhaTreeWidth_Mobile', newWidth);
+            };
+
+            const stopResize = () => {
+                if (isResizing) {
+                    isResizing = false;
+                    resizer.classList.remove('active');
+                    document.body.style.cursor = '';
+                    document.body.style.userSelect = '';
+                }
+            };
+
+            // Chuột (PC / Laptop)
+            resizer.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                startResize(e.clientX);
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (isResizing) doResize(e.clientX);
+            });
+
+            document.addEventListener('mouseup', stopResize);
+
+            // Cảm ứng (Mobile / Tablet / Màn hình cảm ứng)
+            resizer.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    startResize(e.touches[0].clientX);
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchmove', (e) => {
+                if (isResizing && e.touches.length === 1) {
+                    doResize(e.touches[0].clientX);
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchend', stopResize);
+            document.addEventListener('touchcancel', stopResize);
+        }
+
+        init();
+    </script>
+</body>
+</html>
