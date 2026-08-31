@@ -1,7 +1,7 @@
 {
   "name": "Gia Phả Họ Hồ",
   "short_name": "Gia Phả",
-  "start_url": "index_mobile.html",
+  "start_url": "index_mobile_full.html",
   "display": "standalone",
   "background_color": "#0d0f1a",
   "theme_color": "#0d0f1a",
