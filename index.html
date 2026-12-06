@@ -1,0 +1,3148 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0d0f1a">
+    <link rel="apple-touch-icon" href="app_icon.png">
+    <link rel="icon" type="image/png" href="app_icon.png">
+    <link rel="manifest" href="manifest.json">
+    <title>Gia Phả Họ Hồ - Mobile Full</title>
+    <!-- Dexie.js for IndexedDB -->
+    <script src="https://cdn.jsdelivr.net/npm/dexie@3/dist/dexie.min.js"></script>
+    <style>
+        /* ===== DESIGN TOKENS ===== */
+        :root {
+            --bg-deep: #0d0f1a;
+            --bg-panel: #141728;
+            --bg-card: #1c2040;
+            --bg-hover: #252b50;
+            --accent: #c9a96e;
+            --accent-light: #e8c97a;
+            --accent-glow: rgba(201, 169, 110, 0.22);
+            --gold-dark: #7a5c20;
+            --red-clan: #a83232;
+            --text-primary: #f0e8d8;
+            --text-muted: #8a8fa8;
+            --text-dim: #555b7a;
+            --border: rgba(201, 169, 110, 0.25);
+            --border-hover: rgba(201, 169, 110, 0.55);
+            --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --transition: 0.24s cubic-bezier(.2, .8, .3, 1);
+        }
+
+        body[data-theme='light'] {
+            --bg-deep: #f5f7fb;
+            --bg-panel: #ffffff;
+            --bg-card: #ffffff;
+            --bg-hover: #eef2f8;
+            --accent: #1a5fb4;
+            --accent-light: #4a8dd8;
+            --accent-glow: rgba(26, 95, 180, 0.18);
+            --gold-dark: #517093;
+            --red-clan: #a83232;
+            --text-primary: #1f2a3a;
+            --text-muted: #61748c;
+            --text-dim: #8a97aa;
+            --border: rgba(26, 95, 180, 0.25);
+            --border-hover: rgba(26, 95, 180, 0.5);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        body[data-theme='sepia'] {
+            --bg-deep: #f4ece2;
+            --bg-panel: #fff8ed;
+            --bg-card: #fff8ed;
+            --bg-hover: #ffefe2;
+            --accent: #8b5e3c;
+            --accent-light: #b08559;
+            --accent-glow: rgba(139, 94, 60, 0.2);
+            --gold-dark: #a17045;
+            --red-clan: #a83232;
+            --text-primary: #3b2f28;
+            --text-muted: #6b5b4d;
+            --text-dim: #8d7968;
+            --border: rgba(139, 94, 60, 0.2);
+            --border-hover: rgba(139, 94, 60, 0.5);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        body[data-theme='ocean'] {
+            --bg-deep: #0b1f32;
+            --bg-panel: #102c45;
+            --bg-card: #173a57;
+            --bg-hover: #1f4b6e;
+            --accent: #5bc9f5;
+            --accent-light: #9ae3ff;
+            --accent-glow: rgba(91, 201, 245, 0.22);
+            --gold-dark: #2a6e8b;
+            --red-clan: #d18f74;
+            --text-primary: #e1f2ff;
+            --text-muted: #91b3d0;
+            --text-dim: #6790ad;
+            --border: rgba(91, 201, 245, 0.25);
+            --border-hover: rgba(91, 201, 245, 0.5);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Be Vietnam Pro', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ===== HEADER ===== */
+        #header {
+            background: linear-gradient(135deg, #180900 0%, #2e1a00 45%, #180900 100%);
+            border-bottom: 2px solid var(--accent);
+            padding: 0 10px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            z-index: 100;
+            box-shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        #header h1 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        #header-actions {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            border: none;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.76rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            user-select: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--gold-dark));
+            color: #1a0a00;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--accent);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:active {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+        }
+
+        .btn-danger {
+            background: rgba(168, 50, 50, 0.2);
+            color: #ff6e6e;
+            border: 1px solid rgba(168, 50, 50, 0.4);
+        }
+
+        .btn-sm {
+            padding: 5px 8px;
+            font-size: 0.72rem;
+        }
+
+        .btn-search {
+            background: transparent;
+            border: none;
+            color: var(--accent);
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-search:active {
+            background: var(--accent-glow);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2d7d46, #1a5c30);
+            color: #e0ffe8;
+            border: 1px solid rgba(45, 125, 70, 0.5);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-success:active {
+            transform: scale(0.97);
+        }
+
+        /* ===== MAIN VIEW CONTAINER ===== */
+        #main-content {
+            flex: 1;
+            width: 100%;
+            height: calc(100% - 56px);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* ===== TREE PANEL (DANH SÁCH CÂY) ===== */
+        #tree-panel {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-panel);
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.4, 1.0);
+            will-change: transform;
+            z-index: 10;
+        }
+
+        /* ===== DETAIL PANEL (CHI TIẾT THÀNH VIÊN) ===== */
+        #detail-panel {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-deep);
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: translate3d(100%, 0, 0);
+            transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.4, 1.0);
+            will-change: transform;
+            z-index: 20;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Active slide states on mobile */
+        body.show-detail #tree-panel {
+            transform: translate3d(-30%, 0, 0);
+        }
+
+        body.show-detail #detail-panel {
+            transform: translate3d(0, 0, 0);
+        }
+
+        /* ===== TREE HEADER ===== */
+        #tree-header {
+            padding: 10px 12px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 8px 32px 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        #search-input:focus {
+            border-color: var(--accent);
+        }
+
+        #btn-clear-search {
+            position: absolute;
+            right: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .tree-filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .tree-stats {
+            display: flex;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .tree-stats span {
+            color: var(--accent);
+        }
+
+        #filter-gen {
+            padding: 3px 6px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            font-size: 0.72rem;
+            outline: none;
+        }
+
+        /* ===== TREE CONTAINER ===== */
+        #tree-container {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: auto;
+            padding: 8px 6px 70px 6px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tree-node {
+            margin-bottom: 2px;
+        }
+
+        .tree-item {
+            padding: 7px 8px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            cursor: pointer;
+            transition: background 0.15s;
+            border: 1px solid transparent;
+            min-width: 160px;
+        }
+
+        .tree-item:active,
+        .tree-item.selected {
+            background: var(--accent-glow);
+            border-color: var(--border-hover);
+        }
+
+        .toggle-btn {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 0.62rem;
+            border-radius: 4px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .toggle-btn.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .gen-badge {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 4px;
+            background: var(--gold-dark);
+            color: #fff;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .member-name {
+            font-size: 0.88rem;
+            font-weight: 500;
+            flex: 1;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+
+        .member-spouse-tag {
+            font-size: 0.75rem;
+            color: var(--accent-light);
+            display: block;
+            margin-top: 2px;
+        }
+
+        .tree-children {
+            margin-left: 10px;
+            border-left: 1px dashed var(--border);
+            padding-left: 4px;
+        }
+
+        .tree-children.hidden {
+            display: none;
+        }
+
+        /* ===== DETAIL PANEL HEADER BAR ===== */
+        .detail-top-nav {
+            position: sticky;
+            top: 0;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 30;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-nav-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: rgba(201, 169, 110, 0.12);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .btn-nav-back:active {
+            background: var(--accent-glow);
+        }
+
+        #detail-content {
+            padding: 14px 12px 90px 12px;
+            max-width: 860px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ===== BREADCRUMB PHẢ HỆ ===== */
+        #breadcrumb {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            line-height: 1.4;
+        }
+
+        .bc-item {
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            font-weight: 500;
+        }
+
+        .bc-item:active {
+            color: var(--accent-light);
+        }
+
+        .bc-sep {
+            color: var(--text-dim);
+        }
+
+        /* ===== PROFILE CARD ===== */
+        .profile-card-pro {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card-pro::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        /* Couple Avatars Box */
+        .avatars-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+        }
+
+        .avatar-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 110px;
+            flex-shrink: 0;
+        }
+
+        .avatar-frame {
+            width: 110px;
+            height: 138px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--accent);
+            background: var(--bg-hover);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--text-dim);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        .avatar-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .avatar-frame:active img {
+            transform: scale(1.06);
+        }
+
+        .avatar-frame .zoom-hint {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: rgba(0, 0, 0, 0.65);
+            color: #fff;
+            border-radius: 4px;
+            font-size: 10px;
+            padding: 2px 5px;
+        }
+
+        .avatar-tag {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            text-align: center;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* Profile Details */
+        .profile-title-row {
+            margin-bottom: 10px;
+        }
+
+        .profile-name {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1.2;
+            letter-spacing: 0.3px;
+        }
+
+        .profile-gen-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: var(--gold-dark);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .profile-info-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 14px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            min-width: 80px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .info-val {
+            color: var(--text-primary);
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .info-note-box {
+            background: rgba(201, 169, 110, 0.08);
+            border-left: 3px solid var(--accent);
+            padding: 8px 12px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .profile-action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+        }
+
+        /* ===== CHILDREN SECTION ===== */
+        .section-header {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 18px 0 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .children-grid-mobile {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+        }
+
+        .child-card-pro {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .child-card-pro:active {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+            transform: scale(0.97);
+        }
+
+        .child-avatar-frame {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            background: var(--bg-hover);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .child-avatar-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .child-card-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        .child-card-gen {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        .child-card-branch {
+            font-size: 0.65rem;
+            color: var(--accent-light);
+            background: rgba(201, 169, 110, 0.15);
+            padding: 1px 6px;
+            border-radius: 8px;
+        }
+
+        .add-child-box {
+            border: 2px dashed var(--border);
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--text-dim);
+            min-height: 100px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+
+        .add-child-box:active {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ===== NGÀY KỴ GIỖ SECTION ===== */
+        .kydo-card-box {
+            background: rgba(201, 169, 110, 0.06);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-top: 14px;
+        }
+
+        .kydo-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .kydo-thumb {
+            width: 44px;
+            height: 54px;
+            border-radius: 4px;
+            border: 1px solid var(--accent);
+            object-fit: cover;
+            background: var(--bg-hover);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .kydo-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 3px;
+        }
+
+        .kydo-details {
+            flex: 1;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .kydo-details b {
+            color: var(--accent);
+            font-size: 0.86rem;
+        }
+
+        .kydo-date {
+            color: #ffb86c;
+            font-weight: 600;
+        }
+
+        .kydo-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+            flex-direction: column;
+        }
+
+        /* ===== EXTENDED FAMILY (BÊN VỢ/CHỒNG) ===== */
+        .ext-family-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-top: 14px;
+        }
+
+        .ext-node {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            position: relative;
+        }
+
+        .ext-node-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ext-thumb {
+            width: 38px;
+            height: 48px;
+            border-radius: 4px;
+            border: 1px solid var(--accent);
+            object-fit: cover;
+            background: var(--bg-hover);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .ext-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 3px;
+        }
+
+        .ext-meta {
+            flex: 1;
+            font-size: 0.78rem;
+        }
+
+        .ext-meta b {
+            color: var(--accent);
+            font-size: 0.84rem;
+        }
+
+        .ext-children {
+            margin-left: 10px;
+            padding-left: 8px;
+            border-left: 2px dashed var(--border);
+            margin-top: 8px;
+        }
+
+        .ext-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+
+        /* ===== FLOATING BACK BUTTON ===== */
+        #btn-floating-back {
+            display: none;
+            position: fixed;
+            bottom: 22px;
+            right: 18px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--gold-dark));
+            color: #1a0a00;
+            font-size: 1.4rem;
+            border: 2px solid #fff;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 90;
+            cursor: pointer;
+        }
+
+        #btn-floating-back:active {
+            transform: scale(0.92);
+        }
+
+        body.show-detail #btn-floating-back {
+            display: flex;
+        }
+
+        /* ===== LIGHTBOX MODAL PHÓNG TO ẢNH ===== */
+        #lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 16px;
+            backdrop-filter: blur(8px);
+        }
+
+        #lightbox-overlay.active {
+            display: flex;
+        }
+
+        #lightbox-img {
+            max-width: 92vw;
+            max-height: 80vh;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--accent);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            object-fit: contain;
+        }
+
+        #lightbox-caption {
+            color: var(--accent);
+            margin-top: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        #lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== OVERLAY & MODALS ===== */
+        #load-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-deep);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--border);
+            padding: 20px 16px;
+            border-radius: var(--radius-lg);
+            margin-top: 16px;
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg-card);
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--bg-panel);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .modal-form-group {
+            margin-bottom: 12px;
+        }
+
+        .modal-form-group label {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            outline: none;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        /* ===== TOAST NOTIFICATION ===== */
+        #toast {
+            position: fixed;
+            bottom: 74px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 10px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--accent);
+            display: none;
+            z-index: 3000;
+            font-size: 0.82rem;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            white-space: nowrap;
+        }
+
+        /* ===== RESIZER & DESKTOP SPLIT VIEW ===== */
+        #resizer {
+            width: 6px;
+            background: var(--border);
+            cursor: ew-resize;
+            transition: background 0.2s;
+            flex-shrink: 0;
+            z-index: 60;
+            display: none;
+            position: relative;
+        }
+
+        #resizer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -4px;
+            right: -4px;
+        }
+
+        #resizer:hover,
+        #resizer.active {
+            background: var(--accent);
+        }
+
+        @media (min-width: 769px) {
+            #tree-panel {
+                width: 360px;
+                min-width: 260px;
+                max-width: 60%;
+                position: static;
+                transform: none !important;
+                flex-shrink: 0;
+            }
+
+            #resizer {
+                display: block;
+            }
+
+            #detail-panel {
+                position: static;
+                flex: 1;
+                transform: none !important;
+                min-width: 0;
+            }
+
+            .detail-top-nav {
+                display: none !important;
+            }
+
+            #btn-floating-back {
+                display: none !important;
+            }
+        }
+
+        /* ===== SAVE BUTTONS BAR ===== */
+        .save-export-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 10px 12px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            margin-top: 16px;
+            border-radius: var(--radius-md);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- XML LOAD OVERLAY -->
+    <div id="load-overlay">
+        <div style="font-size:3.2rem;">📜</div>
+        <h2 style="margin: 8px 0; color: var(--accent);">Gia Phả Họ Hồ</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); max-width: 320px;">
+            Phiên bản FULL: Chỉnh sửa NgàyKỵGiỗ & Ext_Family, Xuất file XML.
+        </p>
+        <div class="drop-zone" id="drop-zone">
+            <button class="btn btn-primary" id="btn-open-all-files"
+                style="width:100%; padding:11px; margin-bottom:8px; font-size:0.85rem;">
+                📚 Chọn 3 file XML (GiaPha, Vợ, Giỗ)
+            </button>
+            <button class="btn btn-ghost" id="btn-open-file" style="width:100%; padding:9px; margin-bottom:8px;">
+                📂 Chọn riêng GiaPha.xml
+            </button>
+            <button class="btn btn-ghost" id="btn-load-images-overlay"
+                style="width:100%; padding:9px; margin-bottom:8px; border-color:var(--accent);">
+                🖼️ Chọn Thư Mục Hình Ảnh (HinhAnh)
+            </button>
+            <button class="btn btn-primary" id="btn-fetch-server" style="width:100%; padding:10px; display:none;">
+                🔄 Nạp tự động từ Máy Chủ
+            </button>
+        </div>
+
+        <!-- SEARCH MODAL (fallback for mobile IME issues) -->
+        <div id="search-modal"
+            style="display:none; position:fixed; inset:0; z-index:10050; background:rgba(0,0,0,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);">
+            <div style="position:absolute; left:8px; right:8px; top:12px;">
+                <div
+                    style="background:var(--bg-panel); border:1px solid var(--border); padding:10px; border-radius:12px; display:flex; gap:8px; align-items:center;">
+                    <input id="search-modal-input" type="text" placeholder="🔍 Nhập tên..."
+                        style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary); font-size:16px; outline:none;" />
+                    <button id="search-modal-close" class="btn btn-ghost" style="padding:8px 10px;">Đóng</button>
+                </div>
+            </div>
+        </div>
+        <input type="file" id="file-input" accept=".xml" style="display:none;">
+        <input type="file" id="file-input-reload" accept=".xml" style="display:none;">
+        <input type="file" id="file-input-all" accept=".xml" multiple style="display:none;">
+        <input type="file" id="image-folder-input" webkitdirectory directory multiple style="display:none;">
+        <input type="file" id="image-files-input" accept="image/*" multiple style="display:none;">
+    </div>
+
+    <!-- HEADER -->
+    <header id="header">
+        <h1>🏮 <span>Gia Phả Full</span></h1>
+        <div id="header-actions">
+            <button class="btn btn-ghost" id="btn-load-images"
+                title="Nạp thư mục ảnh HinhAnh vào bộ nhớ máy">🖼️</button>
+            <button class="btn btn-ghost" id="btn-refresh-data"
+                title="Làm mới dữ liệu từ server / Xóa cache">🔄</button>
+            <button class="btn btn-ghost" id="btn-export-xml" title="Xuất GiaPha.xml">💾</button>
+            <button class="btn btn-success" id="btn-export-kydo" title="Xuất NgayKyDo.xml">🕯️💾</button>
+            <button class="btn btn-success" id="btn-export-ext" title="Xuất Ext_Familys.xml">👪💾</button>
+            <button class="btn btn-ghost" id="btn-load-all" title="Nạp lại XML">📚</button>
+            <select id="theme-selector" class="btn btn-ghost" style="width: auto; padding: 6px 3px;">
+                <option value="default">🌙</option>
+                <option value="light">☀️</option>
+                <option value="sepia">📖</option>
+                <option value="ocean">🌊</option>
+            </select>
+        </div>
+    </header>
+
+    <!-- MAIN VIEW -->
+    <main id="main-content">
+        <!-- TREE PANEL -->
+        <div id="tree-panel">
+            <div id="tree-header">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="🔍 Tìm tên, vợ/chồng..." autocomplete="off">
+                    <button id="btn-clear-search" style="display:none;">✕</button>
+                    <button id="btn-prompt-search" class="btn-search" title="Nhập tìm kiếm (prompt)"
+                        style="display:none;">✎</button>
+                </div>
+                <div class="tree-filter-bar">
+                    <div class="tree-stats">
+                        <div>Tổng: <span id="stat-total">0</span></div>
+                        <div>Đời: <span id="stat-gen">0</span></div>
+                    </div>
+                    <select id="filter-gen">
+                        <option value="all">Tất cả thế hệ</option>
+                    </select>
+                </div>
+            </div>
+            <div id="tree-container"></div>
+        </div>
+
+        <!-- RESIZER (CHO DESKTOP / TABLET) -->
+        <div id="resizer" title="Kéo để thay đổi độ rộng"></div>
+
+        <!-- DETAIL PANEL -->
+        <div id="detail-panel">
+            <!-- Mobile Top Back Bar -->
+            <div class="detail-top-nav">
+                <button class="btn-nav-back" id="btn-top-back">
+                    <span>←</span> Cây Gia Phả
+                </button>
+                <div id="detail-nav-title"
+                    style="font-size:0.85rem; font-weight:700; color:var(--accent); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    Chi tiết
+                </div>
+            </div>
+
+            <div id="detail-empty" style="text-align:center; padding: 60px 20px; color: var(--text-dim);">
+                <div style="font-size:3.5rem; margin-bottom:10px;">👤</div>
+                <p style="font-size:0.95rem;">Chọn một thành viên trong cây gia phả để xem chi tiết & hình ảnh</p>
+            </div>
+
+            <div id="detail-content" style="display:none;"></div>
+        </div>
+    </main>
+
+    <!-- FLOATING BACK BUTTON CHO MOBILE -->
+    <button id="btn-floating-back" title="Quay lại cây gia phả">⬅️</button>
+
+    <!-- LIGHTBOX MODAL PHÓNG TO ẢNH -->
+    <div id="lightbox-overlay">
+        <button id="lightbox-close">✕</button>
+        <img id="lightbox-img" src="" alt="Ảnh phóng to">
+        <div id="lightbox-caption"></div>
+    </div>
+
+    <!-- MODAL HƯỚNG DẪN / NẠP ẢNH -->
+    <div id="image-picker-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 12px; color: var(--accent);">🖼️ Nạp Hình Ảnh Vào Điện Thoại</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.5; margin-bottom:16px;">
+                Khi mở file trên điện thoại (dạng <code>content://</code>), trình duyệt cần bạn cấp quyền chọn ảnh <b>1
+                    lần duy nhất</b>. Toàn bộ ảnh sẽ được lưu vĩnh viễn trong bộ nhớ máy.
+            </p>
+            <button class="btn btn-primary" id="btn-choose-img-folder"
+                style="width:100%; padding:11px; margin-bottom:10px;">
+                📁 Chọn Thư Mục HinhAnh
+            </button>
+            <button class="btn btn-ghost" id="btn-choose-img-files"
+                style="width:100%; padding:10px; margin-bottom:12px;">
+                🖼️ Chọn Tất Cả File Ảnh (nhiều ảnh)
+            </button>
+            <div id="image-load-status"
+                style="font-size:0.8rem; color:var(--accent); text-align:center; margin-bottom:10px; display:none;">
+            </div>
+            <button class="btn btn-ghost" id="btn-close-img-modal" style="width:100%; padding:8px;">Đóng</button>
+        </div>
+    </div>
+
+    <!-- MODAL SỬA/THÊM THÀNH VIÊN GIA PHẢ -->
+    <div id="modal-overlay" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title" style="margin-bottom: 14px; color: var(--accent);">✏️ Thông tin thành viên</h3>
+            <div class="modal-form-group">
+                <label>Họ và tên *</label>
+                <input type="text" id="f-name" placeholder="VD: Hồ Hữu Cương" />
+            </div>
+            <div class="modal-form-group">
+                <label>Vợ / Chồng</label>
+                <input type="text" id="f-vochong" placeholder="VD: Hà Thị Châu" />
+            </div>
+            <div class="modal-form-group">
+                <label>Ghi chú / Chức sắc / Thông tin</label>
+                <textarea id="f-note" rows="3" placeholder="Ghi chú về thành viên..."></textarea>
+            </div>
+            <div class="modal-form-group">
+                <label>Đường dẫn ảnh thành viên</label>
+                <input type="text" id="f-anh" placeholder="VD: HinhAnh\AnhNhanoi\12.jpg" />
+            </div>
+            <div class="modal-form-group">
+                <label>Đường dẫn ảnh Vợ/Chồng</label>
+                <input type="text" id="f-anh-vc" placeholder="VD: HinhAnh\AnhNhanoi\12_Vo.jpg" />
+            </div>
+            <div class="modal-actions" style="display:flex; gap:10px; margin-top:16px;">
+                <button class="btn btn-ghost" id="btn-modal-cancel" style="flex:1">Hủy</button>
+                <button class="btn btn-primary" id="btn-modal-save" style="flex:1">💾 Lưu dữ liệu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL THÊM/SỬA KỴ GIỖ -->
+    <div id="kydo-modal-overlay" class="modal">
+        <div class="modal-content">
+            <h3 id="kydo-modal-title" style="margin-bottom: 14px; color: var(--accent);">🕯️ Ngày kỵ giỗ</h3>
+            <div class="modal-form-group">
+                <label>Họ và tên người mất *</label>
+                <input type="text" id="k-f-ten" placeholder="VD: Hồ Hữu Cương" />
+            </div>
+            <div class="modal-form-group">
+                <label>Tên Bố</label>
+                <input type="text" id="k-f-tenba" placeholder="VD: Hồ Hữu Thi" />
+            </div>
+            <div style="display:flex; gap:8px;">
+                <div class="modal-form-group" style="flex:1">
+                    <label>Ngày (Âm)</label>
+                    <input type="number" id="k-f-ngay" min="1" max="31" />
+                </div>
+                <div class="modal-form-group" style="flex:1">
+                    <label>Tháng (Âm)</label>
+                    <input type="number" id="k-f-thang" min="1" max="12" />
+                </div>
+                <div class="modal-form-group" style="flex:1">
+                    <label>Năm</label>
+                    <input type="number" id="k-f-nam" />
+                </div>
+            </div>
+            <div class="modal-form-group">
+                <label>ID (Mã)</label>
+                <input type="text" id="k-f-id" placeholder="VD: 01, 02..." />
+            </div>
+            <div class="modal-form-group">
+                <label>Đường dẫn ảnh (HinhAnh\AnhNT\...)</label>
+                <input type="text" id="k-f-anh" placeholder="HinhAnh\AnhNT\02.jpg" />
+            </div>
+            <div class="modal-form-group">
+                <label>Ghi chú kỵ giỗ</label>
+                <textarea id="k-f-note" rows="2" placeholder="Mất nhằm ngày..."></textarea>
+            </div>
+            <div class="modal-actions" style="display:flex; gap:10px; margin-top:16px;">
+                <button class="btn btn-ghost" id="btn-kydo-cancel" style="flex:1">Hủy</button>
+                <button class="btn btn-primary" id="btn-kydo-save" style="flex:1">💾 Lưu kỵ giỗ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SỬA/THÊM EXT FAMILY MEMBER -->
+    <div id="ext-modal-overlay" class="modal">
+        <div class="modal-content">
+            <h3 id="ext-modal-title" style="margin-bottom: 14px; color: var(--accent);">👪 Thông tin bà con</h3>
+            <div class="modal-form-group">
+                <label>Họ và tên *</label>
+                <input type="text" id="e-f-name" placeholder="VD: Lê Thị Hồng" />
+            </div>
+            <div class="modal-form-group">
+                <label>Quan hệ</label>
+                <input type="text" id="e-f-quanhe" placeholder="VD: Vợ, anh vợ, em vợ..." />
+            </div>
+            <div class="modal-form-group">
+                <label>ID</label>
+                <input type="text" id="e-f-id" placeholder="VD: 1, 2, 3.1..." />
+            </div>
+            <div class="modal-form-group">
+                <label>Vợ/Chồng</label>
+                <input type="text" id="e-f-vochong" placeholder="VD: Nguyễn Văn A" />
+            </div>
+            <div class="modal-form-group">
+                <label>Ghi chú</label>
+                <textarea id="e-f-note" rows="2" placeholder="Ghi chú..."></textarea>
+            </div>
+            <div class="modal-form-group">
+                <label>Đường dẫn ảnh</label>
+                <input type="text" id="e-f-anh" placeholder="HinhAnh\AnhBaCon\abc.jpg" />
+            </div>
+            <div class="modal-actions" style="display:flex; gap:10px; margin-top:16px;">
+                <button class="btn btn-ghost" id="btn-ext-cancel" style="flex:1">Hủy</button>
+                <button class="btn btn-primary" id="btn-ext-save" style="flex:1">💾 Lưu bà con</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <script>
+        console.log('Loaded: index_mobile_full.html');
+        /* ==========================================================================
+           1. DATABASE & PERSISTENCE (IndexedDB with Dexie.js)
+           ========================================================================== */
+        const db = new Dexie('GiaPhaDB_Mobile_Full');
+        db.version(2).stores({
+            xmlData: 'id',
+            extFamilies: 'id',
+            ngayKyDo: 'id',
+            images: 'key'
+        });
+
+        const imageCache = {};
+
+        async function saveXmlToDB(xmlDoc, type) {
+            if (!xmlDoc) return;
+            const ser = new XMLSerializer();
+            const xmlText = ser.serializeToString(xmlDoc);
+            await db[type].put({ id: 1, xmlText, lastModified: new Date().toISOString() });
+        }
+
+        async function loadXmlFromDB(type) {
+            try {
+                const record = await db[type].get(1);
+                if (record && record.xmlText) {
+                    const doc = new DOMParser().parseFromString(record.xmlText, 'application/xml');
+                    return doc.querySelector('parsererror') ? null : doc;
+                }
+            } catch (e) {
+                console.warn('DB Load Error:', e);
+            }
+            return null;
+        }
+
+        async function loadImagesFromDB() {
+            try {
+                const count = await db.images.count();
+                if (count > 0) {
+                    const allImgs = await db.images.toArray();
+                    allImgs.forEach(item => {
+                        imageCache[item.key] = item.data;
+                    });
+                    console.log(`Loaded ${count} images from IndexedDB cache.`);
+                }
+            } catch (e) {
+                console.warn('Image DB Load Error:', e);
+            }
+        }
+
+        async function saveImageToDB(filename, relativePath, dataUrl) {
+            const keysToStore = new Set();
+            if (filename) keysToStore.add(filename.toLowerCase());
+            if (relativePath) {
+                const norm = normalizePath(relativePath).toLowerCase();
+                keysToStore.add(norm);
+                const parts = norm.split('/');
+                if (parts.length >= 2) {
+                    keysToStore.add(parts.slice(-2).join('/'));
+                }
+                if (parts.length >= 3) {
+                    keysToStore.add(parts.slice(-3).join('/'));
+                }
+            }
+
+            for (const key of keysToStore) {
+                imageCache[key] = dataUrl;
+                try {
+                    await db.images.put({ key: key, data: dataUrl });
+                } catch (err) { }
+            }
+        }
+
+        async function clearDB() {
+            await db.xmlData.clear();
+            await db.extFamilies.clear();
+            await db.ngayKyDo.clear();
+            await db.images.clear();
+        }
+
+        async function exportXML() {
+            if (!xmlDoc) return showToast('Chưa có dữ liệu để xuất');
+            const ser = new XMLSerializer();
+            let xmlText = ser.serializeToString(xmlDoc);
+            xmlText = xmlText.replace(/></g, '>\n<');
+
+            const blob = new Blob([xmlText], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'GiaPha_Export.xml';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('💾 Đã xuất file GiaPha_Export.xml');
+        }
+
+        // ===== EXPORT NgayKyDo.xml =====
+        function exportNgayKyDoXML() {
+            if (!ngayKyDoDoc) return showToast('Chưa có dữ liệu NgàyKỵGiỗ để xuất');
+            const ser = new XMLSerializer();
+            let xmlText = ser.serializeToString(ngayKyDoDoc);
+            // Pretty print
+            xmlText = xmlText.replace(/></g, '>\n<');
+            // Ensure XML declaration
+            if (!xmlText.startsWith('<?xml')) {
+                xmlText = '<?xml version="1.0" encoding="utf-8"?>\n' + xmlText;
+            }
+
+            const blob = new Blob([xmlText], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'NgayKyDo.xml';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('🕯️💾 Đã xuất file NgayKyDo.xml');
+        }
+
+        // ===== EXPORT Ext_Familys.xml =====
+        function exportExtFamilysXML() {
+            if (!extFamiliesDoc) return showToast('Chưa có dữ liệu Ext_Familys để xuất');
+            const ser = new XMLSerializer();
+            let xmlText = ser.serializeToString(extFamiliesDoc);
+            xmlText = xmlText.replace(/></g, '>\n<');
+            if (!xmlText.startsWith('<?xml')) {
+                xmlText = '<?xml version="1.0" encoding="utf-8"?>\n' + xmlText;
+            }
+
+            const blob = new Blob([xmlText], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Ext_Familys.xml';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('👪💾 Đã xuất file Ext_Familys.xml');
+        }
+
+        /* ==========================================================================
+           2. GLOBAL STATE & DOM ELEMENTS
+           ========================================================================== */
+        let xmlDoc = null;
+        let extFamiliesDoc = null;
+        let ngayKyDoDoc = null;
+        let selectedNode = null;
+        let modalMode = 'edit';
+        let currentKyDoEditingId = null;
+        let currentKyDoEditingEl = null; // XML element being edited
+        let currentExtEditingEl = null; // Ext family Nguoi element being edited
+        let currentExtParentFamily = null; // Parent Family element for add
+        let currentExtParentNguoi = null; // Parent Nguoi element for add child
+        let extModalMode = 'add'; // 'add' or 'edit'
+
+        const nodeIndex = [];
+        const nodeMap = new Map();
+
+        const elements = {
+            treeContainer: document.getElementById('tree-container'),
+            detailContent: document.getElementById('detail-content'),
+            detailEmpty: document.getElementById('detail-empty'),
+            loadOverlay: document.getElementById('load-overlay'),
+            searchInput: document.getElementById('search-input'),
+            btnClearSearch: document.getElementById('btn-clear-search'),
+            filterGen: document.getElementById('filter-gen'),
+            statTotal: document.getElementById('stat-total'),
+            statGen: document.getElementById('stat-gen'),
+            detailNavTitle: document.getElementById('detail-nav-title'),
+            lightboxOverlay: document.getElementById('lightbox-overlay'),
+            lightboxImg: document.getElementById('lightbox-img'),
+            lightboxCaption: document.getElementById('lightbox-caption'),
+            lightboxClose: document.getElementById('lightbox-close')
+        };
+
+        /* ==========================================================================
+           3. HELPER FUNCTIONS
+           ========================================================================== */
+        function normalizePath(path) {
+            if (!path) return '';
+            let p = String(path).trim().replace(/\\/g, '/');
+            if (p.startsWith('./')) p = p.substring(2);
+            return p;
+        }
+
+        function buildNodeIndex() {
+            nodeIndex.length = 0;
+            nodeMap.clear();
+            if (!xmlDoc) return;
+
+            function walk(el) {
+                for (const ch of el.children) {
+                    if (!/^F\d+$/.test(ch.tagName)) continue;
+                    const ptr = elToPtr(ch);
+                    const gen = parseInt(ch.tagName.slice(1));
+                    const name = ch.getAttribute('Name') || '';
+                    const vo = ch.getAttribute('VoChong') || '';
+                    const note = ch.getAttribute('Note') || '';
+                    const normName = normalizeValue(name);
+                    const normVo = normalizeValue(vo);
+                    const normNote = normalizeValue(note);
+                    const entry = { el: ch, ptr, gen, name, vochong: vo, note, normName, normVo, normNote };
+                    nodeIndex.push(entry);
+                    nodeMap.set(ptr, entry);
+                    walk(ch);
+                }
+            }
+            walk(xmlDoc.documentElement);
+        }
+
+        function isDefaultOrEmptyImage(path) {
+            if (!path) return true;
+            const p = path.toLowerCase();
+            return p.includes('macdinh') || p === '' || p === 'null' || p === 'undefined';
+        }
+
+        function escHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function normalizeValue(str) {
+            const value = String(str || '');
+            return value
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'd')
+                .replace(/\u00A0/g, ' ')
+                .replace(/\s+/g, ' ')
+                .toLowerCase()
+                .trim();
+        }
+
+        function elToPtr(el) {
+            if (!xmlDoc || el === xmlDoc.documentElement) return '__root__';
+            const parts = [];
+            let cur = el;
+            while (cur && cur !== xmlDoc.documentElement) {
+                const parent = cur.parentElement;
+                if (!parent) break;
+                const idx = [...parent.children].indexOf(cur);
+                parts.unshift(idx);
+                cur = parent;
+            }
+            return parts.join('-');
+        }
+
+        function ptrToEl(ptr) {
+            if (!xmlDoc || ptr === '__root__') return xmlDoc ? xmlDoc.documentElement : null;
+            const parts = ptr.split('-').map(Number);
+            let cur = xmlDoc.documentElement;
+            for (const idx of parts) {
+                if (!cur || !cur.children[idx]) return null;
+                cur = cur.children[idx];
+            }
+            return cur;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2800);
+        }
+
+        /* ==========================================================================
+           4. IMAGE RESOLVER
+           ========================================================================== */
+        function resolveImageUrl(path) {
+            if (!path || isDefaultOrEmptyImage(path)) return '';
+            const clean = normalizePath(path).toLowerCase();
+            const parts = clean.split('/');
+            const filename = parts[parts.length - 1];
+
+            if (imageCache[clean]) return imageCache[clean];
+            if (parts.length >= 3) {
+                const key3 = parts.slice(-3).join('/');
+                if (imageCache[key3]) return imageCache[key3];
+            }
+            if (parts.length >= 2) {
+                const key2 = parts.slice(-2).join('/');
+                if (imageCache[key2]) return imageCache[key2];
+            }
+            if (imageCache[filename]) return imageCache[filename];
+            return normalizePath(path);
+        }
+
+        function openImagePickerModal() {
+            document.getElementById('image-picker-modal').style.display = 'flex';
+        }
+
+        function handleImageFilesSelection(files) {
+            if (!files || !files.length) return;
+            const statusEl = document.getElementById('image-load-status');
+            statusEl.style.display = 'block';
+            statusEl.textContent = `Đang xử lý ${files.length} ảnh...`;
+
+            let loadedCount = 0;
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    const dataUrl = e.target.result;
+                    const filename = file.name;
+                    const relPath = file.webkitRelativePath || file.name;
+                    await saveImageToDB(filename, relPath, dataUrl);
+                    loadedCount++;
+                    statusEl.textContent = `Đã nạp ${loadedCount}/${files.length} ảnh...`;
+                    if (loadedCount === files.length) {
+                        showToast(`✅ Đã lưu ${loadedCount} ảnh vào bộ nhớ máy!`);
+                        document.getElementById('image-picker-modal').style.display = 'none';
+                        if (selectedNode) renderDetail(selectedNode);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /* ==========================================================================
+           5. LIGHTBOX ZOOM SYSTEM
+           ========================================================================== */
+        function openLightbox(src, caption) {
+            if (!src) return;
+            elements.lightboxImg.src = src;
+            elements.lightboxCaption.textContent = caption || '';
+            elements.lightboxOverlay.classList.add('active');
+        }
+
+        elements.lightboxClose.onclick = () => elements.lightboxOverlay.classList.remove('active');
+        elements.lightboxOverlay.onclick = (e) => {
+            if (e.target !== elements.lightboxImg) {
+                elements.lightboxOverlay.classList.remove('active');
+            }
+        };
+
+        /* ==========================================================================
+           6. AUTO FETCH & INITIALIZATION
+           ========================================================================== */
+        async function autoFetchXml(showNotify = false) {
+            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+            if (!isHttp) {
+                if (showNotify) showToast('Chạy file://, vui lòng dùng nút 📚 để chọn file XML');
+                return false;
+            }
+
+            const loadDoc = async (filename) => {
+                try {
+                    const url = new URL(filename + '?v=' + Date.now(), window.location.href);
+                    const resp = await fetch(url.href, { cache: 'no-store' });
+                    if (!resp.ok) return null;
+                    const text = await resp.text();
+                    const doc = new DOMParser().parseFromString(text, 'application/xml');
+                    if (doc.querySelector('parsererror')) return null;
+                    return doc;
+                } catch (e) {
+                    return null;
+                }
+            };
+
+            try {
+                let updated = false;
+                const gDoc = await loadDoc('GiaPha.xml');
+                if (gDoc) {
+                    xmlDoc = gDoc;
+                    await saveXmlToDB(xmlDoc, 'xmlData');
+                    updated = true;
+                }
+
+                const eDoc = await loadDoc('Ext_Familys.xml');
+                if (eDoc) {
+                    extFamiliesDoc = eDoc;
+                    await saveXmlToDB(extFamiliesDoc, 'extFamilies');
+                    updated = true;
+                }
+
+                const nDoc = await loadDoc('NgayKyDo.xml');
+                if (nDoc) {
+                    ngayKyDoDoc = nDoc;
+                    await saveXmlToDB(ngayKyDoDoc, 'ngayKyDo');
+                    updated = true;
+                }
+
+                if (updated) {
+                    initApp();
+                    if (showNotify) showToast('✅ Đã cập nhật dữ liệu mới nhất từ máy chủ!');
+                    return true;
+                } else {
+                    if (showNotify) showToast('Không tìm thấy file XML trên máy chủ', 'error');
+                    return false;
+                }
+            } catch (err) {
+                if (showNotify) showToast('Lỗi khi nạp dữ liệu từ máy chủ', 'error');
+                return false;
+            }
+        }
+
+        async function init() {
+            const theme = localStorage.getItem('GiaPhaTheme') || 'default';
+            setTheme(theme);
+            document.getElementById('theme-selector').value = theme;
+            document.getElementById('theme-selector').onchange = (e) => setTheme(e.target.value);
+
+            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+            if (isHttp) {
+                const btnServer = document.getElementById('btn-fetch-server');
+                if (btnServer) {
+                    btnServer.style.display = 'block';
+                    btnServer.onclick = () => autoFetchXml(true);
+                }
+            }
+
+            // Bind Header & Toolbar Buttons
+            document.getElementById('btn-open-file').onclick = () => document.getElementById('file-input').click();
+            document.getElementById('btn-open-all-files').onclick = () => document.getElementById('file-input-all').click();
+            document.getElementById('btn-load-all').onclick = () => document.getElementById('file-input-all').click();
+            document.getElementById('btn-export-xml').onclick = exportXML;
+            document.getElementById('btn-export-kydo').onclick = exportNgayKyDoXML;
+            document.getElementById('btn-export-ext').onclick = exportExtFamilysXML;
+            document.getElementById('btn-load-images').onclick = openImagePickerModal;
+            document.getElementById('btn-load-images-overlay').onclick = openImagePickerModal;
+
+            // Image Picker Modal Buttons
+            document.getElementById('btn-choose-img-folder').onclick = () => document.getElementById('image-folder-input').click();
+            document.getElementById('btn-choose-img-files').onclick = () => document.getElementById('image-files-input').click();
+            document.getElementById('btn-close-img-modal').onclick = () => document.getElementById('image-picker-modal').style.display = 'none';
+
+            document.getElementById('image-folder-input').onchange = (e) => handleImageFilesSelection(e.target.files);
+            document.getElementById('image-files-input').onchange = (e) => handleImageFilesSelection(e.target.files);
+
+            document.getElementById('btn-refresh-data').onclick = async () => {
+                showToast('Đang làm mới dữ liệu...');
+                const success = await autoFetchXml(true);
+                if (!success && !isHttp) {
+                    if (confirm('Bạn đang mở dạng offline (file://). Bạn có muốn xóa dữ liệu đã lưu để chọn lại các file XML mới không?')) {
+                        await clearDB();
+                        location.reload();
+                    }
+                }
+            };
+
+            // File Pickers
+            document.getElementById('file-input').onchange = e => e.target.files[0] && loadSingleFile(e.target.files[0]);
+            document.getElementById('file-input-all').onchange = e => e.target.files.length && loadMultipleFiles(Array.from(e.target.files));
+
+            // Search & Filter
+            let searchDebounceTimer = null;
+
+            function setSearchInputValue(val) {
+                try { elements.searchInput.blur(); } catch (err) { }
+                try { elements.searchInput.setAttribute('value', val); } catch (err) { }
+                elements.searchInput.value = val;
+                try {
+                    const ie = new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText', data: val });
+                    elements.searchInput.dispatchEvent(ie);
+                } catch (err) {
+                    try { elements.searchInput.dispatchEvent(new Event('input', { bubbles: true, composed: true })); } catch (e) { }
+                }
+                try { elements.searchInput.dispatchEvent(new Event('change', { bubbles: true, composed: true })); } catch (err) { }
+                try { elements.searchInput.dispatchEvent(new KeyboardEvent('keyup', { key: 'Unidentified', bubbles: true })); } catch (err) { }
+                setTimeout(() => { try { elements.searchInput.focus(); elements.searchInput.setSelectionRange(val.length, val.length); } catch (err) { } }, 80);
+            }
+
+            const scheduleSearch = (val, immediate = false) => {
+                elements.btnClearSearch.style.display = val ? 'block' : 'none';
+                clearTimeout(searchDebounceTimer);
+                if (immediate) {
+                    renderTree(val);
+                } else {
+                    searchDebounceTimer = setTimeout(() => renderTree(val), 250);
+                }
+            };
+
+            let isComposing = false;
+            elements.searchInput.addEventListener('compositionstart', () => { isComposing = true; });
+            elements.searchInput.addEventListener('compositionupdate', () => { /* noop */ });
+            elements.searchInput.addEventListener('compositionend', (e) => {
+                setTimeout(() => {
+                    isComposing = false;
+                    scheduleSearch(elements.searchInput.value, true);
+                }, 0);
+            });
+            elements.searchInput.addEventListener('input', (e) => {
+                if (isComposing) return;
+                scheduleSearch(e.target.value, false);
+            });
+            elements.searchInput.addEventListener('keyup', (e) => {
+                if (isComposing) return;
+                if (['Shift', 'Control', 'Alt', 'Meta', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.key)) return;
+                scheduleSearch(elements.searchInput.value, true);
+            });
+            elements.searchInput.addEventListener('change', (e) => scheduleSearch(e.target.value, true));
+            elements.btnClearSearch.onclick = () => {
+                elements.searchInput.value = '';
+                elements.btnClearSearch.style.display = 'none';
+                clearTimeout(searchDebounceTimer);
+                renderTree('');
+            };
+            elements.filterGen.onchange = () => renderTree(elements.searchInput.value);
+
+            // Polling fallback
+            let pollTimer = null;
+            let lastPolledValue = '';
+            const startPolling = (inputEl) => {
+                try { lastPolledValue = inputEl.value || ''; } catch (err) { lastPolledValue = ''; }
+                if (pollTimer) clearInterval(pollTimer);
+                pollTimer = setInterval(() => {
+                    try {
+                        const v = inputEl.value || '';
+                        if (v !== lastPolledValue) {
+                            lastPolledValue = v;
+                            scheduleSearch(v, true);
+                        }
+                    } catch (err) { }
+                }, 150);
+            };
+            const stopPolling = () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } };
+            try {
+                elements.searchInput.addEventListener('focus', () => { startPolling(elements.searchInput); });
+                elements.searchInput.addEventListener('blur', () => { stopPolling(); });
+            } catch (err) { }
+
+            // Setup search modal wiring
+            document.querySelector('.search-box').addEventListener('click', (e) => {
+                if (window.innerWidth <= 768) {
+                    document.getElementById('search-modal').style.display = 'block';
+                    const mi = document.getElementById('search-modal-input');
+                    mi.value = elements.searchInput.value || '';
+                    setTimeout(() => { try { mi.focus(); mi.setSelectionRange(mi.value.length, mi.value.length); } catch (err) { } }, 50);
+                } else {
+                    try { elements.searchInput.focus(); } catch (err) { }
+                }
+            });
+
+            const searchModalInput = document.getElementById('search-modal-input');
+            const searchModalClose = document.getElementById('search-modal-close');
+            if (searchModalInput) {
+                searchModalInput.addEventListener('input', (e) => {
+                    const v = e.target.value;
+                    try { elements.searchInput.value = v; } catch (err) { }
+                    scheduleSearch(v, false);
+                });
+            }
+            if (searchModalClose) searchModalClose.onclick = () => {
+                const v = searchModalInput.value || '';
+                setSearchInputValue(v);
+                scheduleSearch(v, true);
+                document.getElementById('search-modal').style.display = 'none';
+                try { elements.searchInput.focus(); elements.searchInput.setSelectionRange(v.length, v.length); } catch (err) { }
+            };
+
+            // Native prompt fallback
+            try {
+                const btnPrompt = document.getElementById('btn-prompt-search');
+                if (btnPrompt) {
+                    if (!isHttp) btnPrompt.style.display = 'inline-flex';
+                    btnPrompt.onclick = (ev) => {
+                        ev.stopPropagation();
+                        const current = elements.searchInput.value || '';
+                        const res = prompt('Nhập tên để tìm:', current);
+                        if (typeof res === 'string') {
+                            setSearchInputValue(res);
+                            scheduleSearch(res, true);
+                        }
+                    };
+                }
+            } catch (err) { }
+
+            // Back Navigation
+            const backAction = () => document.body.classList.remove('show-detail');
+            document.getElementById('btn-top-back').onclick = backAction;
+            document.getElementById('btn-floating-back').onclick = backAction;
+
+            // Tree click handlers
+            elements.treeContainer.addEventListener('click', (e) => {
+                if (e.target.closest && e.target.closest('.toggle-btn')) return;
+                const item = e.target.closest('.tree-item');
+                if (!item) return;
+                const ptr = item.dataset.ptr;
+                if (!ptr) return;
+                const el = ptrToEl(ptr);
+                if (!el) return;
+                const nm = el.getAttribute('Name') || '';
+                if (nm) {
+                    selectMember(el, true);
+                }
+            });
+
+            elements.treeContainer.addEventListener('touchend', (e) => {
+                try {
+                    const t = e.changedTouches && e.changedTouches[0];
+                    if (!t) return;
+                    const elAt = document.elementFromPoint(t.clientX, t.clientY);
+                    if (elAt && elAt.closest && elAt.closest('.toggle-btn')) return;
+                    const item = elAt ? elAt.closest('.tree-item') : null;
+                    if (!item) return;
+                    const ptr = item.dataset.ptr;
+                    if (!ptr) return;
+                    const node = ptrToEl(ptr);
+                    if (!node) return;
+                    const nm = node.getAttribute('Name') || '';
+                    if (!nm) return;
+                    selectMember(node, true);
+                } catch (err) { console.log('touchend handler error', err); }
+            }, { passive: true });
+
+            // Global click handler
+            document.addEventListener('click', (e) => {
+                const sel = e.target.closest('.member-spouse-tag, .member-name, .avatar-tag, .child-card-name, .ext-meta, .ext-meta b, .bc-item');
+                if (!sel) return;
+                const ptrEl = sel.closest('[data-ptr]');
+                let nameText = '';
+                if (ptrEl && ptrEl.dataset && ptrEl.dataset.ptr) {
+                    const node = ptrToEl(ptrEl.dataset.ptr);
+                    if (node) nameText = node.getAttribute('Name') || '';
+                }
+                if (!nameText) nameText = (sel.textContent || '').trim();
+                if (!nameText) return;
+                elements.searchInput.value = nameText;
+                try {
+                    const ev = new Event('input', { bubbles: true, composed: true });
+                    elements.searchInput.dispatchEvent(ev);
+                } catch (err) { }
+                try { elements.searchInput.focus(); } catch (err) { }
+                scheduleSearch(nameText, true);
+            }, { passive: true });
+
+            // Modals
+            document.getElementById('btn-modal-cancel').onclick = () => document.getElementById('modal-overlay').style.display = 'none';
+            document.getElementById('btn-modal-save').onclick = handleModalSave;
+            document.getElementById('btn-kydo-cancel').onclick = () => document.getElementById('kydo-modal-overlay').style.display = 'none';
+            document.getElementById('btn-kydo-save').onclick = handleKyDoSave;
+            document.getElementById('btn-ext-cancel').onclick = () => document.getElementById('ext-modal-overlay').style.display = 'none';
+            document.getElementById('btn-ext-save').onclick = handleExtSave;
+
+            setupResizer();
+
+            await loadImagesFromDB();
+
+            xmlDoc = await loadXmlFromDB('xmlData');
+            extFamiliesDoc = await loadXmlFromDB('extFamilies');
+            ngayKyDoDoc = await loadXmlFromDB('ngayKyDo');
+            if (xmlDoc) initApp();
+
+            if (isHttp) {
+                autoFetchXml(false).then(loaded => {
+                    if (loaded && !xmlDoc) initApp();
+                });
+            }
+        }
+
+        function setTheme(theme) {
+            if (theme === 'default') document.body.removeAttribute('data-theme');
+            else document.body.setAttribute('data-theme', theme);
+            localStorage.setItem('GiaPhaTheme', theme);
+        }
+
+        async function loadSingleFile(file) {
+            const text = await file.text();
+            const doc = new DOMParser().parseFromString(text, 'application/xml');
+            if (doc.querySelector('parsererror')) return showToast('File XML không hợp lệ');
+            xmlDoc = doc;
+            await saveXmlToDB(xmlDoc, 'xmlData');
+            initApp();
+            showToast('✅ Đã nạp ' + file.name);
+        }
+
+        async function loadMultipleFiles(files) {
+            for (const f of files) {
+                const text = await f.text();
+                const doc = new DOMParser().parseFromString(text, 'application/xml');
+                if (doc.querySelector('parsererror')) continue;
+                const name = f.name.toLowerCase();
+                if (name.includes('giapha')) { xmlDoc = doc; await saveXmlToDB(doc, 'xmlData'); }
+                else if (name.includes('ext_famil')) { extFamiliesDoc = doc; await saveXmlToDB(doc, 'extFamilies'); }
+                else if (name.includes('ngaykydo')) { ngayKyDoDoc = doc; await saveXmlToDB(doc, 'ngayKyDo'); }
+            }
+            if (xmlDoc) initApp();
+            showToast('✅ Đã nạp toàn bộ XML thành công!');
+        }
+
+        function initApp() {
+            elements.loadOverlay.style.display = 'none';
+            buildNodeIndex();
+            renderTree();
+            updateStats();
+            if (!selectedNode && xmlDoc && xmlDoc.documentElement.firstElementChild) {
+                selectMember(xmlDoc.documentElement.firstElementChild, false);
+            }
+        }
+
+        function updateStats() {
+            let total = 0, maxGen = 0;
+            function walk(el) {
+                for (const ch of el.children) {
+                    if (/^F\d+$/.test(ch.tagName)) {
+                        total++;
+                        maxGen = Math.max(maxGen, parseInt(ch.tagName.slice(1)));
+                        walk(ch);
+                    }
+                }
+            }
+            if (!xmlDoc) return;
+            walk(xmlDoc.documentElement);
+            elements.statTotal.textContent = total;
+            elements.statGen.textContent = maxGen;
+
+            elements.filterGen.innerHTML = '<option value="all">Tất cả thế hệ</option>';
+            for (let i = 0; i <= maxGen; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = 'Đời F' + i;
+                elements.filterGen.appendChild(opt);
+            }
+        }
+
+        /* ==========================================================================
+           7. TREE RENDERING
+           ========================================================================== */
+        function hasMatchingDescendant(el, query, genFilter) {
+            if (!xmlDoc) return false;
+            const ptrPrefix = elToPtr(el) + '-';
+            for (const entry of nodeIndex) {
+                if (!entry.ptr.startsWith(ptrPrefix)) continue;
+                const matchesGen = genFilter === 'all' || entry.gen === parseInt(genFilter);
+                const matchesText = !query || entry.normName.includes(query) || entry.normVo.includes(query) || entry.normNote.includes(query);
+                if (matchesGen && matchesText) return true;
+            }
+            return false;
+        }
+
+        function renderTree(filterText = '') {
+            elements.treeContainer.innerHTML = '';
+            if (!xmlDoc) return;
+
+            const query = normalizeValue(filterText);
+            const genFilter = elements.filterGen.value;
+
+            const frag = document.createDocumentFragment();
+
+            const visiblePtrs = new Set();
+            for (const entry of nodeIndex) {
+                const matchesGen = genFilter === 'all' || entry.gen === parseInt(genFilter);
+                const matchesText = !query || entry.normName.includes(query) || entry.normVo.includes(query) || entry.normNote.includes(query);
+                if (matchesGen && matchesText) {
+                    const parts = entry.ptr === '__root__' ? [] : entry.ptr.split('-');
+                    let ptr = '__root__';
+                    visiblePtrs.add(ptr);
+                    for (let i = 0; i < parts.length; i++) {
+                        ptr = (ptr === '__root__') ? parts[0].toString() : ptr + '-' + parts[i];
+                        visiblePtrs.add(ptr);
+                    }
+                }
+            }
+
+            function buildNodeByElement(el) {
+                const tag = el.tagName;
+                if (!/^F\d+$/.test(tag)) return null;
+                const ptr = elToPtr(el);
+                if (visiblePtrs.size && !visiblePtrs.has(ptr)) return null;
+
+                const gen = parseInt(tag.slice(1));
+                const name = el.getAttribute('Name') || '(Không tên)';
+                const vochong = el.getAttribute('VoChong') || '';
+
+                const nodeDiv = document.createElement('div');
+                nodeDiv.className = 'tree-node';
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'tree-item';
+                itemDiv.dataset.ptr = ptr;
+                if (selectedNode === el) itemDiv.classList.add('selected');
+
+                const children = [...el.children].filter(c => /^F\d+$/.test(c.tagName));
+                if (children.length) {
+                    const tog = document.createElement('div');
+                    tog.className = 'toggle-btn';
+                    tog.innerHTML = '▶';
+                    tog.onclick = (e) => {
+                        e.stopPropagation();
+                        const cWrap = nodeDiv.querySelector('.tree-children');
+                        if (cWrap) {
+                            cWrap.classList.toggle('hidden');
+                            tog.classList.toggle('collapsed');
+                            tog.innerHTML = cWrap.classList.contains('hidden') ? '▶' : '▼';
+                        }
+                    };
+                    itemDiv.appendChild(tog);
+                } else {
+                    const emptyTog = document.createElement('div');
+                    emptyTog.className = 'toggle-btn';
+                    emptyTog.innerHTML = '•';
+                    emptyTog.style.color = 'var(--text-dim)';
+                    itemDiv.appendChild(emptyTog);
+                }
+
+                const badge = document.createElement('div');
+                badge.className = 'gen-badge';
+                badge.textContent = 'F' + gen;
+                itemDiv.appendChild(badge);
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'member-name';
+                nameEl.innerHTML = escHtml(name) + (vochong ? `<span class="member-spouse-tag">💍 ${escHtml(vochong)}</span>` : '');
+                itemDiv.appendChild(nameEl);
+
+                nameEl.onclick = (ev) => { ev.stopPropagation(); selectMember(el, true); };
+
+                nodeDiv.appendChild(itemDiv);
+
+                if (children.length) {
+                    const cDiv = document.createElement('div');
+                    cDiv.className = 'tree-children';
+                    if (gen >= 5 && !query) {
+                        cDiv.classList.add('hidden');
+                        const tog = itemDiv.querySelector('.toggle-btn');
+                        if (tog) { tog.classList.add('collapsed'); tog.innerHTML = '▶'; }
+                    } else {
+                        const tog = itemDiv.querySelector('.toggle-btn');
+                        if (tog) { tog.innerHTML = '▼'; }
+                    }
+                    for (const c of children) {
+                        const childNode = buildNodeByElement(c);
+                        if (childNode) cDiv.appendChild(childNode);
+                    }
+                    nodeDiv.appendChild(cDiv);
+                }
+
+                return nodeDiv;
+            }
+
+            for (const child of xmlDoc.documentElement.children) {
+                const node = buildNodeByElement(child);
+                if (node) frag.appendChild(node);
+            }
+
+            elements.treeContainer.appendChild(frag);
+        }
+
+        function selectMember(el, openDetailOnMobile = true) {
+            selectedNode = el;
+            document.querySelectorAll('.tree-item').forEach(i => i.classList.remove('selected'));
+            const ptr = elToPtr(el);
+            const activeItem = elements.treeContainer.querySelector(`[data-ptr="${ptr}"]`);
+            if (activeItem) {
+                activeItem.classList.add('selected');
+                expandAncestors(activeItem);
+            }
+
+            renderDetail(el);
+
+            if (openDetailOnMobile && window.innerWidth <= 768) {
+                document.body.classList.add('show-detail');
+            }
+        }
+
+        function expandAncestors(treeItemEl) {
+            let parent = treeItemEl.parentElement;
+            while (parent && parent !== elements.treeContainer) {
+                if (parent.classList.contains('tree-children')) {
+                    parent.classList.remove('hidden');
+                    const tog = parent.previousElementSibling ? parent.previousElementSibling.querySelector('.toggle-btn') : null;
+                    if (tog) {
+                        tog.classList.remove('collapsed');
+                        tog.innerHTML = '▼';
+                    }
+                }
+                parent = parent.parentElement;
+            }
+        }
+
+        /* ==========================================================================
+           8. DETAIL PANEL RENDERING
+           ========================================================================== */
+        function renderDetail(el) {
+            if (!el) return;
+            elements.detailEmpty.style.display = 'none';
+            elements.detailContent.style.display = 'block';
+            elements.detailContent.innerHTML = '';
+
+            const tag = el.tagName;
+            const gen = parseInt(tag.slice(1));
+            const name = el.getAttribute('Name') || '(Chưa đặt tên)';
+            const vochong = el.getAttribute('VoChong') || '';
+            const note = (el.getAttribute('Note') || '').replace(/&#xD;&#xA;/g, '\n').replace(/&#xD;/g, '\n');
+            const rawAnh = el.getAttribute('Anh') || '';
+            const rawAnhVc = el.getAttribute('Anh_VoChong') || '';
+            const anhUrl = resolveImageUrl(rawAnh);
+            const anhVcUrl = resolveImageUrl(rawAnhVc);
+            const path = el.getAttribute('Path') || '';
+
+            elements.detailNavTitle.textContent = name;
+
+            // 1. Breadcrumb Phả Hệ
+            const bc = document.createElement('div');
+            bc.id = 'breadcrumb';
+            bc.innerHTML = buildBreadcrumbHtml(el);
+            bc.querySelectorAll('.bc-item').forEach(item => {
+                item.onclick = () => {
+                    const targetPtr = item.dataset.ptr;
+                    const targetEl = ptrToEl(targetPtr);
+                    if (targetEl) selectMember(targetEl, true);
+                };
+            });
+            elements.detailContent.appendChild(bc);
+
+            // 2. Profile Card
+            const card = document.createElement('div');
+            card.className = 'profile-card-pro';
+
+            const avatarsBox = document.createElement('div');
+            avatarsBox.className = 'avatars-container';
+
+            const ava1 = document.createElement('div');
+            ava1.className = 'avatar-box';
+            const frame1 = document.createElement('div');
+            frame1.className = 'avatar-frame';
+            const isFemale = name.includes('Thị');
+
+            if (anhUrl) {
+                frame1.innerHTML = `<img src="${anhUrl}" alt="${escHtml(name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div style="display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%;">
+                        <span>${isFemale ? '👩' : '👤'}</span>
+                        <button class="btn btn-ghost btn-sm" onclick="openImagePickerModal()" style="font-size:0.65rem; margin-top:4px; padding:2px 4px;">🖼️ Nạp ảnh</button>
+                    </div>
+                    <span class="zoom-hint">🔍 Phóng to</span>`;
+                frame1.onclick = (e) => {
+                    if (e.target.tagName !== 'BUTTON') openLightbox(anhUrl, name + ' (Đời F' + gen + ')');
+                };
+            } else {
+                frame1.innerHTML = `<span>${isFemale ? '👩' : '👤'}</span>`;
+                if (!isDefaultOrEmptyImage(rawAnh)) {
+                    frame1.onclick = openImagePickerModal;
+                    frame1.title = "Chạm để nạp thư mục ảnh";
+                }
+            }
+            const label1 = document.createElement('div');
+            label1.className = 'avatar-tag';
+            label1.textContent = name.split(' ').slice(-1)[0] || 'Thành viên';
+            ava1.appendChild(frame1);
+            ava1.appendChild(label1);
+            avatarsBox.appendChild(ava1);
+
+            if (vochong) {
+                const ava2 = document.createElement('div');
+                ava2.className = 'avatar-box';
+                const frame2 = document.createElement('div');
+                frame2.className = 'avatar-frame';
+
+                if (anhVcUrl) {
+                    frame2.innerHTML = `<img src="${anhVcUrl}" alt="${escHtml(vochong)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div style="display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%;">
+                            <span>👰</span>
+                            <button class="btn btn-ghost btn-sm" onclick="openImagePickerModal()" style="font-size:0.65rem; margin-top:4px; padding:2px 4px;">🖼️ Nạp ảnh</button>
+                        </div>
+                        <span class="zoom-hint">🔍 Phóng to</span>`;
+                    frame2.onclick = (e) => {
+                        if (e.target.tagName !== 'BUTTON') openLightbox(anhVcUrl, vochong + ' (Vợ/Chồng của ' + name + ')');
+                    };
+                } else {
+                    frame2.innerHTML = `<span>👰</span>`;
+                    if (!isDefaultOrEmptyImage(rawAnhVc)) {
+                        frame2.onclick = openImagePickerModal;
+                        frame2.title = "Chạm để nạp thư mục ảnh";
+                    }
+                }
+                const label2 = document.createElement('div');
+                label2.className = 'avatar-tag';
+                label2.textContent = 'Vợ / Chồng';
+                ava2.appendChild(frame2);
+                ava2.appendChild(label2);
+                avatarsBox.appendChild(ava2);
+            }
+            card.appendChild(avatarsBox);
+
+            const titleBox = document.createElement('div');
+            titleBox.className = 'profile-title-row';
+            titleBox.innerHTML = `
+                <div class="profile-name">${escHtml(name)}</div>
+                <div class="profile-gen-tag">Thế Hệ Đời ${gen} (${tag})</div>
+            `;
+            card.appendChild(titleBox);
+
+            const infoBox = document.createElement('div');
+            infoBox.className = 'profile-info-grid';
+            infoBox.innerHTML = `
+                ${vochong ? `<div class="info-item"><span class="info-label">💍 Vợ/Chồng:</span><span class="info-val" style="font-weight:600; color:var(--accent-light);">${escHtml(vochong)}</span></div>` : ''}
+                ${path ? `<div class="info-item"><span class="info-label">🌿 Phân nhánh:</span><span class="info-val" style="font-family:monospace; font-size:0.8rem; color:var(--text-muted);">${escHtml(path)}</span></div>` : ''}
+                ${note ? `<div class="info-item" style="flex-direction:column; gap:4px;"><span class="info-label">📝 Ghi chú:</span><div class="info-note-box">${escHtml(note.trim())}</div></div>` : ''}
+            `;
+            card.appendChild(infoBox);
+
+            const actionsBox = document.createElement('div');
+            actionsBox.className = 'profile-action-buttons';
+            actionsBox.innerHTML = `
+                <button class="btn btn-ghost btn-sm" id="btn-edit-member">✏️ Chỉnh sửa</button>
+                <button class="btn btn-primary btn-sm" id="btn-add-child">➕ Thêm con</button>
+                <button class="btn btn-danger btn-sm" id="btn-delete-member">🗑️ Xóa</button>
+            `;
+            card.appendChild(actionsBox);
+            elements.detailContent.appendChild(card);
+
+            document.getElementById('btn-edit-member').onclick = () => openEditModal(el);
+            document.getElementById('btn-add-child').onclick = () => openAddChildModal(el);
+            document.getElementById('btn-delete-member').onclick = () => handleDeleteMember(el);
+
+            // 3. Children Grid
+            const children = [...el.children].filter(c => /^F\d+$/.test(c.tagName));
+            const childSection = document.createElement('div');
+            childSection.innerHTML = `
+                <div class="section-header">
+                    <span>👶 Con cái (${children.length})</span>
+                </div>
+            `;
+            const grid = document.createElement('div');
+            grid.className = 'children-grid-mobile';
+
+            children.forEach(child => {
+                const cName = child.getAttribute('Name') || '(Không tên)';
+                const cTag = child.tagName;
+                const cAnhRaw = child.getAttribute('Anh') || '';
+                const cAnhUrl = resolveImageUrl(cAnhRaw);
+                const cHasKids = [...child.children].some(c => /^F\d+$/.test(c.tagName));
+                const cFemale = cName.includes('Thị');
+
+                const cCard = document.createElement('div');
+                cCard.className = 'child-card-pro';
+                cCard.innerHTML = `
+                    <div class="child-avatar-frame">
+                        ${cAnhUrl
+                        ? `<img src="${cAnhUrl}" alt="${escHtml(cName)}" onerror="this.parentNode.innerHTML='${cFemale ? '👩' : '👤'}'">`
+                        : (cFemale ? '👩' : '👤')}
+                    </div>
+                    <div class="child-card-name">${escHtml(cName)}</div>
+                    <div class="child-card-gen">${cTag}</div>
+                    ${cHasKids ? '<div class="child-card-branch">▶ Có con cháu</div>' : ''}
+                `;
+                cCard.onclick = () => selectMember(child, true);
+                grid.appendChild(cCard);
+            });
+
+            const addCard = document.createElement('div');
+            addCard.className = 'add-child-box';
+            addCard.innerHTML = '<div style="font-size:1.6rem">➕</div><div style="font-size:0.75rem; font-weight:600;">Thêm con</div>';
+            addCard.onclick = () => openAddChildModal(el);
+            grid.appendChild(addCard);
+
+            childSection.appendChild(grid);
+            elements.detailContent.appendChild(childSection);
+
+            // 4. Ngày Kỵ Giỗ (NgayKyDo) - WITH EDIT/DELETE
+            renderKyDoSection(name, vochong, path, el);
+
+            // 5. Gia Đình Bên Vợ / Chồng (Ext_Familys) - WITH EDIT/DELETE/ADD
+            renderExtFamilySection(name, path, vochong);
+
+            // 6. Save/Export bar at bottom
+            const saveBar = document.createElement('div');
+            saveBar.className = 'save-export-bar';
+            saveBar.innerHTML = `
+                <button class="btn btn-primary" id="btn-save-giapha-bottom">💾 Xuất GiaPha.xml</button>
+                <button class="btn btn-success" id="btn-save-kydo-bottom">🕯️ Xuất NgayKyDo.xml</button>
+                <button class="btn btn-success" id="btn-save-ext-bottom">👪 Xuất Ext_Familys.xml</button>
+            `;
+            elements.detailContent.appendChild(saveBar);
+            document.getElementById('btn-save-giapha-bottom').onclick = exportXML;
+            document.getElementById('btn-save-kydo-bottom').onclick = exportNgayKyDoXML;
+            document.getElementById('btn-save-ext-bottom').onclick = exportExtFamilysXML;
+        }
+
+        /* ==========================================================================
+           9. NGÀY KỴ GIỖ & EXTENDED FAMILY RENDERING (WITH EDIT)
+           ========================================================================== */
+        function renderKyDoSection(name, vochong, path = '', el = null) {
+            const namesToCheck = [];
+            const relationsMap = new Map();
+
+            const addName = (n, rel) => {
+                if (!n) return;
+                namesToCheck.push(n);
+                const norm = normalizeValue(n);
+                if (rel && !relationsMap.has(norm)) {
+                    relationsMap.set(norm, rel);
+                }
+            };
+
+            addName(name, 'Bản thân');
+            if (vochong) addName(vochong, 'Vợ/Chồng');
+
+            // Cha mẹ trong GiaPha
+            if (el && el.parentElement && /^F\d+$/i.test(el.parentElement.tagName)) {
+                const pName = el.parentElement.getAttribute('Name');
+                const pVo = el.parentElement.getAttribute('VoChong');
+                if (pName) addName(pName, 'Cha');
+                if (pVo) addName(pVo, 'Mẹ');
+            }
+
+            // Gia đình bên vợ / chồng (Cha Vợ, Mẹ Vợ, v.v. từ Ext_Familys)
+            const extInfo = getExtFamilyData(name, path) || (vochong ? getExtFamilyData(vochong) : null);
+            if (extInfo && Array.isArray(extInfo.members)) {
+                const collectExt = (members) => {
+                    members.forEach(m => {
+                        if (m.name) addName(m.name, m.relation || 'Bên vợ/chồng');
+                        if (m.voChong) addName(m.voChong, 'Dâu/Rể');
+                        if (m.children && m.children.length) collectExt(m.children);
+                    });
+                };
+                collectExt(extInfo.members);
+            }
+
+            const kydoList = getNgayKyDoList(namesToCheck);
+
+            const section = document.createElement('div');
+            section.className = 'kydo-card-box';
+            section.innerHTML = `
+                <div class="section-header" style="margin-top:0; border-bottom: 1px dashed var(--accent);">
+                    <span>🕯️ Ngày Kỵ Giỗ (${kydoList.length})</span>
+                    <button class="btn btn-primary btn-sm" id="btn-add-kydo">➕ Thêm giỗ</button>
+                </div>
+            `;
+
+            if (kydoList.length === 0) {
+                const empty = document.createElement('div');
+                empty.style.cssText = 'padding: 10px 0; color: var(--text-muted); font-size: 0.8rem; font-style: italic;';
+                empty.textContent = 'Chưa có thông tin ngày kỵ giỗ cho người này.';
+                section.appendChild(empty);
+            } else {
+                kydoList.forEach(k => {
+                    const item = document.createElement('div');
+                    item.className = 'kydo-item';
+                    const anhUrl = resolveImageUrl(k.anh);
+                    const normTen = normalizeValue(k.ten);
+                    const rel = relationsMap.get(normTen) || (k.tenBa && relationsMap.get(normalizeValue(k.tenBa)) ? `Con cụ ${k.tenBa}` : '');
+
+                    item.innerHTML = `
+                        <div class="kydo-thumb">
+                            ${anhUrl
+                            ? `<img src="${anhUrl}" alt="${escHtml(k.ten)}" onerror="this.parentNode.innerHTML='🕯️'">`
+                            : '🕯️'}
+                        </div>
+                        <div class="kydo-details">
+                            <div>
+                                <b>${escHtml(k.ten)}</b>
+                                ${rel ? `<span class="relation-badge" style="color:var(--accent-light); font-size:0.75rem; font-weight:600; background:rgba(217,119,6,0.12); padding:1px 6px; border-radius:4px; margin-left:4px;">${escHtml(rel)}</span>` : ''}
+                                ${k.tenBa ? `<span style="color:var(--text-muted); font-size:0.75rem;">(Con cụ ${escHtml(k.tenBa)})</span>` : ''}
+                            </div>
+                            <div class="kydo-date">Ngày ${k.ngay}/${k.thang} (Âm lịch) ${k.nam ? `- Năm ${k.nam}` : ''}</div>
+                            ${k.note ? `<div style="color:var(--text-muted); font-size:0.75rem; margin-top:2px;">${escHtml(k.note)}</div>` : ''}
+                        </div>
+                        <div class="kydo-actions">
+                            <button class="btn btn-ghost btn-sm kydo-edit-btn" title="Sửa">✏️</button>
+                            <button class="btn btn-danger btn-sm kydo-delete-btn" title="Xóa">🗑️</button>
+                        </div>
+                    `;
+                    if (anhUrl) {
+                        item.querySelector('.kydo-thumb').onclick = () => openLightbox(anhUrl, 'Di ảnh: ' + k.ten);
+                    }
+                    // Edit button
+                    item.querySelector('.kydo-edit-btn').onclick = (e) => {
+                        e.stopPropagation();
+                        openEditKyDoModal(k);
+                    };
+                    // Delete button
+                    item.querySelector('.kydo-delete-btn').onclick = async (e) => {
+                        e.stopPropagation();
+                        if (!confirm(`Bạn có chắc muốn xóa ngày giỗ của "${k.ten}"?`)) return;
+                        if (k.xmlEl && k.xmlEl.parentNode) {
+                            k.xmlEl.parentNode.removeChild(k.xmlEl);
+                            await saveXmlToDB(ngayKyDoDoc, 'ngayKyDo');
+                            if (selectedNode) renderDetail(selectedNode);
+                            showToast(`🗑️ Đã xóa ngày giỗ "${k.ten}"`);
+                        }
+                    };
+                    section.appendChild(item);
+                });
+            }
+
+            elements.detailContent.appendChild(section);
+            document.getElementById('btn-add-kydo').onclick = () => openAddKyDoModal(name);
+        }
+
+        function getNgayKyDoList(names) {
+            if (!ngayKyDoDoc || !Array.isArray(names)) return [];
+            const results = [];
+            const seen = new Set();
+            const people = [...ngayKyDoDoc.querySelectorAll('Nguoi')];
+
+            names.forEach(name => {
+                const needle = normalizeValue(name);
+                if (!needle) return;
+                const partnerPrefix1 = `vo ${needle}`;
+                const partnerPrefix2 = `chong ${needle}`;
+
+                people.forEach(p => {
+                    const ten = normalizeValue(p.getAttribute('Ten') || '');
+                    const tenBa = normalizeValue(p.getAttribute('TenBa') || '');
+                    if (ten === needle || ten === partnerPrefix1 || ten === partnerPrefix2 || tenBa === needle) {
+                        const id = p.getAttribute('ID') || p.getAttribute('Ten');
+                        if (id && seen.has(id)) return;
+                        if (id) seen.add(id);
+
+                        results.push({
+                            id: p.getAttribute('ID') || '',
+                            ten: p.getAttribute('Ten') || '',
+                            tenBa: p.getAttribute('TenBa') || '',
+                            ngay: p.getAttribute('Ngay') || '',
+                            thang: p.getAttribute('Thang') || '',
+                            nam: p.getAttribute('Nam') || '',
+                            anh: p.getAttribute('Anh') || '',
+                            note: p.textContent.trim(),
+                            xmlEl: p // reference to actual XML element for editing
+                        });
+                    }
+                });
+            });
+            return results;
+        }
+
+        function renderExtFamilySection(name, path, vochong) {
+            const extInfo = getExtFamilyData(name, path) || (vochong ? getExtFamilyData(vochong) : null);
+
+            const section = document.createElement('div');
+            section.className = 'ext-family-box';
+
+            if (!extInfo || !extInfo.members.length) {
+                section.innerHTML = `
+                    <div class="section-header" style="margin-top:0;">
+                        <span>👪 Gia đình bên vợ/chồng</span>
+                        <button class="btn btn-primary btn-sm btn-add-ext-family">➕ Thêm Family</button>
+                    </div>
+                    <div style="padding: 10px 0; color: var(--text-muted); font-size: 0.8rem; font-style: italic;">
+                        Chưa có thông tin gia đình bên vợ/chồng.
+                    </div>
+                `;
+                elements.detailContent.appendChild(section);
+                section.querySelector('.btn-add-ext-family').onclick = () => {
+                    openAddExtFamilyMember(name, path);
+                };
+                return;
+            }
+
+            section.innerHTML = `
+                <div class="section-header" style="margin-top:0;">
+                    <span>👪 Gia đình bên vợ/chồng (${escHtml(extInfo.familyName)})</span>
+                    <button class="btn btn-primary btn-sm btn-add-ext-member">➕ Thêm người</button>
+                </div>
+            `;
+
+            const renderTreeHtml = (nodes, parentNguoiEl) => {
+                const wrap = document.createElement('div');
+                nodes.forEach(n => {
+                    const nodeEl = document.createElement('div');
+                    nodeEl.className = 'ext-node';
+                    const anhUrl = resolveImageUrl(n.anh);
+
+                    nodeEl.innerHTML = `
+                        <div class="ext-node-header">
+                            <div class="ext-thumb">
+                                ${anhUrl
+                            ? `<img src="${anhUrl}" alt="${escHtml(n.name)}" onerror="this.parentNode.innerHTML='👤'">`
+                            : '👤'}
+                            </div>
+                            <div class="ext-meta">
+                                <div><b>${escHtml(n.name)}</b> <span style="color:var(--accent-light);">(${escHtml(n.relation || 'Bà con')})</span></div>
+                                ${n.voChong ? `<div style="color:var(--text-muted); font-size:0.72rem;">💍 Vợ/Chồng: ${escHtml(n.voChong)}</div>` : ''}
+                                ${n.note ? `<div style="color:var(--text-muted); font-size:0.72rem;">📝 ${escHtml(n.note)}</div>` : ''}
+                            </div>
+                            <div class="ext-actions">
+                                <button class="btn btn-ghost btn-sm ext-edit-btn" title="Sửa">✏️</button>
+                                <button class="btn btn-primary btn-sm ext-add-child-btn" title="Thêm con">➕</button>
+                                <button class="btn btn-danger btn-sm ext-delete-btn" title="Xóa">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+
+                    if (anhUrl) {
+                        nodeEl.querySelector('.ext-thumb').onclick = () => openLightbox(anhUrl, n.name + ' (' + (n.relation || 'Bà con') + ')');
+                    }
+
+                    // Edit button
+                    nodeEl.querySelector('.ext-edit-btn').onclick = (e) => {
+                        e.stopPropagation();
+                        openEditExtModal(n);
+                    };
+
+                    // Add child button
+                    nodeEl.querySelector('.ext-add-child-btn').onclick = (e) => {
+                        e.stopPropagation();
+                        openAddExtChildModal(n.xmlEl, extInfo.familyEl);
+                    };
+
+                    // Delete button
+                    nodeEl.querySelector('.ext-delete-btn').onclick = async (e) => {
+                        e.stopPropagation();
+                        if (!confirm(`Bạn có chắc muốn xóa "${n.name}" khỏi danh sách bà con?`)) return;
+                        if (n.xmlEl && n.xmlEl.parentNode) {
+                            n.xmlEl.parentNode.removeChild(n.xmlEl);
+                            await saveXmlToDB(extFamiliesDoc, 'extFamilies');
+                            if (selectedNode) renderDetail(selectedNode);
+                            showToast(`🗑️ Đã xóa "${n.name}" khỏi Ext_Familys`);
+                        }
+                    };
+
+                    if (n.children && n.children.length) {
+                        const cWrap = document.createElement('div');
+                        cWrap.className = 'ext-children';
+                        cWrap.appendChild(renderTreeHtml(n.children, n.xmlEl));
+                        nodeEl.appendChild(cWrap);
+                    }
+                    wrap.appendChild(nodeEl);
+                });
+                return wrap;
+            };
+
+            section.appendChild(renderTreeHtml(extInfo.members, extInfo.familyEl));
+            elements.detailContent.appendChild(section);
+
+            // Add member button
+            section.querySelector('.btn-add-ext-member').onclick = () => {
+                openAddExtChildModal(extInfo.familyEl, extInfo.familyEl);
+            };
+        }
+
+        function getExtFamilyData(name, memberPath = '') {
+            if (!extFamiliesDoc) return null;
+            const needle = normalizeValue(name);
+            const needlePath = normalizeValue(memberPath);
+            const families = [...extFamiliesDoc.querySelectorAll('Family')];
+
+            let familyEl = families.find(f => normalizeValue(f.getAttribute('Name')) === needle);
+            if (!familyEl && needlePath) {
+                familyEl = families.find(f => normalizeValue(f.getAttribute('path')) === needlePath);
+            }
+            if (!familyEl) {
+                familyEl = families.find(f => [...f.querySelectorAll('Nguoi')].some(n => normalizeValue(n.getAttribute('Name')) === needle));
+            }
+            if (!familyEl) return null;
+
+            const collect = (el) => {
+                const arr = [];
+                for (const n of el.children) {
+                    if (n.tagName !== 'Nguoi') continue;
+                    arr.push({
+                        id: n.getAttribute('ID') || '',
+                        name: n.getAttribute('Name') || '',
+                        relation: n.getAttribute('quanHe') || '',
+                        note: n.getAttribute('Note') || '',
+                        anh: n.getAttribute('Anh') || '',
+                        voChong: n.getAttribute('Vochong') || n.getAttribute('VoChong') || '',
+                        children: collect(n),
+                        xmlEl: n // reference to actual XML element
+                    });
+                }
+                return arr;
+            };
+
+            return {
+                familyName: familyEl.getAttribute('Name') || name,
+                members: collect(familyEl),
+                familyEl: familyEl
+            };
+        }
+
+        /* ==========================================================================
+           10. BREADCRUMB BUILDER
+           ========================================================================== */
+        function buildBreadcrumbHtml(el) {
+            const chain = [];
+            let cur = el;
+            while (cur && cur !== xmlDoc.documentElement) {
+                chain.unshift(cur);
+                cur = cur.parentElement;
+            }
+            if (cur === xmlDoc.documentElement) {
+                chain.unshift(cur);
+            }
+            return chain.map((node, i) => {
+                const isLast = i === chain.length - 1;
+                const nodeName = node === xmlDoc.documentElement ? '⛩️ Gốc' : (node.getAttribute('Name') || node.tagName);
+                const ptr = elToPtr(node);
+                return isLast
+                    ? `<span style="color:var(--text-primary); font-weight:700;">${escHtml(nodeName)}</span>`
+                    : `<span class="bc-item" data-ptr="${ptr}">${escHtml(nodeName)}</span><span class="bc-sep">›</span>`;
+            }).join('');
+        }
+
+        /* ==========================================================================
+           11. MODALS & CRUD OPERATIONS
+           ========================================================================== */
+        function openEditModal(el) {
+            if (!el) return;
+            modalMode = 'edit';
+            document.getElementById('modal-title').innerHTML = '✏️ Chỉnh sửa: ' + escHtml(el.getAttribute('Name') || '');
+            document.getElementById('f-name').value = el.getAttribute('Name') || '';
+            document.getElementById('f-vochong').value = el.getAttribute('VoChong') || '';
+            document.getElementById('f-note').value = el.getAttribute('Note') || '';
+            document.getElementById('f-anh').value = el.getAttribute('Anh') || '';
+            document.getElementById('f-anh-vc').value = el.getAttribute('Anh_VoChong') || '';
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        function openAddChildModal(parentEl) {
+            if (!parentEl) return;
+            modalMode = 'add';
+            document.getElementById('modal-title').innerHTML = '➕ Thêm con cho: ' + escHtml(parentEl.getAttribute('Name') || '');
+            document.getElementById('f-name').value = '';
+            document.getElementById('f-vochong').value = '';
+            document.getElementById('f-note').value = '';
+            document.getElementById('f-anh').value = '';
+            document.getElementById('f-anh-vc').value = '';
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        async function handleModalSave() {
+            if (!selectedNode) return;
+            const nameVal = document.getElementById('f-name').value.trim();
+            if (!nameVal) return showToast('Vui lòng nhập họ và tên');
+
+            const vochongVal = document.getElementById('f-vochong').value.trim();
+            const noteVal = document.getElementById('f-note').value.trim();
+            const anhVal = document.getElementById('f-anh').value.trim();
+            const anhVcVal = document.getElementById('f-anh-vc').value.trim();
+
+            if (modalMode === 'add') {
+                const parentTag = selectedNode.tagName;
+                const childGen = selectedNode === xmlDoc.documentElement ? 0 : (parseInt(parentTag.slice(1)) + 1);
+                const childTag = 'F' + childGen;
+
+                const newNode = xmlDoc.createElement(childTag);
+                newNode.setAttribute('Name', nameVal);
+                if (vochongVal) newNode.setAttribute('VoChong', vochongVal);
+                if (noteVal) newNode.setAttribute('Note', noteVal);
+                if (anhVal) newNode.setAttribute('Anh', anhVal);
+                if (anhVcVal) newNode.setAttribute('Anh_VoChong', anhVcVal);
+
+                selectedNode.appendChild(newNode);
+                selectedNode = newNode;
+                showToast('✅ Đã thêm con thành công');
+                buildNodeIndex();
+            } else {
+                selectedNode.setAttribute('Name', nameVal);
+                selectedNode.setAttribute('VoChong', vochongVal);
+                selectedNode.setAttribute('Note', noteVal);
+                selectedNode.setAttribute('Anh', anhVal);
+                selectedNode.setAttribute('Anh_VoChong', anhVcVal);
+                showToast('💾 Đã lưu thay đổi');
+                buildNodeIndex();
+            }
+
+            await saveXmlToDB(xmlDoc, 'xmlData');
+            document.getElementById('modal-overlay').style.display = 'none';
+            renderTree(elements.searchInput.value);
+            renderDetail(selectedNode);
+            updateStats();
+        }
+
+        async function handleDeleteMember(el) {
+            const name = el.getAttribute('Name') || 'người này';
+            if (!confirm(`Bạn có chắc muốn xóa "${name}" và toàn bộ con cháu?`)) return;
+
+            const parent = el.parentNode;
+            if (parent) {
+                parent.removeChild(el);
+                selectedNode = null;
+                elements.detailContent.style.display = 'none';
+                elements.detailEmpty.style.display = 'block';
+                await saveXmlToDB(xmlDoc, 'xmlData');
+                buildNodeIndex();
+                renderTree(elements.searchInput.value);
+                updateStats();
+                showToast(`🗑️ Đã xóa "${name}"`);
+            }
+        }
+
+        // ===== KỴ GIỖ MODAL (ADD + EDIT) =====
+        function openAddKyDoModal(defaultName) {
+            currentKyDoEditingEl = null;
+            document.getElementById('kydo-modal-title').innerHTML = '➕ Thêm ngày kỵ giỗ';
+            document.getElementById('k-f-ten').value = defaultName || '';
+            document.getElementById('k-f-tenba').value = '';
+            document.getElementById('k-f-ngay').value = '';
+            document.getElementById('k-f-thang').value = '';
+            document.getElementById('k-f-nam').value = '';
+            document.getElementById('k-f-id').value = '';
+            document.getElementById('k-f-anh').value = '';
+            document.getElementById('k-f-note').value = '';
+            document.getElementById('kydo-modal-overlay').style.display = 'flex';
+        }
+
+        function openEditKyDoModal(k) {
+            currentKyDoEditingEl = k.xmlEl || null;
+            document.getElementById('kydo-modal-title').innerHTML = '✏️ Sửa ngày kỵ giỗ: ' + escHtml(k.ten);
+            document.getElementById('k-f-ten').value = k.ten || '';
+            document.getElementById('k-f-tenba').value = k.tenBa || '';
+            document.getElementById('k-f-ngay').value = k.ngay || '';
+            document.getElementById('k-f-thang').value = k.thang || '';
+            document.getElementById('k-f-nam').value = k.nam || '';
+            document.getElementById('k-f-id').value = k.id || '';
+            document.getElementById('k-f-anh').value = k.anh || '';
+            document.getElementById('k-f-note').value = k.note || '';
+            document.getElementById('kydo-modal-overlay').style.display = 'flex';
+        }
+
+        async function handleKyDoSave() {
+            if (!ngayKyDoDoc) {
+                ngayKyDoDoc = new DOMParser().parseFromString('<?xml version="1.0" encoding="utf-8"?><NgayKyDo></NgayKyDo>', 'application/xml');
+            }
+            const ten = document.getElementById('k-f-ten').value.trim();
+            if (!ten) return showToast('Vui lòng nhập tên người mất');
+
+            const tenBa = document.getElementById('k-f-tenba').value.trim();
+            const ngay = document.getElementById('k-f-ngay').value.trim();
+            const thang = document.getElementById('k-f-thang').value.trim();
+            const nam = document.getElementById('k-f-nam').value.trim();
+            const id = document.getElementById('k-f-id').value.trim();
+            const anh = document.getElementById('k-f-anh').value.trim();
+            const note = document.getElementById('k-f-note').value.trim();
+
+            if (currentKyDoEditingEl) {
+                // EDIT MODE: update existing element
+                currentKyDoEditingEl.setAttribute('Ten', ten);
+                if (tenBa) currentKyDoEditingEl.setAttribute('TenBa', tenBa); else currentKyDoEditingEl.removeAttribute('TenBa');
+                if (ngay) currentKyDoEditingEl.setAttribute('Ngay', ngay); else currentKyDoEditingEl.removeAttribute('Ngay');
+                if (thang) currentKyDoEditingEl.setAttribute('Thang', thang); else currentKyDoEditingEl.removeAttribute('Thang');
+                if (nam) currentKyDoEditingEl.setAttribute('Nam', nam); else currentKyDoEditingEl.removeAttribute('Nam');
+                if (id) currentKyDoEditingEl.setAttribute('ID', id); else currentKyDoEditingEl.removeAttribute('ID');
+                if (anh) currentKyDoEditingEl.setAttribute('Anh', anh); else currentKyDoEditingEl.removeAttribute('Anh');
+                currentKyDoEditingEl.textContent = note || '';
+                showToast('💾 Đã cập nhật ngày kỵ giỗ');
+            } else {
+                // ADD MODE: create new element
+                const newNguoi = ngayKyDoDoc.createElement('Nguoi');
+                if (id) newNguoi.setAttribute('ID', id);
+                newNguoi.setAttribute('Ten', ten);
+                if (tenBa) newNguoi.setAttribute('TenBa', tenBa);
+                if (ngay) newNguoi.setAttribute('Ngay', ngay);
+                if (thang) newNguoi.setAttribute('Thang', thang);
+                if (nam) newNguoi.setAttribute('Nam', nam);
+                if (anh) newNguoi.setAttribute('Anh', anh);
+                if (note) newNguoi.textContent = note;
+
+                ngayKyDoDoc.documentElement.appendChild(newNguoi);
+                showToast('✅ Đã thêm ngày kỵ giỗ mới');
+            }
+
+            await saveXmlToDB(ngayKyDoDoc, 'ngayKyDo');
+            document.getElementById('kydo-modal-overlay').style.display = 'none';
+            currentKyDoEditingEl = null;
+            if (selectedNode) renderDetail(selectedNode);
+        }
+
+        // ===== EXT FAMILY MODAL (ADD + EDIT) =====
+        function openEditExtModal(n) {
+            extModalMode = 'edit';
+            currentExtEditingEl = n.xmlEl || null;
+            document.getElementById('ext-modal-title').innerHTML = '✏️ Sửa: ' + escHtml(n.name);
+            document.getElementById('e-f-name').value = n.name || '';
+            document.getElementById('e-f-quanhe').value = n.relation || '';
+            document.getElementById('e-f-id').value = n.id || '';
+            document.getElementById('e-f-vochong').value = n.voChong || '';
+            document.getElementById('e-f-note').value = n.note || '';
+            document.getElementById('e-f-anh').value = n.anh || '';
+            document.getElementById('ext-modal-overlay').style.display = 'flex';
+        }
+
+        function openAddExtChildModal(parentEl, familyEl) {
+            extModalMode = 'add';
+            currentExtEditingEl = null;
+            currentExtParentNguoi = parentEl;
+            currentExtParentFamily = familyEl;
+            document.getElementById('ext-modal-title').innerHTML = '➕ Thêm người vào gia đình bà con';
+            document.getElementById('e-f-name').value = '';
+            document.getElementById('e-f-quanhe').value = '';
+            document.getElementById('e-f-id').value = '';
+            document.getElementById('e-f-vochong').value = '';
+            document.getElementById('e-f-note').value = '';
+            document.getElementById('e-f-anh').value = '';
+            document.getElementById('ext-modal-overlay').style.display = 'flex';
+        }
+
+        function openAddExtFamilyMember(memberName, memberPath) {
+            // Create a new Family element for this member if it doesn't exist
+            if (!extFamiliesDoc) {
+                extFamiliesDoc = new DOMParser().parseFromString('<?xml version="1.0" encoding="utf-8"?><Ext_Familys Name="Bà Con"></Ext_Familys>', 'application/xml');
+            }
+            // Create new Family node
+            const newFamily = extFamiliesDoc.createElement('Family');
+            newFamily.setAttribute('Name', memberName);
+            if (memberPath) newFamily.setAttribute('path', memberPath);
+            extFamiliesDoc.documentElement.appendChild(newFamily);
+
+            currentExtParentNguoi = newFamily;
+            currentExtParentFamily = newFamily;
+            extModalMode = 'add';
+            currentExtEditingEl = null;
+            document.getElementById('ext-modal-title').innerHTML = '➕ Thêm người vào gia đình bà con';
+            document.getElementById('e-f-name').value = '';
+            document.getElementById('e-f-quanhe').value = '';
+            document.getElementById('e-f-id').value = '';
+            document.getElementById('e-f-vochong').value = '';
+            document.getElementById('e-f-note').value = '';
+            document.getElementById('e-f-anh').value = '';
+            document.getElementById('ext-modal-overlay').style.display = 'flex';
+        }
+
+        async function handleExtSave() {
+            if (!extFamiliesDoc) {
+                extFamiliesDoc = new DOMParser().parseFromString('<?xml version="1.0" encoding="utf-8"?><Ext_Familys Name="Bà Con"></Ext_Familys>', 'application/xml');
+            }
+
+            const nameVal = document.getElementById('e-f-name').value.trim();
+            if (!nameVal) return showToast('Vui lòng nhập họ và tên');
+
+            const quanheVal = document.getElementById('e-f-quanhe').value.trim();
+            const idVal = document.getElementById('e-f-id').value.trim();
+            const vochongVal = document.getElementById('e-f-vochong').value.trim();
+            const noteVal = document.getElementById('e-f-note').value.trim();
+            const anhVal = document.getElementById('e-f-anh').value.trim();
+
+            if (extModalMode === 'edit' && currentExtEditingEl) {
+                // EDIT MODE
+                currentExtEditingEl.setAttribute('Name', nameVal);
+                if (quanheVal) currentExtEditingEl.setAttribute('quanHe', quanheVal); else currentExtEditingEl.removeAttribute('quanHe');
+                if (idVal) currentExtEditingEl.setAttribute('ID', idVal);
+                if (vochongVal) {
+                    // Try both Vochong and VoChong
+                    currentExtEditingEl.setAttribute('VoChong', vochongVal);
+                    currentExtEditingEl.setAttribute('Vochong', vochongVal);
+                } else {
+                    currentExtEditingEl.removeAttribute('VoChong');
+                    currentExtEditingEl.removeAttribute('Vochong');
+                }
+                if (noteVal) currentExtEditingEl.setAttribute('Note', noteVal); else currentExtEditingEl.removeAttribute('Note');
+                if (anhVal) currentExtEditingEl.setAttribute('Anh', anhVal); else currentExtEditingEl.removeAttribute('Anh');
+                showToast('💾 Đã cập nhật thông tin bà con');
+            } else {
+                // ADD MODE
+                const parentEl = currentExtParentNguoi || (currentExtParentFamily ? currentExtParentFamily : extFamiliesDoc.documentElement);
+                const newNguoi = extFamiliesDoc.createElement('Nguoi');
+                if (idVal) newNguoi.setAttribute('ID', idVal);
+                newNguoi.setAttribute('Name', nameVal);
+                if (quanheVal) newNguoi.setAttribute('quanHe', quanheVal);
+                if (noteVal) newNguoi.setAttribute('Note', noteVal);
+                if (anhVal) newNguoi.setAttribute('Anh', anhVal);
+                if (vochongVal) newNguoi.setAttribute('VoChong', vochongVal);
+                parentEl.appendChild(newNguoi);
+                showToast('✅ Đã thêm bà con mới');
+            }
+
+            await saveXmlToDB(extFamiliesDoc, 'extFamilies');
+            document.getElementById('ext-modal-overlay').style.display = 'none';
+            currentExtEditingEl = null;
+            currentExtParentNguoi = null;
+            currentExtParentFamily = null;
+            if (selectedNode) renderDetail(selectedNode);
+        }
+
+        /* ==========================================================================
+           12. RESIZE FUNCTIONALITY FOR DESKTOP / TABLET
+           ========================================================================== */
+        function setupResizer() {
+            const resizer = document.getElementById('resizer');
+            const treePanel = document.getElementById('tree-panel');
+            if (!resizer || !treePanel) return;
+
+            const savedWidth = localStorage.getItem('GiaPhaTreeWidth_Mobile_Full');
+            if (savedWidth && window.innerWidth >= 769) {
+                treePanel.style.width = savedWidth + 'px';
+            }
+
+            let isResizing = false;
+            let startX = 0, startWidth = 0;
+
+            const startResize = (clientX) => {
+                isResizing = true;
+                startX = clientX;
+                startWidth = treePanel.offsetWidth;
+                resizer.classList.add('active');
+                document.body.style.cursor = 'ew-resize';
+                document.body.style.userSelect = 'none';
+            };
+
+            const doResize = (clientX) => {
+                if (!isResizing) return;
+                const dx = clientX - startX;
+                const minW = 240;
+                const maxW = Math.max(minW, window.innerWidth * 0.7);
+                const newWidth = Math.min(Math.max(minW, startWidth + dx), maxW);
+                treePanel.style.width = newWidth + 'px';
+                localStorage.setItem('GiaPhaTreeWidth_Mobile_Full', newWidth);
+            };
+
+            const stopResize = () => {
+                if (isResizing) {
+                    isResizing = false;
+                    resizer.classList.remove('active');
+                    document.body.style.cursor = '';
+                    document.body.style.userSelect = '';
+                }
+            };
+
+            resizer.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                startResize(e.clientX);
+            });
+            document.addEventListener('mousemove', (e) => {
+                if (isResizing) doResize(e.clientX);
+            });
+            document.addEventListener('mouseup', stopResize);
+
+            resizer.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) startResize(e.touches[0].clientX);
+            }, { passive: true });
+            document.addEventListener('touchmove', (e) => {
+                if (isResizing && e.touches.length === 1) doResize(e.touches[0].clientX);
+            }, { passive: true });
+            document.addEventListener('touchend', stopResize);
+            document.addEventListener('touchcancel', stopResize);
+        }
+
+        // Khởi chạy ứng dụng
+        init();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,732 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GiaPhaHoHo Name="Gia Phả Họ Hồ">
+  <F0 Name=" Hồ Chuẩn" Path="0.1" Note="sắc phong Dực Bảo Trung Hưng Linh Phò Tôn Thần.&#13;&#10;">
+    <F1 Name="Hồ Tiển" Path="1.1">
+      <F2 Name="Hồ Từ" Path="2.1" Note="Note_New_con" VoChong="Vo_New_con" Anh_VoChong="HinhAnh\AnhNhanoi\2__Tiển_Từ_Vo.jpg" Anh="HinhAnh\AnhNhanoi\2__Tiển_Từ.jpg">
+        <F3 Name="Hồ Bài" Note=" bà là Nguyễn Thị Mảo" Path="3.1.1">
+          <F4 Name="Hồ Thế" Path="4.1.1.1">
+            <F5 Name="Hồ Cường" Note="Bà là Lê Thị Bí" Path="5.1.1.1.01">
+              <F6 Name="Hồ Thành" Path="6.1.1.1.01.01" Note="bà là Lê Thị Vận">
+                <F7 Name="Hồ Hậu" Path="7.1.1.1.01.01.01">
+                  <F8 Name="Hồ Thị Hiếu" Path="8.1.1.1.01.01.01.01"/>
+                  <F8 Name="Hồ Thị Soán" Path="8.1.1.1.01.01.01.01"/>
+                </F7>
+                <F7 Name="Hồ Tình" Path="7.1.1.1.01.01.02">
+                  <F8 Name="Hồ Thao" Path="8.1.1.1.01.01.02.01"/>
+                  <F8 Name="Hồ Thiết" Path="8.1.1.1.01.01.02.02"/>
+                  <F8 Name="Hồ Voi" Path="8.1.1.1.01.01.02.03"/>
+                  <F8 Name="Hồ Lùn" Path="8.1.1.1.01.01.02.04"/>
+                  <F8 Name="Hồ Tích" Path="8.1.1.1.01.01.02.05" Note="Thị Trung Túc Trực Đinh Cai Đội">
+                    <F9 Name="Hồ Quy" Path="9.1.1.1.01.01.02.05.01" Note="Bà là Thị Tuyến">
+                      <F10 Name="Hồ Hữu Sách" Path="10.1.1.1.01.01.02.05.01.01"/>
+                      <F10 Name="Hồ Hữu Suối" Path="10.1.1.1.01.01.02.05.01.02" Note="kc"/>
+                      <F10 Name="Hồ Thị Cát" Path="10.1.1.1.01.01.02.05.01.03"/>
+                      <F10 Name="Hồ Hữu Lụt" Path="10.1.1.1.01.01.02.05.01.04"/>
+                      <F10 Name="Hồ Hữu Bữu" Path="10.1.1.1.01.01.02.05.01.05" Note="kc"/>
+                    </F9>
+                    <F9 Name="Hồ Linh" Path="9.1.1.1.01.01.02.05.02" Note="Võ Thị Quyền">
+                      <F10 Name="Hồ Hữu Viện" Path="10.1.1.1.01.01.02.05.02.01" VoChong=""/>
+                      <F10 Name="Hồ Thị Lài" Path="10.1.1.1.01.01.02.05.02.02"/>
+                      <F10 Name="Hồ Hữu Tùng" Path="10.1.1.1.01.01.02.05.02.03"/>
+                      <F10 Name="Hồ Thị Hưng" Path="10.1.1.1.01.01.02.05.02.03"/>
+                    </F9>
+                    <F9 Name="Hồ Thị Lự" Path="9.1.1.1.01.01.02.05.03"/>
+                    <F9 Name="Hồ Nguyên" Path="9.1.1.1.01.01.02.05.04"/>
+                    <F9 Name="Hồ Thị Bất" Path="9.1.1.1.01.01.02.05.05"/>
+                    <F9 Name="Hồ Tế" Path="9.1.1.1.01.01.02.05.06"/>
+                  </F8>
+                  <F8 Name="Hồ Quyến" Path="8.1.1.1.01.01.02.06" Note="Bà Đặng Thị Thơ, Thị Nội Vỏ Giáp Lục Giáp Cai Đội">
+                    <F9 Name="Hồ Thị Đĩ" Path="9.1.1.1.01.01.02.06.01"/>
+                    <F9 Name="Hồ Hữu Lỗ" Path="9.1.1.1.01.01.02.06.02" VoChong="Võ Thị Thụy">
+                      <F10 Name="Hồ Hữu Thông" Path="10.1.1.1.01.01.02.06.02.01" VoChong=""/>
+                      <F10 Name="Hồ Hữu Thuộc" Path="10.1.1.1.01.01.02.06.02.02" VoChong=""/>
+                      <F10 Name="Hồ Thị Tư" Path="10.1.1.1.01.01.02.06.02.03"/>
+                      <F10 Name="Hồ Thị Minh" Path="10.1.1.1.01.01.02.06.02.04"/>
+                    </F9>
+                    <F9 Name="Hồ Hữu Vận" Path="9.1.1.1.01.01.02.06.03"/>
+                    <F9 Name="Hồ Thị Chánh" Path="9.1.1.1.01.01.02.06.04"/>
+                    <F9 Name="Hồ Hữu Ngô" Path="9.1.1.1.01.01.02.06.05" VoChong="Lê Thị Đinh">
+                      <F10 Name="Hồ Hữu Sỹ" Path="10.1.1.1.01.01.02.06.05.01" Note="kc"/>
+                      <F10 Name="Hồ Hữu Tữu" Path="10.1.1.1.01.01.02.06.05.02" Note="kc"/>
+                      <F10 Name="Hồ Thị Ty" Path="10.1.1.1.01.01.02.06.05.03"/>
+                      <F10 Name="Hồ Thị Dậu" Path="10.1.1.1.01.01.02.06.05.04"/>
+                    </F9>
+                    <F9 Name="Hồ Hữu Tào" Path="9.1.1.1.01.01.02.06.06"/>
+                    <F9 Name="Hồ Hữu Oai" Path="9.1.1.1.01.01.02.06.07" VoChong="Lê Thị Tài">
+                      <F10 Name="Hồ Hữu Bằng" Path="10.1.1.1.01.01.02.06.07.01" VoChong="Thị Đường, Thị Quyền, Phạm Thị Hữu, Nguyễn Thị Hoài">
+                        <F11 Name="Hồ Thị Bữu" Path="11.1.1.1.01.01.02.06.07.01.01" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                        <F11 Name="Hồ Hữu Thi" Path="11.1.1.1.01.01.02.06.07.01.02" Note="" VoChong="Bà Thi" Anh_VoChong=".\HinhAnh\AnhNhanoi\11_Vo.jpg" Anh=".\HinhAnh\AnhNhanoi\11.jpg">
+                          <F12 Name="Hồ Hữu Cương" Path="12.1.1.1.01.01.02.06.07.01.02.01" Note="" VoChong="Hà Thị Châu" Anh_VoChong=".\HinhAnh\AnhNhanoi\12_Vo.jpg" Anh=".\HinhAnh\AnhNhanoi\12.jpg">
+                            <F13 Name="Hồ Hữu Ứng" Path="13.1.1.1.01.01.02.06.07.01.02.01.01" Note="" VoChong="Lê Thị Hồng Hạnh" Anh_VoChong=".\HinhAnh\AnhNhanoi\13_Vo.jpg" Anh=".\HinhAnh\AnhNhanoi\13.jpg">
+                              <F14 Name="Hồ Thị Kim Xuân" Path="14.1.1.1.01.01.02.06.07.01.02.01.01.01" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Hữu Nguyên Chí" Path="14.1.1.1.01.01.02.06.07.01.02.01.01.02" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Thị Như Ý" Path="14.1.1.1.01.01.02.06.07.01.02.01.01.03" Note="" VoChong="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\14_03.jpg"/>
+                              <F14 Name="Hồ Hữu Dại" Path="14.1.1.1.01.01.02.06.07.01.02.01.01.04" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Hữu Hùng" Path="14.1.1.1.01.01.02.06.07.01.02.01.01.05" Note="" VoChong="Thị Hà" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\14_05.jpg">
+                                <F15 Name="Hồ Hữu Hoành" Path="15.1.1.1.01.01.02.06.07.01.02.01.01.05.1" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                                <F15 Name="Hồ Hữu Hải" Path="15.1.1.1.01.01.02.06.07.01.02.01.01.05.2" Note="" VoChong="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\14_05.2.jpg">
+                                  <F16 Name="Hồ Bảo Ngọc" Path="16.1.1.1.01.01.02.06.07.01.02.01.01.05.2.01" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                                </F15>
+                                <F15 Name="Hồ Thị Xuân Huy" Path="15.1.1.1.01.01.02.06.07.01.02.01.01.05.3" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              </F14>
+                              <F14 Name="Hồ Thị Như Kỳ" Path="14.1.1.1.01.01.02.06.07.01.02.01.01.06" Note="" VoChong="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\14_06.jpg"/>
+                              <F14 Name="Hồ Thị Như Sang" Path="14.1.1.1.01.01.02.06.07.01.02.01.01.07" Note="" VoChong="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\14_07.jpg"/>
+                              <F14 Name="Hồ Hữu Nhơn" Path="14.1.1.1.01.01.02.06.07.01.02.01.01.08" Note="" VoChong="Đoàn Thị Xuân Mai" Anh_VoChong=".\HinhAnh\AnhNhanoi\14_Vo.jpg" Anh=".\HinhAnh\AnhNhanoi\14.jpg">
+                                <F15 Name="Hồ Hữu Nhân" Path="15.1.1.1.01.01.02.06.07.01.02.01.01.08.01" Note="" VoChong="Trương Thị Kim Hiền" Anh_VoChong=".\HinhAnh\AnhNhanoi\15_Vo.jpg" Anh=".\HinhAnh\AnhNhanoi\15.jpg">
+                                  <F16 Name="Hồ Hữu Nhật" Path="16.1.1.1.01.01.02.06.07.01.02.01.01.08.01.01" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                                  <F16 Name="Hồ Thị Như Nguyệt" Path="16.1.1.1.01.01.02.06.07.01.02.01.01.08.01.02" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\16_02.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                                </F15>
+                                <F15 Name="Hồ Thị Như Mai" Path="15.1.1.1.01.01.02.06.07.01.02.01.01.08.02" Note="" Anh_VoChong=".\HinhAnh\AnhNhanoi\15_02_Vo.jpg" Anh=".\HinhAnh\AnhNhanoi\15_02.jpg"/>
+                              </F14>
+                              <F14 Name="Hồ Hữu Trí" Path="14.1.1.1.01.01.02.06.07.01.02.01.01.09" Note="" VoChong="Thu Thủy" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\14_09.jpg">
+                                <F15 Name="Hồ Hữu Tri" Path="15.1.1.1.01.01.02.06.07.01.02.01.01.09.1" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                                <F15 Name="Hồ Hữu Tín" Path="15.1.1.1.01.01.02.06.07.01.02.01.01.09.2" Note="" VoChong="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\14_09.2.jpg"/>
+                              </F14>
+                              <F14 Name="Hồ Hữu Tuệ" Path="14.1.1.1.01.01.02.06.07.01.02.01.01.10" Note="" VoChong="Thị Hường" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\14_10.jpg">
+                                <F15 Name="Hồ Hữu Tường" Path="15.1.1.1.01.01.02.06.07.01.02.01.01.10.1" Note="" VoChong="Võ Quỳnh Anh" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\14_10.1.jpg">
+                                  <F16 Name="Hồ Nhã Anh Thư" Path="16.1.1.1.01.01.02.06.07.01.02.01.01.10.1.1" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                                </F15>
+                                <F15 Name="Hồ Hữu Thành" Path="15.1.1.1.01.01.02.06.07.01.02.01.01.10.2" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              </F14>
+                            </F13>
+                            <F13 Name="Hồ Hữu Trung" Path="13.1.1.1.01.01.02.06.07.01.02.01.02" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg">
+                              <F14 Name="Hồ Hữu Vân" Path="14.1.1.1.01.01.02.06.07.01.02.01.02.1" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg">
+                                <F15 Name="Hồ Hải Thu" Path="15.1.1.1.01.01.02.06.07.01.02.01.02.1.1" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              </F14>
+                              <F14 Name="Hồ Hữu Ánh" Path="14.1.1.1.01.01.02.06.07.01.02.01.02.2" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                            </F13>
+                            <F13 Name="Hồ Thị Như Tùng" Path="13.1.1.1.01.01.02.06.07.01.02.01.03" Note="" VoChong="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\13_04.jpg"/>
+                            <F13 Name="Hồ Thị Bá" Path="13.1.1.1.01.01.02.06.07.01.02.01.04" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\ba_Nam.jpg"/>
+                            <F13 Name="Hồ Thị Sum" Path="13.1.1.1.01.01.02.06.07.01.02.01.05" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                            <F13 Name="Hồ Thị Tư" Path="13.1.1.1.01.01.02.06.07.01.02.01.06" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                            <F13 Name="Hồ Hữu Ân" Path="13.1.1.1.01.01.02.06.07.01.02.01.07" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg">
+                              <F14 Name="Hồ Hữu Hòa" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.01" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Hữu Bình" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.02" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg">
+                                <F15 Name="Hồ Thanh Vũ" Path="15.1.1.1.01.01.02.06.07.01.02.01.07.02.1" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              </F14>
+                              <F14 Name="Hồ Hữu Vinh" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.03" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Hữu Quang" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.04" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Hữu Thắng" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.05" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Hữu Lợi" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.06" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Thị Chung" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.07" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                            </F13>
+                            <F13 Name="Hồ Thị Ngô Đồng" Path="13.1.1.1.01.01.02.06.07.01.02.01.08" VoChong="" Note="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\13_07.jpg"/>
+                            <F13 Name="Hồ Hữu Nghĩa" Path="13.1.1.1.01.01.02.06.07.01.02.01.09" Note="" VoChong="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\13_08.jpg">
+                              <F14 Name="Hồ Hữu Hải" Path="14.1.1.1.01.01.02.06.07.01.02.01.09.01" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Hữu Nghiêm" Path="14.1.1.1.01.01.02.06.07.01.02.01.09.02" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Thị Như Ngân" Path="14.1.1.1.01.01.02.06.07.01.02.01.09.03" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Thị Như Ngọc" Path="14.1.1.1.01.01.02.06.07.01.02.01.09.04" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Hữu Nghinh" Path="14.1.1.1.01.01.02.06.07.01.02.01.09.05" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Hữu Nghị" Path="14.1.1.1.01.01.02.06.07.01.02.01.09.06" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                            </F13>
+                            <F13 Name="Hồ Hữu Lễ" Path="13.1.1.1.01.01.02.06.07.01.02.01.10" Note="" VoChong="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\13_09.jpg">
+                              <F14 Name="Hồ Hữu Dũng" Path="14.1.1.1.01.01.02.06.07.01.02.01.10.01" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Hữu Toản" Path="14.1.1.1.01.01.02.06.07.01.02.01.10.02" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Thị Như Hằng" Path="14.1.1.1.01.01.02.06.07.01.02.01.10.03" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                              <F14 Name="Hồ Thị Như Liên" Path="14.1.1.1.01.01.02.06.07.01.02.01.10.04" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                            </F13>
+                            <F13 Name="Hồ Hữu Song" Path="13.1.1.1.01.01.02.06.07.01.02.01.11" Note="" VoChong="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\13_10.jpg"/>
+                            <F13 Name="Hồ Hữu Toàn" Path="13.1.1.1.01.01.02.06.07.01.02.01.12" Note="" VoChong="" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh=".\HinhAnh\AnhNhanoi\13_11.jpg"/>
+                          </F12>
+                          <F12 Name="Hồ Hữu Kỹ" Path="12.1.1.1.01.01.02.06.07.01.02.02" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                          <F12 Name="Hồ Hữu Thống" Path="12.1.1.1.01.01.02.06.07.01.02.03" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                        </F11>
+                        <F11 Name="Hồ Hữu Vịnh" Path="11.1.1.1.01.01.02.06.07.01.03" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                        <F11 Name="Hồ Hữu Dự" Path="11.1.1.1.01.01.02.06.07.01.04" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                        <F11 Name="Hồ Thị Uyển" Path="11.1.1.1.01.01.02.06.07.01.05" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                        <F11 Name="Hồ Hữu Cự" Path="11.1.1.1.01.01.02.06.07.01.06" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                        <F11 Name="Hồ Hữu Thùy" Path="11.1.1.1.01.01.02.06.07.01.07" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                        <F11 Name="Hồ Thị Liên" Path="11.1.1.1.01.01.02.06.07.01.08" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                        <F11 Name="Hồ Thị Lựu" Path="11.1.1.1.01.01.02.06.07.01.09" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
+                      </F10>
+                      <F10 Name="Hồ Hữu Khai" Path="10.1.1.1.01.01.02.06.07.02" VoChong=""/>
+                      <F10 Name="Hồ Hữu Dược" Path="10.1.1.1.01.01.02.06.07.03" VoChong=""/>
+                      <F10 Name="Hồ Hữu Truyền" Path="10.1.1.1.01.01.02.06.07.04" VoChong=""/>
+                      <F10 Name="Hồ Hữu Bạch" Path="10.1.1.1.01.01.02.06.07.05" VoChong=""/>
+                      <F10 Name="Hồ Hữu Dạn" Path="10.1.1.1.01.01.02.06.07.06" VoChong=""/>
+                      <F10 Name="Hồ Thị Đóa" Path="10.1.1.1.01.01.02.06.07.07"/>
+                      <F10 Name="Hồ Thị Diện" Path="10.1.1.1.01.01.02.06.07.08"/>
+                      <F10 Name="Hồ Thị Diên" Path="10.1.1.1.01.01.02.06.07.09"/>
+                    </F9>
+                  </F8>
+                  <F8 Name="Hồ Thị Hàm" Path="8.1.1.1.01.01.02.07"/>
+                  <F8 Name="Hồ Thị Bốn" Path="8.1.1.1.01.01.02.08"/>
+                  <F8 Name="Hồ Thị Năm" Path="8.1.1.1.01.01.02.09"/>
+                  <F8 Name="Hồ Thị Của" Path="8.1.1.1.01.01.02.10"/>
+                  <F8 Name="Hồ Thị Diệt" Path="8.1.1.1.01.01.02.11"/>
+                  <F8 Name="Hồ Thị Chác" Path="7.1.1.1.01.01.02.12"/>
+                </F7>
+                <F7 Name="Hồ Thị Lại" Path="7.1.1.1.01.01.03"/>
+                <F7 Name="Hồ Thị Bi" Path="7.1.1.1.01.01.04"/>
+                <F7 Name="Hồ Thị Ư" Path="7.1.1.1.01.01.05"/>
+                <F7 Name="Hồ Thị Thiện" Path="7.1.1.1.01.01.06"/>
+              </F6>
+              <F6 Name="Hồ Huân" Path="6.1.1.1.01.02">
+                <F7 Name="Hồ Hanh" Path="7.1.1.1.01.02.01">
+                  <F8 Name="Hồ Người" Path="8.1.1.1.01.02.01.01" Note="Bà là Lê Thị Hiền">
+                    <F9 Name="Hồ Hữu Kiếm" Path="9.1.1.1.01.02.01.01.01" VoChong="Lê Thị Láng">
+                      <F10 Name="Hồ Hữu Kết" Path="10.1.1.1.01.02.01.01.01.01" VoChong=""/>
+                      <F10 Name="Hồ Thị Lợi" Path="10.1.1.1.01.02.01.01.01.02"/>
+                      <F10 Name="Hồ Thị Đá" Path="10.1.1.1.01.02.01.01.01.03"/>
+                      <F10 Name="Hồ Thị Thuột" Path="10.1.1.1.01.02.01.01.01.04"/>
+                      <F10 Name="Hồ Thị Nghiêm" Path="10.1.1.1.01.02.01.01.01.05"/>
+                      <F10 Name="Hồ Thị Tùng" Path="10.1.1.1.01.02.01.01.01.06"/>
+                    </F9>
+                    <F9 Name="Hồ Hữu Nhiều" Path="9.1.1.1.01.02.01.01.02" VoChong="Trần Thị Hoàn">
+                      <F10 Name="Hồ Hữu Dư" Path="10.1.1.1.01.02.01.01.02.01" VoChong=""/>
+                      <F10 Name="Hồ Hữu Thường" Path="10.1.1.1.01.02.01.01.02.02" VoChong=""/>
+                      <F10 Name="Hồ Hữu Tu" Path="10.1.1.1.01.02.01.01.02.03" Note="kc"/>
+                      <F10 Name="Hồ Hữu Tư" Path="10.1.1.1.01.02.01.01.02.04" Note="kc"/>
+                      <F10 Name="Hồ Hữu Sức" Path="10.1.1.1.01.02.01.01.02.05" VoChong=""/>
+                      <F10 Name="Hồ Thị Bảo" Path="10.1.1.1.01.02.01.01.02.06"/>
+                      <F10 Name="Hồ Thị Ân" Path="10.1.1.1.01.02.01.01.02.07"/>
+                    </F9>
+                    <F9 Name="Hồ Thị Lũy" Path="9.1.1.1.01.02.01.01.03"/>
+                    <F9 Name="Hồ Thị Thai" Path="9.1.1.1.01.02.01.01.04"/>
+                    <F9 Name="Hồ Hữu Đặc" Path="9.1.1.1.01.02.01.01.05"/>
+                    <F9 Name="Hồ Thị Pháp" Path="9.1.1.1.01.02.01.01.06"/>
+                    <F8 Name="Hồ Thị Chút" Path="9.1.1.1.01.02.01.01.07"/>
+                  </F8>
+                </F7>
+                <F7 Name="Hồ Viên" Path="7.1.1.1.01.02.02"/>
+                <F7 Name="Hồ Hiệp" Path="7.1.1.1.01.02.03"/>
+                <F7 Name="Hồ Thị Kế" Path="7.1.1.1.01.02.04"/>
+                <F7 Name="Hồ Thị Liên" Path="7.1.1.1.01.02.05"/>
+                <F7 Name="Hồ Thị Ổn" Path="7.1.1.1.01.02.06"/>
+                <F7 Name="Hồ Thị Thín" Path="7.1.1.1.01.02.07"/>
+              </F6>
+            </F5>
+          </F4>
+          <F4 Name="Hồ Hoa" Path="4.1.1.02">
+            <F5 Name="Hồ Dân" Path="5.1.1.02.01">
+              <F6 Name="Hồ Mậu" Path="6.1.1.02.01.01" Note="Hai ông bà ngài Hồ Mậu được phong tước Tùng Mậu Đức Bá">
+                <F7 Name="Hồ Lạc" Path="7.1.1.02.01.01.01">
+                  <F8 Name="Hồ Huy" Path="8.1.1.02.01.01.01.01"/>
+                  <F8 Name="Hồ Liên" Path="8.1.1.02.01.01.01.02" Note="Bà là Lê Thị Đê, Chỉ Huy Liên Ngọc Hầu">
+                    <F9 Name="Hồ Hữu Hào" Path="9.1.1.02.01.01.01.02.01" VoChong="Lê Thị Phát, Thị Hài,Thị Cần, Thị Bón, Thị Sáu , Thị Bảy">
+                      <F10 Name="Hồ Hữu Tý" Path="10.1.1.02.01.01.01.02.01.01" VoChong="" Note="mất sớm"/>
+                      <F10 Name="Hồ Hữu Mai" Path="10.1.1.02.01.01.01.02.01.02" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Bội" Path="10.1.1.02.01.01.01.02.01.03" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Mão" Path="10.1.1.02.01.01.01.02.01.04" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Tuất" Path="10.1.1.02.01.01.01.02.01.05" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Hợi" Path="10.1.1.02.01.01.01.02.01.06" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Mải" Path="10.1.1.02.01.01.01.02.01.07" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Bá" Path="10.1.1.02.01.01.01.02.01.08" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Cù" Path="10.1.1.02.01.01.01.02.01.09" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Lung" Path="10.1.1.02.01.01.01.02.01.10" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Cánh" Path="10.1.1.02.01.01.01.02.01.11" VoChong="" Note=""/>
+                      <F10 Name="Hồ Hữu Ban" Path="10.1.1.02.01.01.01.02.01.12" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Nghiên" Path="10.1.1.02.01.01.01.02.01.13" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Hân" Path="10.1.1.02.01.01.01.02.01.14" VoChong="" Note="mất sớm"/>
+                      <F10 Name="Hồ Hữu Thể" Path="10.1.1.02.01.01.01.02.01.15" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Thống" Path="10.1.1.02.01.01.01.02.01.16" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Viêm" Path="10.1.1.02.01.01.01.02.01.17" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Thị Vy" Path="10.1.1.02.01.01.01.02.01.18" Note=""/>
+                      <F10 Name="Hồ Thị Dần" Path="10.1.1.02.01.01.01.02.01.19" Note=""/>
+                      <F10 Name="Hồ Thị Tùng" Path="10.1.1.02.01.01.01.02.01.20" Note=""/>
+                      <F10 Name="Hồ Thị Huệ" Path="10.1.1.02.01.01.01.02.01.21" Note=""/>
+                      <F10 Name="Hồ Thị Dậu" Path="10.1.1.02.01.01.01.02.01.22" Note=""/>
+                      <F10 Name="Hồ Thị Viện" Path="10.1.1.02.01.01.01.02.01.23" Note=""/>
+                      <F10 Name="Hồ Thị Lựu" Path="10.1.1.02.01.01.01.02.01.24" Note=""/>
+                      <F10 Name="Hồ Thị Trúc" Path="10.1.1.02.01.01.01.02.01.25" Note=""/>
+                      <F10 Name="Hồ Thị Tiển" Path="10.1.1.02.01.01.01.02.01.26" Note=""/>
+                      <F10 Name="Hồ Thị Đợi" Path="10.1.1.02.01.01.01.02.01.27" Note=""/>
+                      <F10 Name="Hồ Thị Đào" Path="10.1.1.02.01.01.01.02.01.28" Note=""/>
+                    </F9>
+                    <F9 Name="Hồ Hữu Phú" Path="9.1.1.02.01.01.01.02.02" VoChong="Lê Thị Xuân">
+                      <F10 Name="Hồ Hữu Thuấn" Path="10.1.1.02.01.01.01.02.02.01" VoChong=""/>
+                      <F10 Name="Hồ Hữu Tuyết" Path="10.1.1.02.01.01.01.02.02.02" Note="Kc"/>
+                      <F10 Name="Hồ Hữu Ngoan" Path="10.1.1.02.01.01.01.02.02.03" Note="kc"/>
+                      <F10 Name="Hồ Hữu Viện" Path="10.1.1.02.01.01.01.02.02.04" Note="kc"/>
+                      <F10 Name="Hồ Hữu Khá" Path="10.1.1.02.01.01.01.02.02.05" Note="kc"/>
+                      <F10 Name="Hồ Hữu Hào" Path="10.1.1.02.01.01.01.02.02.06" Note=""/>
+                      <F10 Name="Hồ Hữu Sương" Path="10.1.1.02.01.01.01.02.02.07" Note="kc"/>
+                      <F10 Name="Hồ Thị Đề" Path="10.1.1.02.01.01.01.02.02.08"/>
+                      <F10 Name="Hồ Thị  Tùng" Path="10.1.1.02.01.01.01.02.02.09"/>
+                      <F10 Name="Hồ Thị Liễu" Path="10.1.1.02.01.01.01.02.02.10"/>
+                      <F10 Name="Hồ Thị Mảo" Path="10.1.1.02.01.01.01.02.02.11"/>
+                      <F10 Name="Hồ Thị Lai" Path="10.1.1.02.01.01.01.02.02.12"/>
+                      <F10 Name="Hồ Thị Hợi" Path="10.1.1.02.01.01.01.02.02.13"/>
+                      <F10 Name="Hồ Thị Tập" Path="10.1.1.02.01.01.01.02.02.14"/>
+                      <F10 Name="Hồ Thị Hẹp" Path="10.1.1.02.01.01.01.02.02.15"/>
+                      <F10 Name="Hồ Thị Vô Danh" Path="10.1.1.02.01.01.01.02.02.16"/>
+                      <F10 Name="Hồ Thị Cam" Path="10.1.1.02.01.01.01.02.02.17"/>
+                    </F9>
+                    <F9 Name="Hồ Hữu Thất" Path="9.1.1.02.01.01.01.02.03" VoChong="Vỏ Thị Chơn,Thị An, Thị Luận,Thị Ký, Thị Hạnh">
+                      <F10 Name="Hồ Hữu Bằng" Path="10.1.1.02.01.01.01.02.03.01" VoChong=""/>
+                      <F10 Name="Hồ Hữu Văn" Path="10.1.1.02.01.01.01.02.03.02" VoChong=""/>
+                      <F10 Name="Hồ Hữu Vô Danh" Path="10.1.1.02.01.01.01.02.03.03" VoChong=""/>
+                      <F10 Name="Hồ Hữu Đới" Path="10.1.1.02.01.01.01.02.03.04" VoChong=""/>
+                      <F10 Name="Hồ Hữu Cực" Path="10.1.1.02.01.01.01.02.03.05" VoChong=""/>
+                      <F10 Name="Hồ Hữu Đoan" Path="10.1.1.02.01.01.01.02.03.06" VoChong=""/>
+                      <F10 Name="Hồ Hữu Cữu" Path="10.1.1.02.01.01.01.02.03.07" VoChong=""/>
+                      <F10 Name="Hồ Hữu Diên" Path="10.1.1.02.01.01.01.02.03.08" VoChong=""/>
+                      <F10 Name="Hồ Hữu Hùng" Path="10.1.1.02.01.01.01.02.03.09" VoChong=""/>
+                      <F10 Name="Hồ Hữu Thường" Path="10.1.1.02.01.01.01.02.03.10" VoChong=""/>
+                      <F10 Name="Hồ Thị Phúc" Path="10.1.1.02.01.01.01.02.03.11"/>
+                      <F10 Name="Hồ Thị Dục" Path="10.1.1.02.01.01.01.02.03.12"/>
+                      <F10 Name="Hồ Thị Lệ" Path="10.1.1.02.01.01.01.02.03.13"/>
+                      <F10 Name="Hồ Hữu Luật" Path="10.1.1.02.01.01.01.02.03.14" VoChong=""/>
+                      <F10 Name="Hồ Thị Pháp" Path="10.1.1.02.01.01.01.02.03.15"/>
+                      <F10 Name="Hồ Thị Điển" Path="10.1.1.02.01.01.01.02.03.16"/>
+                      <F10 Name="Hồ Thị Hiệu" Path="10.1.1.02.01.01.01.02.03.17"/>
+                    </F9>
+                    <F9 Name="Hồ Thị Quí" Path="9.1.1.02.01.01.01.02.04"/>
+                    <F9 Name="Hồ Thị Kiều" Path="9.1.1.02.01.01.01.02.05"/>
+                    <F9 Name="Hồ Hữu Cúc" Path="9.1.1.02.01.01.01.02.06" VoChong="Trịnh Thị Hoàn,Nguyễn Thị Khuê">
+                      <F10 Name="Hồ Hữu Cu" Path="10.1.1.02.01.01.01.02.06.01" VoChong="" Note=""/>
+                      <F10 Name="Hồ Hữu Thảo" Path="9.1.1.02.01.01.01.02.06.02" VoChong="" Note="kc"/>
+                      <F10 Name="Hồ Hữu Mỹ" Path="9.1.1.02.01.01.01.02.06.03" VoChong="" Note=""/>
+                      <F10 Name="Hồ Thị Lập" Path="9.1.1.02.01.01.01.02.06.04" Note=""/>
+                      <F10 Name="Hồ Thị Lợi" Path="9.1.1.02.01.01.01.02.06.05" Note=""/>
+                      <F10 Name="Hồ Thị Co" Path="9.1.1.02.01.01.01.02.06.06" Note=""/>
+                      <F10 Name="Hồ Thị Cải" Path="9.1.1.02.01.01.01.02.06.07" Note=""/>
+                      <F10 Name="Hồ Thị Kỳ" Path="9.1.1.02.01.01.01.02.06.08" Note=""/>
+                    </F9>
+                    <F9 Name="Hồ Hữu Đại" Path="9.1.1.02.01.01.01.02.07" VoChong="Nguyễn Thị Ứng, Thị Nghĩa">
+                      <F10 Name="Hồ Hữu Thuận" Path="10.1.1.02.01.01.01.02.07.01" Note="kc"/>
+                      <F10 Name="Hồ Hữu Bái" Path="10.1.1.02.01.01.01.02.07.02" Note="kc"/>
+                      <F10 Name="Hồ Hữu Dực" Path="10.1.1.02.01.01.01.02.07.03" Note="kc"/>
+                      <F10 Name="Hồ Hữu Đạt" Path="10.1.1.02.01.01.01.02.07.04"/>
+                      <F10 Name="Hồ Hữu Hiệp" Path="10.1.1.02.01.01.01.02.07.01"/>
+                    </F9>
+                    <F9 Name="Hồ Hữu Quê" Path="9.1.1.02.01.01.01.02.08"/>
+                    <F9 Name="Hồ Thị Chơn" Path="9.1.1.02.01.01.01.02.09"/>
+                    <F9 Name="Hồ ThịThuấn" Path="9.1.1.02.01.01.01.02.10"/>
+                  </F8>
+                  <F8 Name="Hồ Đình" Path="8.1.1.02.01.01.01.03"/>
+                  <F8 Name="Hồ Thị An" Path="8.1.1.02.01.01.01.04"/>
+                  <F8 Name="Hồ Thị Thiến" Path="8.1.1.02.01.01.01.05"/>
+                  <F8 Name="Hồ Thị Chợ" Path="8.1.1.02.01.01.01.06"/>
+                  <F8 Name="Hồ Thị Búa" Path="8.1.1.02.01.01.01.07"/>
+                  <F8 Name="Hồ Thị Luyên" Path="8.1.1.02.01.01.01.07"/>
+                </F7>
+              </F6>
+              <F6 Name="Hồ Lành" Path="6.1.1.02.01.02"/>
+            </F5>
+          </F4>
+        </F3>
+        <F3 Name="Hồ Hươu" Path="3.1.02">
+          <F4 Name="Hồ Lang" Path="4.1.02.01">
+            <F5 Name="Hồ Tịnh" Path="5.1.2.01.01">
+              <F6 Name="Hồ Hương" Path="6.1.2.01.01.01">
+                <F7 Name="Hồ Tá" Path="7.1.2.01.01.01.01">
+                  <F8 Name="Hồ Trá" Path="8.1.2.01.01.01.01.01">
+                    <F9 Name="Hồ Huyền" Path="9.1.2.01.01.01.01.01.01"/>
+                    <F9 Name="Hồ Thị Lục" Path="9.1.2.01.01.01.01.01.02"/>
+                    <F9 Name="Hồ Hâm" Path="9.1.2.01.01.01.01.01.02"/>
+                  </F8>
+                </F7>
+              </F6>
+            </F5>
+            <F5 Name="Hồ Ấm" Path="5.1.2.01.02">
+              <F6 Name="Hồ Dâm" Path="6.1.2.01.02.01">
+                <F7 Name="Hồ Thìn" Path="7.1.2.01.02.01.01">
+                  <F8 Name="Hô Phận" Path="8.1.2.01.02.01.01.01"/>
+                  <F8 Name="Hồ Chấp" Path="8.1.2.01.02.01.01.02"/>
+                  <F8 Name="Hồ Hẻn" Path="8.1.2.01.02.01.01.03"/>
+                  <F8 Name="Hồ Vò" Path="8.1.2.01.02.01.01.04"/>
+                </F7>
+              </F6>
+              <F6 Name="Hồ Viên" Path="6.1.2.01.02.02"/>
+            </F5>
+          </F4>
+        </F3>
+        <F3 Name="Hồ Lý" Path="3.1.3">
+          <F4 Name="Hồ Đăng" Path="4.1.3.01">
+            <F5 Name="Hồ Nuôi" Path="5.1.3.01.01">
+              <F6 Name="Hồ An" Path="6.1.3.01.01.01">
+                <F7 Name="Hồ Cẩn" Path="7.1.3.01.01.01.01">
+                  <F8 Name="Hồ Trường" Path="8.1.3.01.01.01.01.01">
+                    <F9 Name="Hồ Thị Nguyền" Path="9.1.3.01.01.01.01.01.01"/>
+                    <F9 Name="Hồ Thị Tín" Path="9.1.3.01.01.01.01.01.02"/>
+                    <F9 Name="Hồ Thị Bách" Path="9.1.3.01.01.01.01.01.03"/>
+                    <F9 Name="Hồ Thị Thập" Path="9.1.3.01.01.01.01.01.04"/>
+                  </F8>
+                  <F8 Name="Hồ Hoan" Path="8.1.3.01.01.01.01.02" Note="Hộ bộ kiểm sự">
+                    <F9 Name="Hồ Du" Path="9.1.3.01.01.01.01.02.01"/>
+                    <F9 Name="Hồ Thị Phụng" Path="9.1.3.01.01.01.01.02.02"/>
+                  </F8>
+                  <F8 Name="Hồ Điển" Path="8.1.3.01.01.01.01.03">
+                    <F9 Name="Hồ Phú" Path="9.1.3.01.01.01.01.03.01"/>
+                    <F9 Name="Hồ Vinh" Path="9.1.3.01.01.01.01.03.02"/>
+                    <F9 Name="Hồ Thạch" Path="9.1.3.01.01.01.01.03.03"/>
+                    <F9 Name="Hồ Hiễn" Path="9.1.3.01.01.01.01.03.03"/>
+                  </F8>
+                  <F8 Name="Hồ Tú" Path="8.1.3.01.01.01.01.04" Note="Tri Phủ Từ Sơn">
+                    <F9 Name="Hồ Vương" Path="9.1.3.01.01.01.01.04.01"/>
+                    <F9 Name="Hồ Thương" Path="9.1.3.01.01.01.01.04.02"/>
+                    <F9 Name="Hồ Quang" Path="9.1.3.01.01.01.01.04.03"/>
+                    <F9 Name="Hồ Thị Lộc" Path="9.1.3.01.01.01.01.04.04"/>
+                    <F9 Name="Hồ Thị Thọ" Path="9.1.3.01.01.01.01.04.05"/>
+                    <F9 Name="Hồ Tấn" Path="9.1.3.01.01.01.01.04.06"/>
+                    <F9 Name="Hồ Sỹ" Path="9.1.3.01.01.01.01.04.07"/>
+                    <F9 Name="Hồ Thị Phước" Path="9.1.3.01.01.01.01.04.08"/>
+                    <F9 Name="Hồ Thị Vinh" Path="9.1.3.01.01.01.01.04.09"/>
+                  </F8>
+                  <F8 Name="Hồ Thanh" Path="8.1.3.01.01.01.01.05"/>
+                  <F8 Name="Hồ Ưng" Path="8.1.3.01.01.01.01.06">
+                    <F9 Name="Hồ Minh" Path="9.1.3.01.01.01.01.06.01"/>
+                    <F9 Name="Hồ Thành" Path="9.1.3.01.01.01.01.06.02"/>
+                    <F9 Name="Hồ Dâm" Path="9.1.3.01.01.01.01.06.03"/>
+                    <F9 Name="Hồ Thị Diên" Path="9.1.3.01.01.01.01.06.04"/>
+                  </F8>
+                  <F8 Name="Hồ Đàn" Path="8.1.3.01.01.01.01.07"/>
+                </F7>
+              </F6>
+            </F5>
+          </F4>
+          <F4 Name="Hồ Đương" Path="4.1.3.02"/>
+          <F4 Name="Hồ Tước" Note="Ngài Hồ Tước được phong Thư Ký Khương Lộc Tử(Phái III)&#13;&#10;Bà chánh là Lê thị Tôn Nương&#13;&#10;Bà hai là Lê thị Hoàng&#13;&#10;" Path="4.1.3.03">
+            <F5 Name="Hồ Vinh" Note="bà Thị Cò" Path="5.1.3.03.01">
+              <F6 Name="Hồ Thành" Path="6.1.3.03.01.01">
+                <F7 Name="Hồ Hiến" Path="7.1.3.03.01.01.01"/>
+              </F6>
+            </F5>
+            <F5 Name="Hồ Tùng" Path="5.1.3.03.02">
+              <F6 Name="Hồ Quần" Path="6.1.3.03.02.01">
+                <F7 Name="Hồ Sức" Path="7.1.3.03.02.01.01"/>
+              </F6>
+              <F6 Name="Hồ Hưng" Path="6.1.3.03.02.02"/>
+            </F5>
+            <F5 Name="Hồ Lược" Note="Ngài Hồ Lược được phong Nội Lệnh Sử Tư Chung Đức Nam, bà là Đặng thị Có" Path="5.1.3.03.03">
+              <F6 Name="Hồ Tài" Path="6.1.3.03.03.01" Note="Ngài Hồ Tài sắc phong Công Sự Tam Triều Nội Tri Vương phủ, Ngoại Tri Chủ Thuế&#13;&#10;Bà Chính là Thị Nguyệt,Bà thứ hai là Nguyễn Thị Cẩn&#13;&#10;">
+                <F7 Name="Hồ Trực" Path="7.1.3.03.03.01.01">
+                  <F8 Name="Hồ Túy" Path="8.1.3.03.03.01.01.01"/>
+                  <F8 Name="Hồ Chức" Path="8.1.3.03.03.01.01.02"/>
+                  <F8 Name="Hồ Loan" Path="8.1.3.03.03.01.01.03" Note="Ở Gia Định, mất tích"/>
+                </F7>
+                <F7 Name="Hồ Sành" Path="7.1.3.03.03.01.02"/>
+                <F7 Name="Hồ Vận" Path="7.1.3.03.03.01.03"/>
+                <F7 Name="Hồ Cấu" Path="7.1.3.03.03.01.04"/>
+                <F7 Name="Hồ Khánh" Path="7.1.3.03.03.01.05"/>
+                <F7 Name="Hồ Yến" Path="7.1.3.03.03.01.06"/>
+                <F7 Name="Hồ Sắc" Path="7.1.3.03.03.01.07"/>
+                <F7 Name="Hồ Toại" Path="7.1.3.03.03.01.08">
+                  <F8 Name="Hồ Mỏng" Path="8.1.3.03.03.01.08.01" Note="Chết Sớm"/>
+                  <F8 Name="Hồ Thị Muôn" Path="8.1.3.03.03.01.08.02"/>
+                </F7>
+                <F7 Name="Hồ Ngoản" Path="7.1.3.03.03.01.09">
+                  <F8 Name="Hồ Gia" Path="8.1.3.03.03.01.09.01"/>
+                  <F8 Name="Hồ Thiên" Path="8.1.3.03.03.01.09.02" Note="Bà Hoàng Thij Lài; Trung Thuận Đại Phu Nghệ An-Đẳng xứ địa phương đề hình_Án Sát Sứ Ty&#13;&#10;Án Sát Sứ Thụy Đoan Cẩn&#13;&#10;">
+                    <F9 Name="Hồ Tiệm" Path="9.1.3.03.03.01.09.02.01"/>
+                    <F9 Name="Hồ Trạch" Path="9.1.3.03.03.01.09.02.02"/>
+                    <F9 Name="Hồ Thị Đơn" Path="9.1.3.03.03.01.09.02.03"/>
+                    <F9 Name="Hồ Thị Hiếu" Path="9.1.3.03.03.01.09.02.04"/>
+                    <F9 Name="Hồ Đành" Path="9.1.3.03.03.01.09.02.05"/>
+                    <F9 Name="Hồ Quảng" Path="9.1.3.03.03.01.09.02.06"/>
+                    <F9 Name="Hồ Thị Toàn" Path="9.1.3.03.03.01.09.02.07"/>
+                    <F9 Name="Hồ Thị Thời" Path="9.1.3.03.03.01.09.02.08"/>
+                  </F8>
+                  <F8 Name="Hồ Hy" Path="8.1.3.03.03.01.09.03">
+                    <F9 Name="Hồ Thị Sum" Path="9.1.3.03.03.01.09.03.01"/>
+                    <F9 Name="Hồ Thị Đoàn" Path="9.1.3.03.03.01.09.03.01"/>
+                  </F8>
+                  <F8 Name="Hồ Triết" Path="8.1.3.03.03.01.09.04"/>
+                  <F8 Name="Hồ Dực" Path="8.1.3.03.03.01.09.05" Note="Kc"/>
+                  <F8 Name="Hồ Thị Khuê" Path="8.1.3.03.03.01.09.06"/>
+                  <F8 Name="Hồ Thị Cầu" Path="8.1.3.03.03.01.09.07"/>
+                </F7>
+                <F7 Name="Hồ Thị Ứng" Path="7.1.3.03.03.01.10"/>
+                <F7 Name="Hồ Thị Quyên" Path="7.1.3.03.03.01.11"/>
+                <F7 Name="Hồ Thị Uông" Path="7.1.3.03.03.01.12"/>
+                <F7 Name="Hồ Thị Quán" Path="7.1.3.03.03.01.13"/>
+                <F7 Name="Hồ Thị Huấn" Path="7.1.3.03.03.01.14"/>
+                <F7 Name="Hồ Thị Truật" Path="7.1.3.03.03.01.15"/>
+                <F7 Name="Hồ Thị Cần" Path="7.1.3.03.03.01.16"/>
+                <F7 Name="Hồ Thị Hòa" Path="7.1.3.03.03.01.17"/>
+                <F7 Name="Hồ Thị Suối" Path="7.1.3.03.03.01.18"/>
+                <F7 Name="Hồ Thị Cầm" Path="7.1.3.03.03.01.19"/>
+                <F7 Name="Hồ Thị Hảo" Path="7.1.3.03.03.01.20"/>
+              </F6>
+              <F6 Name="Hồ Tá" Path="6.1.3.03.03.02">
+                <F7 Name="Hồ Bảo" Path="7.1.3.03.03.02.01">
+                  <F8 Name="Hồ Hy" Path="8.1.3.03.03.02.01.01" Note="kc"/>
+                  <F8 Name="Hồ Đức" Path="8.1.3.03.03.02.01.02">
+                    <F9 Name="Hồ Hương" Path="8.1.3.03.03.02.01.02"/>
+                  </F8>
+                  <F8 Name="Hồ Tuấn" Path="8.1.3.03.03.02.01.03"/>
+                  <F8 Name="Hồ Thị Điền" Path="8.1.3.03.03.02.01.04"/>
+                </F7>
+                <F7 Name="Hồ Lợi" Path="7.1.3.03.03.02.02"/>
+                <F7 Name="Hồ Độ" Path="7.1.3.03.03.02.03"/>
+                <F7 Name="Hồ Đệ" Path="7.1.3.03.03.02.04"/>
+                <F7 Name="Hồ Cữu" Path="7.1.3.03.03.02.05"/>
+                <F7 Name="Hồ Tú" Path="7.1.3.03.03.02.06"/>
+                <F7 Name="Hồ Thị Bình" Path="7.1.3.03.03.02.07"/>
+                <F7 Name="Hồ Thị Diệu" Path="7.1.3.03.03.02.08"/>
+                <F7 Name="Hồ Thị Đột" Path="7.1.3.03.03.02.09"/>
+                <F7 Name="Hồ Thị Chố" Path="7.1.3.03.03.02.10"/>
+                <F7 Name="Hồ Thị Thay" Path="7.1.3.03.03.02.11"/>
+                <F7 Name="Hồ Thị Sản" Path="7.1.3.03.03.02.12"/>
+                <F7 Name="Hồ Thị Nuôi" Path="7.1.3.03.03.02.13"/>
+              </F6>
+              <F6 Name="Hồ Chức" Path="6.1.3.03.03.03" Note="Tước: Tá Trị Lang Mông Cáo Tặng Đặc Tấn Vinh Lộc Thượng Đại Phu Hộ Bộ Thượng Thư kiêm Binh Hầu, bà là Lê Thị An">
+                <F7 Name="Hồ Siêu" Path="7.1.3.03.03.03.01" Note="bà Nguyễn Thị Sành">
+                  <F8 Name="Hồ Sư" Path="8.1.3.03.03.03.01.01" Note="Bà Nguyễn Thị Diệu; Tước: Thị nội Trung tín Nhị Vệ Suất&#13;&#10;Nhất đội Vân Long Hầu&#13;&#10;">
+                    <F9 Name="Hồ Tâm" Path="9.1.3.03.03.03.01.01.01"/>
+                    <F9 Name="Hồ Tuyển" Path="9.1.3.03.03.03.01.01.02"/>
+                    <F9 Name="Hồ Thị Hòa" Path="9.1.3.03.03.03.01.01.03"/>
+                    <F9 Name="Hồ Bình" Path="9.1.3.03.03.03.01.01.04"/>
+                    <F9 Name="Hồ Thị Thuận" Path="9.1.3.03.03.03.01.01.05"/>
+                  </F8>
+                  <F8 Name="Hồ Thị Quế" Path="8.1.3.03.03.03.01.02"/>
+                </F7>
+                <F7 Name="Hồ Dương" Path="7.1.3.03.03.03.02"/>
+                <F7 Name="Hồ Phụ" Path="7.1.3.03.03.03.03"/>
+                <F7 Name="Hồ Đạo" Path="7.1.3.03.03.03.04" Note="Ngài Hồ Đạo chức Giáo Thọ&#13;&#10;Bà chánh là Đoan thị  Ân, bà thứ là Đổ thị Hoa">
+                  <F8 Name="Hồ Ngữ" Path="8.1.3.03.03.03.04.01">
+                    <F9 Name="Hồ Kiêm" Path="9.1.3.03.03.03.04.01.01"/>
+                    <F9 Name="Hồ Quý (kc)" Path="9.1.3.03.03.03.04.01.02"/>
+                    <F9 Name="Hồ Thị Thay" Path="9.1.3.03.03.03.04.01.03"/>
+                    <F9 Name="Hồ Thị Súy" Path="9.1.3.03.03.03.04.01.04"/>
+                    <F9 Name="Hồ Nguyên" Path="9.1.3.03.03.03.04.01.05"/>
+                    <F9 Name="Hồ Thị Thai" Path="9.1.3.03.03.03.04.01.06"/>
+                    <F9 Name="Hồ Thị Lành" Path="9.1.3.03.03.03.04.01.07"/>
+                    <F9 Name="Hồ Thị Phú" Path="9.1.3.03.03.03.04.01.08"/>
+                  </F8>
+                  <F8 Name="Hồ Thành" Path="8.1.3.03.03.03.04.02" Note="Bà Lê Thị Quyên">
+                    <F9 Name="Hồ Quyền" Path="9.1.3.03.03.03.04.02.01"/>
+                    <F9 Name="Hồ Đại" Path="9.1.3.03.03.03.04.02.02" note="kc"/>
+                    <F9 Name="Hồ Chính" Path="9.1.3.03.03.03.04.02.03"/>
+                    <F9 Name="Hồ Thị Đài" Path="9.1.3.03.03.03.04.02.04"/>
+                    <F9 Name="Hồ Thị Vô Danh" Path="9.1.3.03.03.03.04.02.05"/>
+                    <F9 Name="Hồ Cự" Path="9.1.3.03.03.03.04.02.06"/>
+                    <F9 Name="Hồ Đằng" Path="9.1.3.03.03.03.04.02.07" Note="kc"/>
+                    <F9 Name="Hồ Thị Diêu" Path="9.1.3.03.03.03.04.02.08"/>
+                    <F9 Name="Hồ Thị Ân" Path="9.1.3.03.03.03.04.02.09"/>
+                    <F9 Name="Hồ Thị Vô Danh" Path="9.1.3.03.03.03.04.02.09"/>
+                  </F8>
+                  <F8 Name="Hồ Hanh" Path="8.1.3.03.03.03.04.03" Note="Bà là Đặng Thị Nga">
+                    <F9 Name="Hồ Giai" Path="9.1.3.03.03.03.04.03.01"/>
+                    <F9 Name="Hồ Tý" Path="9.1.3.03.03.03.04.03.02"/>
+                    <F9 Name="Hồ Tuất" Path="9.1.3.03.03.03.04.03.03" Note="Kc"/>
+                    <F9 Name="Hồ Thị Tỵ" Path="9.1.3.03.03.03.04.03.04"/>
+                    <F9 Name="Hồ Thị Hợi" Path="9.1.3.03.03.03.04.03.05"/>
+                    <F9 Name="Hồ Nghị" Path="9.1.3.03.03.03.04.03.06"/>
+                    <F9 Name="Hồ Văn" Path="9.1.3.03.03.03.04.03.07"/>
+                    <F9 Name="Hồ Thị Dần" Path="9.1.3.03.03.03.04.03.08"/>
+                    <F9 Name="Hồ Thị Mùi" Path="9.1.3.03.03.03.04.03.09"/>
+                    <F9 Name="Hồ Thị Sữu" Path="9.1.3.03.03.03.04.03.10"/>
+                  </F8>
+                  <F8 Name="Hồ Bích" Path="8.1.3.03.03.03.04.04">
+                    <F9 Name="Hồ Thuấn" Path="9.1.3.03.03.03.04.04.01"/>
+                    <F9 Name="Hồ Ngân" Path="9.1.3.03.03.03.04.04.02" Note="kc"/>
+                    <F9 Name="Hồ Đỉnh" Path="9.1.3.03.03.03.04.04.03" Note="kc"/>
+                    <F9 Name="Hồ Thị Lượng" Path="9.1.3.03.03.03.04.04.04"/>
+                    <F9 Name="Hồ Thị Đình" Path="9.1.3.03.03.03.04.04.05"/>
+                    <F9 Name="Hồ Thông" Path="9.1.3.03.03.03.04.04.06"/>
+                    <F9 Name="Hồ Khuê" Path="9.1.3.03.03.03.04.04.07" Note="kc"/>
+                    <F9 Name="Hồ Trân" Path="9.1.3.03.03.03.04.04.08" Note="kc"/>
+                    <F9 Name="Hồ Thị Bữu" Path="9.1.3.03.03.03.04.04.09"/>
+                  </F8>
+                  <F8 Name="Hồ Bổn" Path="8.1.3.03.03.03.04.05">
+                    <F9 Name="Hồ Thạnh" Path="9.1.3.03.03.03.04.05.01"/>
+                    <F9 Name="Hồ Đĩ" Path="9.1.3.03.03.03.04.05.01"/>
+                  </F8>
+                  <F8 Name="Hồ Thị Quai" Path="8.1.3.03.03.03.04.06"/>
+                  <F8 Name="Hồ Thị Cơ" Path="8.1.3.03.03.03.04.07"/>
+                  <F8 Name="Hồ Thị Căn" Path="8.1.3.03.03.03.04.08"/>
+                </F7>
+                <F7 Name="Hồ Hiến" Path="7.1.3.03.03.03.05" Note="Được sắc phong Hộ Bộ Thượng Thư Ngôn Thuận Hầu">
+                  <F8 Name="Hồ Thị Cán" Path="8.1.3.03.03.03.05.01"/>
+                </F7>
+                <F7 Name="Hồ Luận" Path="7.1.3.03.03.03.06" Note="">
+                  <F8 Name="Hồ Triền" Path="8.1.3.03.03.03.06.01"/>
+                  <F8 Name="Hồ Hoàn" Path="8.1.3.03.03.03.06.02"/>
+                </F7>
+                <F7 Name="Hồ Đô" Path="7.1.3.03.03.03.07" Note=" Ngài Hồ Đô sinh ngày mùng 3 tháng 6 năm Ất Sữu. Đến năm dậu, ngài ăn bông trái và uống nước trong rồi biên thơ lên vách mà đi tu tiên không trở về"/>
+                <F7 Name="Hồ Tánh" Path="7.1.3.03.03.03.08" Note="bà Lề Thị Nguyên">
+                  <F8 Name="Hồ Bồn" Path="8.1.3.03.03.03.08.01" Note="Kc"/>
+                  <F8 Name="Hồ Bồng" Path="8.1.3.03.03.03.08.02" Note="Bà là Lê Thị Phong">
+                    <F9 Name="Hồ Kỳ" Path="9.1.3.03.03.03.08.02.01"/>
+                    <F9 Name="Hồ Mài" Path="9.1.3.03.03.03.08.02.02" Note="kc"/>
+                    <F9 Name="Hồ Thị Trúc" Path="9.1.3.03.03.03.08.02.03"/>
+                    <F9 Name="Hồ Thị Thỏa" Path="9.1.3.03.03.03.08.02.04"/>
+                    <F9 Name="Hồ Mai" Path="9.1.3.03.03.03.08.02.05"/>
+                    <F9 Name="Hồ Thị Tư" Path="9.1.3.03.03.03.08.02.06"/>
+                    <F9 Name="Hồ Thị Thân" Path="9.1.3.03.03.03.08.02.07"/>
+                  </F8>
+                  <F8 Name="Hồ Mõ" Path="8.1.3.03.03.03.08.03" Note="kc"/>
+                  <F8 Name="Hồ Chung" Path="8.1.3.03.03.03.08.04" Note="Bà chính Hồ Thị Toán, Trương Thị Lành">
+                    <F9 Name="Hồ Thọ" Path="9.1.3.03.03.03.08.04.01"/>
+                    <F9 Name="Hồ An" Path="9.1.3.03.03.03.08.04.02"/>
+                    <F9 Name="Hồ Trị" Path="9.1.3.03.03.03.08.04.03"/>
+                    <F9 Name="Hồ Trường" Path="9.1.3.03.03.03.08.04.04"/>
+                  </F8>
+                  <F8 Name="Hồ Vạc" Path="8.1.3.03.03.03.08.05" Note="Lê Thị Dương; Hàn Lâm Viện Độc Học sỹ">
+                    <F9 Name="Hồ Chiêu" Path="9.1.3.03.03.03.08.05.01"/>
+                    <F9 Name="Hồ Cảm" Path="9.1.3.03.03.03.08.05.02"/>
+                    <F9 Name="Hồ Thị Thụy" Path="9.1.3.03.03.03.08.05.03"/>
+                    <F9 Name="Hồ Thị Bang" Path="9.1.3.03.03.03.08.05.04"/>
+                    <F9 Name="Hồ Duân" Path="9.1.3.03.03.03.08.05.05"/>
+                    <F9 Name="Hồ Thị Viên" Path="9.1.3.03.03.03.08.05.06"/>
+                    <F9 Name="Hồ Thị Hoan" Path="9.1.3.03.03.03.08.05.07"/>
+                  </F8>
+                  <F8 Name="Hồ Linh" Path="8.1.3.03.03.03.08.06" Note="kc"/>
+                  <F8 Name="Hồ Đạc" Path="8.1.3.03.03.03.08.07" Note="Lê Thị Tâm">
+                    <F9 Name="Hồ Ất" Path="9.1.3.03.03.03.08.07.01"/>
+                    <F9 Name="Hồ Thị Bính" Path="9.1.3.03.03.03.08.07.02"/>
+                    <F9 Name="Hồ Đinh" Path="9.1.3.03.03.03.08.07.03"/>
+                    <F9 Name="Hồ Thị Quý" Path="9.1.3.03.03.03.08.07.04"/>
+                  </F8>
+                  <F8 Name="Hồ Việt" Path="8.1.3.03.03.03.08.08">
+                    <F9 Name="Hồ Hài" Path="9.1.3.03.03.03.08.08.01" Note=""/>
+                  </F8>
+                  <F8 Name="Hồ Thị Thắm" Path="8.1.3.03.03.03.08.09"/>
+                  <F8 Name="Hồ Thị Tuyên" Path="8.1.3.03.03.03.08.10"/>
+                </F7>
+                <F7 Name="Hồ Thị Chữ" Path="7.1.3.03.03.03.09"/>
+                <F7 Name="Hồ Thị Mát" Path="7.1.3.03.03.03.10"/>
+                <F7 Name="Hò Thị Tồn" Path="7.1.3.03.03.03.11"/>
+              </F6>
+              <F6 Name="Hồ Dậm" Path="6.1.3.03.03.04">
+                <F7 Name="Hồ Thị Mưu" Path="7.1.3.03.03.04.01"/>
+              </F6>
+              <F6 Name="Hồ Thị Vạn" Path="6.1.3.03.03.05"/>
+              <F6 Name="Hồ Thị Khương" Path="6.1.3.03.03.06"/>
+              <F6 Name="Hồ Thị Dương" Path="6.1.3.03.03.07"/>
+              <F6 Name="Hồ Thị Phúc" Path="6.1.3.03.03.08"/>
+              <F6 Name="Hồ Thị Vĩnh" Path="6.1.3.03.03.09"/>
+            </F5>
+            <F5 Name="Hồ Lực" Note="Không Con" Path="5.1.3.03.04"/>
+            <F5 Name="Hồ Thị Cóc" Path="5.1.3.03.05"/>
+            <F5 Name="Hồ Thị Đề" Path="5.1.3.03.06"/>
+            <F5 Name="Hồ Thị Cầu" Path="5.1.3.03.07"/>
+            <F5 Name="Hồ Thị Cào" Path="5.1.3.03.08"/>
+          </F4>
+          <F4 Name="Hồ Tấn" Path="4.1.3.04"/>
+          <F4 Name="Hồ Thịnh" Path="4.1.3.05"/>
+          <F4 Name="Hồ Binh" Note="Không Con" Path="4.1.3.06"/>
+          <F4 Note="Không Con" Name="Hồ Giòng" Path="4.1.3.07"/>
+          <F4 Name="Hồ Thị Nông" Path="4.1.3.08"/>
+          <F4 Name="Hồ Thị Cang" Path="4.1.3.09"/>
+          <F4 Name="Hồ Thị Thắng" Path="4.1.3.10"/>
+          <F4 Name="Hồ Thị Vỏ" Path="4.1.3.11"/>
+        </F3>
+        <F3 Name="Hồ Cây" Path="3.1.4">
+          <F4 Name="Hồ Quyên" Path="4.1.4.01">
+            <F5 Name="Hồ Khương" Note="bà là Thị Đê" Path="5.1.4.01.01">
+              <F6 Name="Hồ Dung" Path="6.1.4.01.01.01"/>
+              <F6 Name="Hồ Hồng" Path="6.1.4.01.01.02">
+                <F7 Name="Hồ Thị Ngoan" Path="7.1.4.01.01.02.01"/>
+                <F7 Name="Hồ Thị Soạn" Path="7.1.4.01.01.02.02"/>
+              </F6>
+              <F6 Name="Hồ Chơn" Path="6.1.4.01.01.03">
+                <F7 Name="Hồ Nước" Path="7.1.4.01.01.03.01">
+                  <F8 Name="Hồ Khê" Path="8.1.4.01.01.03.01.01"/>
+                  <F8 Name="Hồ Tài" Path="8.1.4.01.01.03.01.02"/>
+                  <F8 Name="Hồ Được" Path="8.1.4.01.01.03.01.03"/>
+                  <F8 Name="Hồ Lịch" Path="8.1.4.01.01.03.01.04">
+                    <F9 Name="Hồ Sự" Path="9.1.4.01.01.03.01.04.01"/>
+                  </F8>
+                  <F8 Name="Hồ Thị Điển" Path="8.1.4.01.01.03.01.05"/>
+                  <F8 Name="Hồ Thị Lộc" Path="8.1.4.01.01.03.01.05"/>
+                </F7>
+                <F7 Name="Hồ Non" Path="7.1.4.01.01.03.02">
+                  <F8 Name="Hồ Thị Tầm" Path="8.1.4.01.01.03.02.01"/>
+                  <F8 Name="Hồ Thận" Path="8.1.4.01.01.03.02.02"/>
+                </F7>
+                <F7 Name="Hồ Quyến" Path="7.1.4.01.01.03.03">
+                  <F8 Name="Hồ Sanh" Path="8.1.4.01.01.03.03.01"/>
+                  <F8 Name="Hồ Thị Thăng" Path="8.1.4.01.01.03.03.02"/>
+                  <F8 Name="Hồ Đã" Path="8.1.4.01.01.03.03.03"/>
+                </F7>
+                <F7 Name="Hồ Núi" Path="7.1.4.01.01.03.04"/>
+                <F7 Name="Hồ Hiến" Path="7.1.4.01.01.03.05"/>
+                <F7 Name="Hồ Luận" Path="7.1.4.01.01.03.06"/>
+                <F7 Name="Hồ Đô" Path="7.1.4.01.01.03.07"/>
+                <F7 Name="Hồ Tánh" Path="7.1.4.01.01.03.08"/>
+                <F7 Name="Hồ Thị Lý" Path="7.1.4.01.01.03.09"/>
+                <F7 Name="Hồ Thị Chúc" Path="7.1.4.01.01.03.10"/>
+                <F7 Name="Hồ Thị Đốt" Path="7.1.4.01.01.03.11"/>
+              </F6>
+            </F5>
+          </F4>
+          <F4 Name="Hồ Sất" Path="4.1.4.02">
+            <F5 Name="Hồ Sự" Path="5.1.4.02.01">
+              <F6 Name="Hồ Thính" Path="6.1.4.02.01.01">
+                <F7 Name="Hồ Điên" Path="7.1.4.02.01.03.01">
+                  <F8 Name="Hồ Giảng" Path="8.1.4.02.01.03.01.01" Note="Lê Thị Hiền">
+                    <F9 Name="Hồ Nghĩa" Path="9.1.4.02.01.03.01.01.01"/>
+                    <F9 Name="Hồ Thị Ân" Path="9.1.4.02.01.03.01.01.02"/>
+                  </F8>
+                  <F8 Name="Hồ Thị Thông" Path="8.1.4.02.01.03.01.01"/>
+                </F7>
+                <F7 Name="Hồ Tuế" Path="7.1.4.02.01.03.02">
+                  <F8 Name="Hồ Sanh" Path="8.1.4.02.01.03.02.01">
+                    <F9 Name="Hồ Minh" Path="8.1.4.02.01.03.02.01"/>
+                  </F8>
+                  <F8 Name="Hồ Lương" Path="8.1.4.02.01.03.02.02">
+                    <F9 Name="Hồ Thị Cương" Path="9.1.4.02.01.03.02.02.01"/>
+                    <F9 Name="Hồ Du" Path="9.1.4.02.01.03.02.02.01"/>
+                  </F8>
+                  <F8 Name="Hồ Dưỡng" Path="8.1.4.02.01.03.02.03"/>
+                </F7>
+                <F7 Name="Hồ Canh" Path="7.1.4.02.01.03.03">
+                  <F8 Name="Hồ Thị Ơi" Path="8.1.4.02.01.03.03.01"/>
+                  <F8 Name="Hồ Thị Thay" Path="8.1.4.02.01.03.03.02"/>
+                  <F8 Name="Hồ Thị Hởi" Path="8.1.4.02.01.03.03.03"/>
+                </F7>
+              </F6>
+            </F5>
+            <F5 Name="Hồ Hứng" Path="5.1.4.02.02">
+              <F6 Name="Hồ Dê" Path="6.1.4.02.02.01">
+                <F7 Name="Hồ Hoành" Path="7.1.4.02.02.01.01">
+                  <F8 Name="Hồ Sừng" Path="8.1.4.02.02.01.01.01">
+                    <F9 Name="Hồ Thị Quy" Path="9.1.4.02.02.01.01.01.01"/>
+                  </F8>
+                  <F8 Name="Hồ  Nghĩa" Path="8.1.4.02.02.01.01.02" Note="Bà là Trịnh Thị Bằng, Lê Thị Thìn">
+                    <F9 Name="Hồ Lương" Path="9.1.4.02.02.01.01.02.01"/>
+                    <F9 Name="Hồ Thị Lắm" Path="9.1.4.02.02.01.01.02.02"/>
+                    <F9 Name="Hồ Thất" Path="9.1.4.02.02.01.01.02.03" Note="kc"/>
+                    <F9 Name="Hồ Gia" Path="9.1.4.02.02.01.01.02.04" Note="kc"/>
+                    <F9 Name="Hồ Thị Hiền" Path="9.1.4.02.02.01.01.02.05"/>
+                    <F9 Name="Hồ Thị Bổn" Path="9.1.4.02.02.01.01.02.06"/>
+                    <F9 Name="Hồ Lân" Path="9.1.4.02.02.01.01.02.07" Note="kc"/>
+                  </F8>
+                  <F8 Name="Hồ Thị Dung" Path="8.1.4.02.02.01.01.03"/>
+                </F7>
+                <F7 Name="Hồ Du" Path="7.1.4.02.02.01.02">
+                  <F8 Name="Hồ Sỹ" Path="8.1.4.02.02.01.02.01"/>
+                  <F8 Name="Hồ Chó" Path="8.1.4.02.02.01.02.02"/>
+                  <F8 Name="Hồ Kim" Path="8.1.4.02.02.01.02.03"/>
+                  <F8 Name="Hồ Sử" Path="8.1.4.02.02.01.02.04"/>
+                  <F8 Name="Hồ Hưng" Path="8.1.4.02.02.01.02.05"/>
+                  <F8 Name="Hồ Linh" Path="8.1.4.02.02.01.02.06"/>
+                </F7>
+                <F7 Name="Hồ Thị Hoàn" Path="7.1.4.02.02.01.03"/>
+              </F6>
+              <F6 Name="Hồ Thiện" Path="6.1.4.02.02.02"/>
+              <F6 Name="Hồ Nê" Path="6.1.4.02.02.03">
+                <F7 Name="Hồ Viên" Path="7.1.4.02.02.03.01"/>
+                <F7 Name="Hồ Đê" Path="7.1.4.02.02.03.02"/>
+                <F7 Name="Hồ Luân" Path="7.1.4.02.02.03.03"/>
+                <F7 Name="Hồ Ngoan" Path="7.1.4.02.02.03.04"/>
+                <F7 Name="Hồ Yến" Path="7.1.4.02.02.03.05"/>
+                <F7 Name="Hồ Xuyến" Path="7.1.4.02.02.03.06"/>
+                <F7 Name="Hồ Thị Nào" Path="7.1.4.02.02.03.07"/>
+                <F7 Name="Hồ Thị Phấn" Path="7.1.4.02.02.03.08"/>
+                <F7 Name="Hồ Thị Phú" Path="7.1.4.02.02.03.09"/>
+                <F7 Name="Hồ Thị Quý" Path="7.1.4.02.02.03.10"/>
+              </F6>
+              <F6 Name="Hồ Muôn" Path="6.1.4.02.02.04"/>
+            </F5>
+          </F4>
+          <F4 Name="Hồ Trang" Note="Không Con" Path="4.1.4.03"/>
+        </F3>
+        <F3 Name="Hồ Yến" Path="3.1.05"/>
+        <F3 Name="Hồ Hoàn" Note="Chỉ có một người con nuôi tên Lê Văn Khâm" Path="3.1.06"/>
+        <F3 Name="Hồ Đình" Path="3.1.07"/>
+        <F3 Name="Hồ Tiện" Note="Ngài Hồ Tiện làm quan được sắc phong: Cai Trị Phó Tướng Phò Đô Hầu Tôn Thần. Bà là Lê Thị Sự , Không con" Path="3.1.08"/>
+        <F3 Name="Hồ Từ Tốn" Path="3.1.9" Note="Note_New_con" VoChong="Vo_New_con" Anh_VoChong="HinhAnh\AnhNhanoi\3__Từ_Tốn_Vo.jpg" Anh="HinhAnh\AnhNhanoi\macdinh.jpg"/>
+      </F2>
+      <F2 Name="Hồ Nuôi" Note="Không con" Path="2.2"/>
+      <F2 Name="Hồ Sắc" Path="2.3">
+        <F3 Name="Hồ Lâm" Note="Không Con" Path="3.3.02"/>
+        <F3 Name="Hồ Dinh" Note="Ngài Hồ Dinh sinh hạ Hồ Nghiên biệt lập nhà thờ phái Hồ Dinh" Path="3.3.01"/>
+      </F2>
+      <F2 Name="Hồ Chủng" Note="Không con" Path="2.4"/>
+    </F1>
+  </F0>
+</GiaPhaHoHo>

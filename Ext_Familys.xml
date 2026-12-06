@@ -1,0 +1,145 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Ext_Familys Name="Bà Con">
+  <Family Name="Hồ Hữu Thi" path="11.1.1.1.01.01.02.06.07.01.02">
+    <Nguoi ID="1" Name="Bà Thi" quanHe="vợ" Note="" />
+  </Family>
+  <Family Name="Hồ Hữu Cương" path="12.1.1.1.01.01.02.06.07.01.02.01">
+    <Nguoi ID="1" Name="Hà Thị Châu" quanHe="vợ" Note="" />
+  </Family>
+  <Family Name="Hồ Hữu Ứng" path="13.1.1.1.01.01.02.06.07.01.02.01.01">
+    <Nguoi ID="1" Name="Lê Thị Hồng Hạnh" quanHe="Vợ" Note="" />
+    <Nguoi ID="3" Name="Lê Hy" quanHe="anh vợ" Note="">
+      <Nguoi ID="3.1" Name="Lê Sinh" quanHe="Cháu trai" />
+      <Nguoi ID="3.2" Name="Lê Tấn" quanHe="Cháu trai" />
+      <Nguoi ID="3.3" Name="Lê Bia" quanHe="Cháu trai" />
+    </Nguoi>
+    <Nguoi ID="4" Name="Lê Dũ" quanHe="anh vợ" Note="">
+      <Nguoi ID="4.1" Name="Lê Việt" quanHe="Cháu trai" />
+    </Nguoi>
+    <Nguoi ID="5" Name="Lê Thị Lộc" quanHe="em vợ" Note="">
+      <Nguoi ID="5.1" Name="Hùng" quanHe="Cháu trai" />
+      <Nguoi ID="5.2" Name="Dần" quanHe="Cháu trai" />
+    </Nguoi>
+    <Nguoi ID="6" Name="Lê thị Phơ" quanHe="em vợ" Note="">
+      <Nguoi ID="6.1" Name="Danh" quanHe="Cháu trai" />
+      <Nguoi ID="6.2" Name="Thục" quanHe="Cháu trai" />
+      <Nguoi ID="6.3" Name="Thu" quanHe="Cháu gái" />
+    </Nguoi>
+    <Nguoi ID="2" Name="Lê  Vân" quanHe="em vợ">
+      <Nguoi ID="2.1" Name="Lê Anh" quanHe="cháu trai" Note="" Anh=".\HinhAnh\AnhBaCon\macdinh.jpg" />
+      <Nguoi ID="2.2" Name="Lê Hoa" quanHe="cháu Gái" Note="" Anh=".\HinhAnh\AnhBaCon\macdinh.jpg" />
+      <Nguoi ID="2.3" Name="Lê Thu" quanHe="cháu gái" Note="" Anh=".\HinhAnh\AnhBaCon\macdinh.jpg" />
+    </Nguoi>
+    
+  </Family>
+  <Family Name="Hồ Hữu Nhơn" path="14.1.1.1.01.01.02.06.07.01.02.01.01.08">
+    <Nguoi ID="1" Name="Đoàn Thị Xuân Mai" quanHe="Vợ" Note="" />
+    <Nguoi ID="Cha" Name="Đoàn Sẳn" quanHe="Cha Vợ" Note="" Anh=".\HinhAnh\AnhBaCon\14_08_Cha.jpg" />
+    <Nguoi ID="Me" Name="Võ Thị Mày" quanHe="Mẹ Vợ" Note="" Anh=".\HinhAnh\AnhBaCon\14_08_Me.jpg" />
+    <Nguoi ID="4" Name="Đoàn Thị Phương" quanHe="Chị Vợ" Note="" Anh=".\HinhAnh\AnhBaCon\14_08_4.jpg">
+      <Nguoi ID="4.1" Name="Nguyễn Văn Thành" quanHe="Trai" Note="" Anh=".\HinhAnh\AnhBaCon\14_08_4.1.jpg">
+        <Nguoi ID="4.1.1" Name="Nguyễn Việt Hưng" quanHe="Cháu Trai" Note="" Anh=".\HinhAnh\AnhBaCon\14_08_4.1.1.jpg" />
+      </Nguoi>
+      <Nguoi ID="4.2" Name="Chị Thanh" quanHe="Cháu Gái" Note="" />
+      <Nguoi ID="4.3" Name="Chị Thúy" quanHe="Cháu Gái" Note="" />
+      <Nguoi ID="4.4" Name="Chị Giỏi" quanHe="Cháu Gái" Note="" />
+      <Nguoi ID="4.5" Name="Chị Thái" quanHe="Cháu Gái" Note="" Vochong="Anh Diệu" />
+    </Nguoi>
+    <Nguoi ID="5" Name="Đoàn Thị Lai" quanHe="Chị Vợ" Note="" Anh=".\HinhAnh\AnhBaCon\14_08_5.jpg">
+      <Nguoi ID="5.1" Name="A Vũ" quanHe="Cháu Trai" Note="" Vochong="Chị Hương" />
+      <Nguoi ID="5.2" Name="Chị Phương Oanh" quanHe="Cháu Gái" Note="" Vochong="A Hùng" />
+    </Nguoi>
+    <Nguoi ID="6" Name="Đoàn Thị Phong" quanHe="Chị Vợ" VoChong="Trương Tú" Note="">
+      <Nguoi ID="6.1" Name="Trương Anh Tuấn " quanHe="Cháu Trai" Note="" Vochong="Trần Kiều Ánh">
+        <Nguoi ID="6.1.1" Name="Trương Tuấn Anh" quanHe="Cháu Trai" Note="" />
+        <Nguoi ID="6.1.2" Name="Trương Tuấn Kiệt" quanHe="Cháu Trai" Note="" />
+      </Nguoi>
+      <Nguoi ID="6.2" Name="Trương Quốc Dũng" quanHe="Cháu Trai" Note="" Vochong="Nguyễn Thị Thư">
+        <Nguoi ID="6.2.1" Name="Trương Thủy Tiên" quanHe="Cháu Gái" Note="" />
+        <Nguoi ID="6.2.2" Name="Trương Thị Bích Trâm" quanHe="cháu gái" Note="" />
+      </Nguoi>
+      <Nguoi ID="6.3" Name="Trương Hiệp" quanHe="Cháu Trai" Note="" Vochong="Nguyễn Thị Nhàn" />
+      <Nguoi ID="6.4" Name="Trương Thị Loan" quanHe="Cháu Gái" Note="" />
+      <Nguoi ID="6.5" Name="Trương Thị Tâm" quanHe="Cháu Gái" Note="" />
+    </Nguoi>
+    <Nguoi ID="7" Name="Đoàn Thị Vân" quanHe="Em Vợ" VoChong="Đinh Hòa " Note="" Anh=".\HinhAnh\AnhBaCon\14_08_7.jpg">
+      <Nguoi ID="7.1" Name="Đinh Quốc Khánh" quanHe="Cháu Trai" Note="" />
+      <Nguoi ID="7.2" Name="Đinh Quốc Trung" quanHe="Cháu Trai" Note="" />
+    </Nguoi>
+    <Nguoi ID="8" Name="Đoàn Thị Diệp" quanHe="Em Vợ" VoChong="Nguyễn Trung Tính" Note="" Anh=".\HinhAnh\AnhBaCon\14_08_8.jpg">
+      <Nguoi ID="8.2" Name="Nguyễn Hoàng Trung" quanHe="Cháu Trai" Note="" />
+      <Nguoi ID="8.1" Name="Nguyễn Thị My" quanHe="Cháu Gái" Note="" />
+    </Nguoi>
+    <Nguoi ID="9" Name="Đoàn Thanh Tân" quanHe="Em Vợ" VoChong="Nguyễn Thị Ánh Thu" Note="" Anh=".\HinhAnh\AnhBaCon\14_08_9.jpg">
+      <Nguoi ID="9.1" Name="Đoàn Thiên Thanh" quanHe="Cháu Gái" Note="" />
+      <Nguoi ID="9.2" Name="Đoàn Thanh Thanh" quanHe="Cháu Gái" Note="" />
+      <Nguoi ID="9.3" Name="Đoàn Vũ Toàn" quanHe="Cháu Trai" Note="" />
+      <Nguoi ID="9.4" Name="Đoàn Thanh Toàn" quanHe="Cháu Trai" Note="" />
+    </Nguoi>
+    <Nguoi ID="10" Name="Đoàn Thanh Tiến" quanHe="Em Vợ" Note="" />
+  </Family>
+  <Family Name="Hồ Hữu Nhân" path="15.1.1.1.01.01.02.06.07.01.02.01.01.08.01">
+    <Nguoi ID="1" Name="Trương Thị Kim Hiền" quanHe="Vợ" Note="" />
+    <Nguoi ID="Cha" Name="Trương Bốn" quanHe="Cha Vợ" Note="" Anh=".\HinhAnh\AnhBaCon\15_01_Cha.jpg" />
+    <Nguoi ID="Me" Name="Nguyễn Thị Bé" quanHe="Mẹ Vợ" Note="" Anh=".\HinhAnh\AnhBaCon\15_01_Me.jpg" />
+    <Nguoi ID="4" Name="Trương Thảo" quanHe="Chị Vợ" Note="" Anh="HinhAnh\AnhBaCon\15_01_4.jpg" Vochong="">
+      <Nguoi ID="4.1" Name="Vy" quanHe="Cháu gái" Note="" Vochong="" Anh="HinhAnh\AnhBaCon\15_01_4.1.jpg" />
+      <Nguoi ID="4.2" Name="Hòa" quanHe="Cháu Trai" Note="" Anh="HinhAnh\AnhBaCon\15_01_4.1.jpg" />
+    </Nguoi>
+    <Nguoi ID="5" Name="Trương Quỳnh Chi" quanHe="Em Vợ" VoChong="E Sữu" Note="" Anh=".\HinhAnh\AnhBaCon\15_01_5.jpg">
+      <Nguoi ID="5.1" Name="Ái Thy" quanHe="Cháu Gái" Note="" Anh="HinhAnh\AnhBaCon\15_01_4.1.jpg" />
+    </Nguoi>
+    <Nguoi ID="6" Name="Trương Quang Lành" quanHe="Em Vợ" VoChong="Em Linh" Note="" Anh=".\HinhAnh\AnhBaCon\15_01_6.jpg">
+      <Nguoi ID="6.1" Name="Trương Đan Nguyên" quanHe="cháu trai" Note="" />
+      <Nguoi ID="6.2" Name="Trương Gia Bảo" quanHe="Cháu trai" Note="" />
+      <Nguoi ID="6.3" Name="Trương Kiều Oanh" quanHe="Cháu Gái" Note="" />
+    </Nguoi>
+  </Family>
+  <Family Name="Hồ Thị Như Ý" path="14.1.1.1.01.01.02.06.07.01.02.01.01.03">
+    <Nguoi ID="1" Name="Trần Huy Diệm" quanHe="Chồng" Note="" Anh="" />
+    <Nguoi ID="2" Name="Trần Thị Như Quỳnh" quanHe="Con" Note="" Anh="" />
+    <Nguoi ID="3" Name="Trần Huy Hoàn Vũ" quanHe="Con" Note="" Vochong="Đinh Thị Thùy Ngân" Anh="">
+      <Nguoi ID="3.1" Name="Trần Hoàn Ngân Hà" quanHe="Cháu Gái" Note="" />
+      <Nguoi ID="3.2" Name="Trần Hoàn Mỹ Hiệp" quanHe="Cháu Trai" Note="" />
+    </Nguoi>
+    <Nguoi ID="4" Name="Trần Huy Hoàn Bảo" quanHe="Con" Note="" Vochong="Hồ Thị Mỹ Châu" Anh="">
+      <Nguoi ID="4.1" Name="Trần Tùng" quanHe="Cháu Trai" Note="" />
+      <Nguoi ID="4.2" Name="Trần Trúc Mai" quanHe="Cháu Gái" Note="" />
+      <Nguoi ID="4.3" Name="Trần Trúc Thảo" quanHe="Cháu Gái" Note="" />
+    </Nguoi>
+    <Nguoi ID="5" Name="Trần Huy Phục Hưng" quanHe="Con" Note="" Vochong="Phạm Thị Hiền">
+      <Nguoi ID="5.1" Name="Trần Quỳnh My" quanHe="Cháu Gái" Note="" />
+      <Nguoi ID="5.2" Name="Trần Quỳnh Ly" quanHe="Cháu Gái" Note="" />
+    </Nguoi>
+    <Nguoi ID="6" Name="Trần Duy Hinh" quanHe="Con" Note="" Vochong="Nguyễn Thị Thoại">
+      <Nguoi ID="6.1" Name="Trần Duy Hin" quanHe="Cháu trai" Note="" Anh="" VoChong="" />
+    </Nguoi>
+  </Family>
+  <Family Name="Hồ Thị Như Sang" path="14.1.1.1.01.01.02.06.07.01.02.01.01.07">
+    <Nguoi ID="1" Name="Nguyễn Minh Khôi" quanHe="Chồng" Note="" Anh="" />
+    <Nguoi ID="2" Name="Nguyễn Minh Định" quanHe="Con" Note="" Anh="" Vochong="Chị Hải" />
+    <Nguoi ID="3" Name="Nguyễn Minh Hồ Như" quanHe="Con" Note="" Anh="" Vochong="Trần Cường" />
+  </Family>
+  <Family Name="Hồ Thị Như Kỳ" path="14.1.1.1.01.01.02.06.07.01.02.01.01.06">
+    <Nguoi ID="1" Name="Lê Thanh Hiệp" quanHe="Chồng" Note="" Anh="" />
+    <Nguoi ID="2" Name="Lê Thanh Thiên Quý" quanHe="Con" Note="" Anh=".\HinhAnh\AnhBaCon\14_06.2.jpg" Vochong="Nguyễn Kim Phúc" />
+    <Nguoi ID="3" Name="Lê Thanh Phúc" quanHe="Con" Note="" Anh="" Vochong="Chị Nhi" />
+  </Family>
+  <Family Name="Hồ Thị Như Mai" path="15.1.1.1.01.01.02.06.07.01.02.01.01.08.02">
+    <Nguoi ID="1" Name="Patrick" quanHe="Chồng" Note="" Anh="" />
+  </Family>
+  <Family Name="Hồ Thị Bá" path="13.1.1.1.01.01.02.06.07.01.02.01.04">
+    <Nguoi ID="1" Name="Lê Cảnh Hưng" quanHe="con" Note="" Anh=".\HinhAnh\AnhBaCon\Hung_Nam.jpg">
+      <Nguoi ID="1.1" Name="Lê Cảnh Phúc" quanHe="cháu" Note="" Anh=".\HinhAnh\AnhBaCon\LeCanhPhuc.jpg" />
+      <Nguoi ID="1.2" Name="Lê Cảnh Hiệp" quanHe="cháu" Note="" Anh=".\HinhAnh\AnhBaCon\LecanhHiep.jpg" />
+    </Nguoi>
+    <Nguoi ID="2" Name="Lê Thị Bích Hường" quanHe="con" Note="" Anh=".\HinhAnh\AnhBaCon\huong_bich.jpg" />
+  </Family>
+  <Family Name="Hồ Thị Sum" path="13.1.1.1.01.01.02.06.07.01.02.01.05">
+    <Nguoi ID="1" Name="Lê văn Họp" quanHe="chồng" Note="" />
+  </Family>
+  <Family Name="undefined">
+    <Nguoi ID="6.1" Name="Trần Duy Hin" quanHe="Cháu trai" Note="" Anh="" VoChong="" />
+    <Nguoi ID="6.1" Name="Trần Duy Hin" quanHe="Cháu trai" Note="" Anh="" VoChong="" />
+  </Family>
+</Ext_Familys>
