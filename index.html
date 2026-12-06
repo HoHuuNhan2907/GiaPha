@@ -1075,7 +1075,8 @@
             font-size: 0.82rem;
             font-weight: 600;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-            white-space: nowrap;
+            max-width: 90vw;
+            text-align: center;
         }
 
         /* ===== RESIZER & DESKTOP SPLIT VIEW ===== */
@@ -1411,7 +1412,7 @@
     <div id="toast"></div>
 
     <script>
-        console.log('Loaded: index_mobile_full.html (Web Root Ready)');
+        console.log('Loaded: index_mobile_full.html (GitHub Auto-Tree Mapper v3)');
         const IS_WEB_SERVER = window.location.protocol === 'http:' || window.location.protocol === 'https:';
 
         /* ==========================================================================
@@ -1426,6 +1427,64 @@
         });
 
         const imageCache = {};
+        // Bản đồ đối chiếu file thật trên GitHub (tránh lỗi viết hoa/thường thư mục con & tên file)
+        const repoFileMap = {};
+        const repoNameMap = {};
+        let repoImageCount = -1; // -1 = chưa kiểm tra
+
+        async function loadGitHubRepoTree() {
+            if (!IS_WEB_SERVER) return;
+            try {
+                const host = window.location.hostname;
+                const pathParts = window.location.pathname.split('/').filter(Boolean);
+                let owner = '';
+                let repo = '';
+
+                if (host.endsWith('.github.io')) {
+                    owner = host.replace('.github.io', '');
+                    repo = pathParts[0] || '';
+                }
+                if (!owner || !repo) return;
+
+                const branches = ['main', 'master'];
+                for (const branch of branches) {
+                    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`;
+                    const resp = await fetch(apiUrl);
+                    if (!resp.ok) continue;
+                    const data = await resp.json();
+                    if (!data || !Array.isArray(data.tree)) continue;
+
+                    let imgCount = 0;
+                    data.tree.forEach(item => {
+                        if (item.type !== 'blob' || !item.path) return;
+                        const exactPath = item.path;
+                        const lowerPath = exactPath.toLowerCase().normalize('NFC');
+                        repoFileMap[lowerPath] = exactPath;
+
+                        if (/\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(exactPath)) {
+                            imgCount++;
+                            const parts = lowerPath.split('/');
+                            const fname = parts[parts.length - 1];
+                            if (parts.length >= 2) {
+                                repoNameMap[parts.slice(-2).join('/')] = exactPath;
+                            }
+                            if (!repoNameMap[fname]) {
+                                repoNameMap[fname] = exactPath;
+                            }
+                        }
+                    });
+
+                    repoImageCount = imgCount;
+                    console.log(`GitHub Repo Tree mapped: ${imgCount} image files found.`);
+                    if (imgCount === 0) {
+                        showToast('⚠️ Cảnh báo: Thư mục HinhAnh trên GitHub hiện chưa có file ảnh nào!');
+                    }
+                    break;
+                }
+            } catch (e) {
+                console.warn('GitHub Tree API check skipped:', e);
+            }
+        }
 
         async function saveXmlToDB(xmlDoc, type) {
             if (!xmlDoc) return;
@@ -1448,7 +1507,7 @@
         }
 
         async function loadImagesFromDB() {
-            if (IS_WEB_SERVER) return; // Trên web server lấy trực tiếp từ thư mục HinhAnh ở root
+            if (IS_WEB_SERVER) return;
             try {
                 const count = await db.images.count();
                 if (count > 0) {
@@ -1597,7 +1656,6 @@
             let p = String(path).trim().replace(/\\/g, '/');
             if (p.startsWith('./')) p = p.substring(2);
             if (p.startsWith('/')) p = p.substring(1);
-            // Đảm bảo thư mục gốc bắt đầu đúng chữ hoa HinhAnh/ khớp với GitHub root
             p = p.replace(/^hinhanh\//i, 'HinhAnh/');
             return p;
         }
@@ -1686,26 +1744,37 @@
             const t = document.getElementById('toast');
             t.textContent = msg;
             t.style.display = 'block';
-            setTimeout(() => { t.style.display = 'none'; }, 2800);
+            setTimeout(() => { t.style.display = 'none'; }, 3500);
         }
 
         /* ==========================================================================
            4. IMAGE RESOLVER & WEB SERVER FALLBACK
            ========================================================================== */
+        function encodePathSegments(path) {
+            return path.split('/').map(seg => encodeURIComponent(seg)).join('/');
+        }
+
         function resolveImageUrl(path) {
             if (!path || isDefaultOrEmptyImage(path)) return '';
             const normPath = normalizePath(path);
-
-            // Nếu đang chạy trên Web Server (GitHub Pages), lấy trực tiếp từ thư mục HinhAnh ở root
-            if (IS_WEB_SERVER) {
-                return normPath;
-            }
-
-            // Nếu chạy offline (file://), lấy từ bộ nhớ đệm IndexedDB
-            const clean = normPath.toLowerCase();
+            const clean = normPath.toLowerCase().normalize('NFC');
             const parts = clean.split('/');
             const filename = parts[parts.length - 1];
 
+            if (IS_WEB_SERVER) {
+                // 1. Tra cứu trực tiếp từ cây thư mục thực tế trên GitHub (khớp chính xác chữ hoa/thường)
+                if (repoFileMap[clean]) return encodePathSegments(repoFileMap[clean]);
+                if (parts.length >= 2) {
+                    const sub2 = parts.slice(-2).join('/');
+                    if (repoNameMap[sub2]) return encodePathSegments(repoNameMap[sub2]);
+                }
+                if (repoNameMap[filename]) return encodePathSegments(repoNameMap[filename]);
+
+                // 2. Dự phòng nếu API GitHub chưa xong
+                return encodePathSegments(normPath);
+            }
+
+            // Chạy offline (file://) lấy từ IndexedDB
             if (imageCache[clean]) return imageCache[clean];
             if (parts.length >= 3) {
                 const key3 = parts.slice(-3).join('/');
@@ -1719,7 +1788,6 @@
             return normPath;
         }
 
-        // Xử lý tự động thử đổi đuôi hoa/thường (.jpg <-> .JPG, .png) trên GitHub Linux Server
         window.handleImgFallback = function(imgEl) {
             const attempt = parseInt(imgEl.dataset.attempt || '0');
             const src = imgEl.getAttribute('src') || '';
@@ -1729,7 +1797,7 @@
             }
 
             const dotIdx = src.lastIndexOf('.');
-            if (dotIdx !== -1 && attempt < 3) {
+            if (dotIdx !== -1 && attempt < 4) {
                 const base = src.substring(0, dotIdx);
                 const ext = src.substring(dotIdx);
                 imgEl.dataset.attempt = attempt + 1;
@@ -1743,6 +1811,11 @@
                 } else if (attempt === 2) {
                     imgEl.src = base + (ext.toLowerCase() === '.jpg' ? '.PNG' : '.JPG');
                     return;
+                } else if (attempt === 3 && base.includes('/')) {
+                    // Thử tìm ở cấp thư mục HinhAnh/<tên_file> nếu thư mục con bị bỏ qua
+                    const fname = src.substring(src.lastIndexOf('/') + 1);
+                    imgEl.src = 'HinhAnh/' + fname;
+                    return;
                 }
             }
             showImgPlaceholder(imgEl);
@@ -1750,6 +1823,11 @@
 
         function showImgPlaceholder(imgEl) {
             imgEl.style.display = 'none';
+            const frame = imgEl.parentElement;
+            if (frame) {
+                const zoomHint = frame.querySelector('.zoom-hint');
+                if (zoomHint) zoomHint.style.display = 'none';
+            }
             if (imgEl.nextElementSibling) {
                 imgEl.nextElementSibling.style.display = 'flex';
             }
@@ -1868,7 +1946,6 @@
             document.getElementById('theme-selector').value = theme;
             document.getElementById('theme-selector').onchange = (e) => setTheme(e.target.value);
 
-            // Ẩn nút nạp thư mục ảnh thủ công khi chạy trực tiếp trên Web Server (thư mục HinhAnh ở root)
             if (IS_WEB_SERVER) {
                 const btnImgHeader = document.getElementById('btn-load-images');
                 const btnImgOverlay = document.getElementById('btn-load-images-overlay');
@@ -1880,6 +1957,9 @@
                     btnServer.style.display = 'block';
                     btnServer.onclick = () => autoFetchXml(true);
                 }
+
+                // Tải danh sách cây thư mục thật từ GitHub API trước để khớp 100% chữ hoa/thường
+                await loadGitHubRepoTree();
             }
 
             // Bind Header & Toolbar Buttons
@@ -1902,6 +1982,7 @@
 
             document.getElementById('btn-refresh-data').onclick = async () => {
                 showToast('Đang làm mới dữ liệu...');
+                if (IS_WEB_SERVER) await loadGitHubRepoTree();
                 const success = await autoFetchXml(true);
                 if (!success && !IS_WEB_SERVER) {
                     if (confirm('Bạn đang mở dạng offline (file://). Bạn có muốn xóa dữ liệu đã lưu để chọn lại các file XML mới không?')) {
@@ -2158,6 +2239,8 @@
             updateStats();
             if (!selectedNode && xmlDoc && xmlDoc.documentElement.firstElementChild) {
                 selectMember(xmlDoc.documentElement.firstElementChild, false);
+            } else if (selectedNode) {
+                renderDetail(selectedNode);
             }
         }
 
@@ -2378,16 +2461,21 @@
             const isFemale = name.includes('Thị');
 
             if (anhUrl) {
+                frame1.title = 'Đường dẫn ảnh: ' + rawAnh;
                 frame1.innerHTML = `<img src="${anhUrl}" alt="${escHtml(name)}" onerror="handleImgFallback(this)">
-                    <div style="display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%;">
+                    <div style="display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; padding:4px; text-align:center;">
                         <span>${isFemale ? '👩' : '👤'}</span>
-                        ${!IS_WEB_SERVER ? `<button class="btn btn-ghost btn-sm" onclick="openImagePickerModal()" style="font-size:0.65rem; margin-top:4px; padding:2px 4px;">🖼️ Nạp ảnh</button>` : ''}
+                        ${!IS_WEB_SERVER
+                            ? `<button class="btn btn-ghost btn-sm" onclick="openImagePickerModal()" style="font-size:0.65rem; margin-top:4px; padding:2px 4px;">🖼️ Nạp ảnh</button>`
+                            : `<span style="font-size:0.55rem; color:var(--text-muted); margin-top:4px; word-break:break-all; line-height:1.1;">Thiếu: ${escHtml(normalizePath(rawAnh))}</span>`}
                     </div>
                     <span class="zoom-hint">🔍 Phóng to</span>`;
                 frame1.onclick = (e) => {
                     const img = frame1.querySelector('img');
                     if (e.target.tagName !== 'BUTTON' && img && img.style.display !== 'none') {
                         openLightbox(img.src, name + ' (Đời F' + gen + ')');
+                    } else if (IS_WEB_SERVER) {
+                        showToast('Không tìm thấy file trên GitHub: ' + normalizePath(rawAnh));
                     }
                 };
             } else {
@@ -2411,16 +2499,21 @@
                 frame2.className = 'avatar-frame';
 
                 if (anhVcUrl) {
+                    frame2.title = 'Đường dẫn ảnh: ' + rawAnhVc;
                     frame2.innerHTML = `<img src="${anhVcUrl}" alt="${escHtml(vochong)}" onerror="handleImgFallback(this)">
-                        <div style="display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%;">
+                        <div style="display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; padding:4px; text-align:center;">
                             <span>👰</span>
-                            ${!IS_WEB_SERVER ? `<button class="btn btn-ghost btn-sm" onclick="openImagePickerModal()" style="font-size:0.65rem; margin-top:4px; padding:2px 4px;">🖼️ Nạp ảnh</button>` : ''}
+                            ${!IS_WEB_SERVER
+                                ? `<button class="btn btn-ghost btn-sm" onclick="openImagePickerModal()" style="font-size:0.65rem; margin-top:4px; padding:2px 4px;">🖼️ Nạp ảnh</button>`
+                                : `<span style="font-size:0.55rem; color:var(--text-muted); margin-top:4px; word-break:break-all; line-height:1.1;">Thiếu: ${escHtml(normalizePath(rawAnhVc))}</span>`}
                         </div>
                         <span class="zoom-hint">🔍 Phóng to</span>`;
                     frame2.onclick = (e) => {
                         const img = frame2.querySelector('img');
                         if (e.target.tagName !== 'BUTTON' && img && img.style.display !== 'none') {
                             openLightbox(img.src, vochong + ' (Vợ/Chồng của ' + name + ')');
+                        } else if (IS_WEB_SERVER) {
+                            showToast('Không tìm thấy file trên GitHub: ' + normalizePath(rawAnhVc));
                         }
                     };
                 } else {
