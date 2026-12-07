@@ -1520,10 +1520,12 @@
                 <label>Tóm tắt nội dung thay đổi</label>
                 <input type="text" id="proposal-summary" readonly style="opacity:0.85;" />
             </div>
+            <div id="proposal-error-box" style="display:none; padding:10px; border-radius:var(--radius-sm); background:rgba(220,38,38,0.16); border:1px solid rgba(220,38,38,0.45); color:#fecaca; font-size:0.78rem; line-height:1.45; margin-bottom:10px;"></div>
             <div style="display:flex; gap:10px; margin-top:16px;">
                 <button class="btn btn-ghost" id="btn-proposal-cancel" style="flex:1">Chỉ lưu trên máy tôi</button>
                 <button class="btn btn-primary" id="btn-proposal-send" style="flex:1">🚀 Gửi đề xuất duyệt</button>
             </div>
+            <button class="btn btn-ghost" id="btn-proposal-download" style="width:100%; margin-top:8px; display:none;">📥 Tải file XML đề xuất để gửi trực tiếp cho Admin</button>
         </div>
     </div>
 
@@ -2392,7 +2394,25 @@
             const savedSender = localStorage.getItem('GiaPha_SenderName') || '';
             document.getElementById('proposal-sender-name').value = savedSender;
             document.getElementById('proposal-summary').value = `${summary} (${fileName})`;
+            const errBox = document.getElementById('proposal-error-box');
+            const dlBtn = document.getElementById('btn-proposal-download');
+            if (errBox) { errBox.style.display = 'none'; errBox.innerHTML = ''; }
+            if (dlBtn) dlBtn.style.display = 'none';
             document.getElementById('proposal-modal').style.display = 'flex';
+        }
+
+        function downloadPendingProposalFile() {
+            if (!pendingProposalPayload) return;
+            const blob = new Blob([pendingProposalPayload.xmlContent], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = pendingProposalPayload.fileName || 'GiaPha_DeXuat.xml';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`📥 Đã tải ${pendingProposalPayload.fileName} — hãy gửi file này cho Admin nhé!`);
         }
 
         async function submitGuestProposal() {
@@ -2404,7 +2424,11 @@
             }
             localStorage.setItem('GiaPha_SenderName', senderName);
             const gasUrl = getGasUrl();
+            const cfg = getGitHubConfig();
             const btnSend = document.getElementById('btn-proposal-send');
+            const errBox = document.getElementById('proposal-error-box');
+            const dlBtn = document.getElementById('btn-proposal-download');
+            if (errBox) { errBox.style.display = 'none'; errBox.innerHTML = ''; }
             btnSend.disabled = true;
             btnSend.textContent = '⏳ Đang gửi...';
 
@@ -2413,7 +2437,10 @@
                     fileName: pendingProposalPayload.fileName,
                     xmlContent: pendingProposalPayload.xmlContent,
                     summary: pendingProposalPayload.summary,
-                    senderName
+                    senderName,
+                    owner: cfg.owner,
+                    repo: cfg.repo,
+                    branch: cfg.branch
                 };
 
                 const resp = await fetch(gasUrl, {
@@ -2421,15 +2448,32 @@
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
-                const resJson = await resp.json();
+                const rawText = await resp.text();
+                let resJson = null;
+                try { resJson = JSON.parse(rawText); } catch (e) { }
+
                 if (resJson && resJson.ok) {
                     showToast('✅ Đã gửi đề xuất cho Quản trị viên duyệt thành công!');
                     document.getElementById('proposal-modal').style.display = 'none';
                     pendingProposalPayload = null;
                 } else {
-                    showToast('❌ Lỗi gửi đề xuất: ' + (resJson.error || 'Không xác định'));
+                    const errDetail = (resJson && resJson.error) ? resJson.error : (rawText || `HTTP ${resp.status}`);
+                    const isTokenPermErr = /403|Resource not accessible by personal access token|create-a-pull-request/i.test(errDetail);
+                    if (errBox) {
+                        errBox.style.display = 'block';
+                        errBox.innerHTML = isTokenPermErr
+                            ? `❌ <b>Lỗi phân quyền GitHub trên cổng Google Apps Script (403):</b> Token trong Apps Script đang thiếu quyền <code>Pull requests: Read &amp; write</code> (hoặc chưa cấp quyền cho đúng repo).<br><span style="color:var(--text-muted);">Bạn vẫn có thể bấm nút tải file XML bên dưới để gửi trực tiếp cho Admin.</span>`
+                            : `❌ <b>Không gửi được đề xuất:</b> ${escHtml(errDetail)}`;
+                    }
+                    if (dlBtn) dlBtn.style.display = 'block';
+                    showToast('❌ Lỗi gửi đề xuất: ' + errDetail);
                 }
             } catch (err) {
+                if (errBox) {
+                    errBox.style.display = 'block';
+                    errBox.innerHTML = `❌ <b>Không kết nối được cổng gửi đề xuất:</b> ${escHtml(err.message)}<br><span style="color:var(--text-muted);">Bạn có thể tải file XML bên dưới để gửi trực tiếp cho Admin.</span>`;
+                }
+                if (dlBtn) dlBtn.style.display = 'block';
                 showToast('❌ Không thể kết nối cổng gửi đề xuất: ' + err.message);
             } finally {
                 btnSend.disabled = false;
@@ -3059,6 +3103,7 @@
                 showToast('💾 Đã lưu tạm trên trình duyệt máy bạn');
             };
             document.getElementById('btn-proposal-send').onclick = submitGuestProposal;
+            document.getElementById('btn-proposal-download').onclick = downloadPendingProposalFile;
 
             if (IS_WEB_SERVER) {
                 const btnImgHeader = document.getElementById('btn-load-images');
