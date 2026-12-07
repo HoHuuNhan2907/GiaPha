@@ -1522,10 +1522,10 @@
             </div>
             <div id="proposal-error-box" style="display:none; padding:10px; border-radius:var(--radius-sm); background:rgba(220,38,38,0.16); border:1px solid rgba(220,38,38,0.45); color:#fecaca; font-size:0.78rem; line-height:1.45; margin-bottom:10px;"></div>
             <div style="display:flex; gap:10px; margin-top:16px;">
-                <button class="btn btn-ghost" id="btn-proposal-cancel" style="flex:1">Chỉ lưu trên máy tôi</button>
+                <button class="btn btn-success" id="btn-proposal-download" style="flex:1">📥 Xuất XML</button>
                 <button class="btn btn-primary" id="btn-proposal-send" style="flex:1">🚀 Gửi đề xuất duyệt</button>
             </div>
-            <button class="btn btn-ghost" id="btn-proposal-download" style="width:100%; margin-top:8px; display:none;">📥 Tải file XML đề xuất để gửi trực tiếp cho Admin</button>
+            <button class="btn btn-ghost" id="btn-proposal-cancel" style="width:100%; margin-top:8px;">Chỉ lưu trên máy tôi</button>
         </div>
     </div>
 
@@ -2395,9 +2395,7 @@
             document.getElementById('proposal-sender-name').value = savedSender;
             document.getElementById('proposal-summary').value = `${summary} (${fileName})`;
             const errBox = document.getElementById('proposal-error-box');
-            const dlBtn = document.getElementById('btn-proposal-download');
             if (errBox) { errBox.style.display = 'none'; errBox.innerHTML = ''; }
-            if (dlBtn) dlBtn.style.display = 'none';
             document.getElementById('proposal-modal').style.display = 'flex';
         }
 
@@ -2412,7 +2410,7 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast(`📥 Đã tải ${pendingProposalPayload.fileName} — hãy gửi file này cho Admin nhé!`);
+            showToast(`📥 Đã xuất ${pendingProposalPayload.fileName} — bạn có thể gửi file này cho Admin!`);
         }
 
         async function submitGuestProposal() {
@@ -2427,7 +2425,6 @@
             const cfg = getGitHubConfig();
             const btnSend = document.getElementById('btn-proposal-send');
             const errBox = document.getElementById('proposal-error-box');
-            const dlBtn = document.getElementById('btn-proposal-download');
             if (errBox) { errBox.style.display = 'none'; errBox.innerHTML = ''; }
             btnSend.disabled = true;
             btnSend.textContent = '⏳ Đang gửi...';
@@ -2462,18 +2459,16 @@
                     if (errBox) {
                         errBox.style.display = 'block';
                         errBox.innerHTML = isTokenPermErr
-                            ? `❌ <b>Lỗi phân quyền GitHub trên cổng Google Apps Script (403):</b> Token trong Apps Script đang thiếu quyền <code>Pull requests: Read &amp; write</code> (hoặc chưa cấp quyền cho đúng repo).<br><span style="color:var(--text-muted);">Bạn vẫn có thể bấm nút tải file XML bên dưới để gửi trực tiếp cho Admin.</span>`
+                            ? `❌ <b>Lỗi phân quyền GitHub trên cổng Google Apps Script (403):</b> Token trong Apps Script đang thiếu quyền <code>Pull requests: Read &amp; write</code> (hoặc chưa cấp quyền cho đúng repo).<br><span style="color:var(--text-muted);">Bạn vẫn có thể bấm nút <b>📥 Xuất XML</b> bên dưới để gửi trực tiếp cho Admin.</span>`
                             : `❌ <b>Không gửi được đề xuất:</b> ${escHtml(errDetail)}`;
                     }
-                    if (dlBtn) dlBtn.style.display = 'block';
                     showToast('❌ Lỗi gửi đề xuất: ' + errDetail);
                 }
             } catch (err) {
                 if (errBox) {
                     errBox.style.display = 'block';
-                    errBox.innerHTML = `❌ <b>Không kết nối được cổng gửi đề xuất:</b> ${escHtml(err.message)}<br><span style="color:var(--text-muted);">Bạn có thể tải file XML bên dưới để gửi trực tiếp cho Admin.</span>`;
+                    errBox.innerHTML = `❌ <b>Không kết nối được cổng gửi đề xuất:</b> ${escHtml(err.message)}<br><span style="color:var(--text-muted);">Bạn có thể bấm nút <b>📥 Xuất XML</b> bên dưới để gửi trực tiếp cho Admin.</span>`;
                 }
-                if (dlBtn) dlBtn.style.display = 'block';
                 showToast('❌ Không thể kết nối cổng gửi đề xuất: ' + err.message);
             } finally {
                 btnSend.disabled = false;
