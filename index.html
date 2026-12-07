@@ -156,6 +156,145 @@
             display: inline-block;
         }
 
+        .sync-status-btn {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(45, 125, 70, 0.55);
+            background: rgba(45, 125, 70, 0.18);
+            color: #a3f7bf;
+            display: none;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .sync-status-btn.pending {
+            border-color: rgba(217, 119, 6, 0.65);
+            background: rgba(217, 119, 6, 0.2);
+            color: #fcd34d;
+        }
+
+        .sync-status-btn.syncing {
+            border-color: rgba(59, 130, 246, 0.65);
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+
+        .sync-status-btn.error {
+            border-color: rgba(220, 38, 38, 0.65);
+            background: rgba(220, 38, 38, 0.2);
+            color: #fca5a5;
+        }
+
+        .admin-verified-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+        }
+
+        .admin-verified-banner.verified {
+            border-color: rgba(45, 125, 70, 0.6);
+            background: rgba(45, 125, 70, 0.15);
+        }
+
+        .admin-verified-banner img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+            object-fit: cover;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .token-input-wrap {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .img-input-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .admin-only-upload {
+            display: none;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        body.is-admin .admin-only-upload {
+            display: inline-flex;
+        }
+
+        .upload-pending-note {
+            font-size: 0.72rem;
+            color: var(--accent-light);
+            margin-top: 4px;
+            display: none;
+        }
+
+        .sync-file-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+        }
+
+        .sync-log-list {
+            max-height: 170px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            padding: 6px 8px;
+            font-size: 0.74rem;
+        }
+
+        .sync-log-item {
+            padding: 5px 0;
+            border-bottom: 1px dashed var(--border);
+            line-height: 1.35;
+        }
+
+        .sync-log-item:last-child {
+            border-bottom: none;
+        }
+
         #header-actions {
             display: flex;
             gap: 4px;
@@ -1211,6 +1350,7 @@
     <header id="header">
         <h1>🏮 <span>Gia Phả</span> <span id="admin-badge" class="admin-badge">ADMIN</span></h1>
         <div id="header-actions">
+            <button class="btn btn-sm sync-status-btn" id="btn-sync-status" title="Quản lý & Push lên GitHub (Chỉ Admin)">☁️ GitHub</button>
             <button class="btn btn-ghost" id="btn-admin-settings" title="Cài đặt Admin / Phân quyền lưu GitHub">⚙️</button>
             <button class="btn btn-ghost" id="btn-load-images"
                 title="Nạp thư mục ảnh HinhAnh vào bộ nhớ máy">🖼️</button>
@@ -1291,23 +1431,77 @@
     <div id="admin-settings-modal" class="modal">
         <div class="modal-content">
             <h3 style="margin-bottom: 10px; color: var(--accent);">⚙️ Cài Đặt Quyền Quản Trị (Admin)</h3>
-            <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5; margin-bottom:14px;">
-                • <b>Nếu bạn là Quản trị viên:</b> Nhập GitHub Token bên dưới để lưu thẳng mọi chỉnh sửa lên GitHub.<br>
-                • <b>Nếu bạn là Người thân (Khách):</b> Để trống ô Token và đóng lại. Khi bạn chỉnh sửa, hệ thống sẽ gửi đề xuất để Quản trị viên duyệt.
+            <div id="admin-verified-banner" class="admin-verified-banner">
+                <div>👤 <b>Chế độ Khách (Người thân):</b> Không thể tự push lên GitHub. Mọi chỉnh sửa chỉ lưu tạm hoặc gửi đề xuất cho Admin duyệt.</div>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">
+                • <b>Chỉ Quản trị viên (Admin)</b> có GitHub Token hợp lệ của tài khoản chủ repo (có quyền <code>Contents: Read &amp; write</code>) mới được bật tính năng tự động push thẳng lên GitHub.<br>
+                • <b>Người thân (Khách):</b> Không nhập Token; hệ thống sẽ khóa quyền push và chỉ cho phép gửi đề xuất duyệt.
             </p>
             <div class="modal-form-group">
-                <label>GitHub Fine-grained Token (Chỉ lưu trên trình duyệt máy này)</label>
-                <input type="password" id="input-gh-token" placeholder="github_pat_..." />
+                <label>GitHub Token của Admin (Chỉ lưu trên trình duyệt máy này)</label>
+                <div class="token-input-wrap">
+                    <input type="password" id="input-gh-token" placeholder="github_pat_... hoặc ghp_..." autocomplete="off" />
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-token-vis" title="Hiện/Ẩn Token">👁️</button>
+                </div>
             </div>
-            <div class="modal-form-group">
-                <label>Link cổng nhận đề xuất (Google Apps Script URL)</label>
-                <input type="text" id="input-gas-url" />
-            </div>
-            <div style="display:flex; gap:8px; margin-top:14px;">
+            <label class="checkbox-row" for="input-auto-push">
+                <input type="checkbox" id="input-auto-push" checked />
+                <span>⚡ <b>Tự động push lên GitHub</b> ngay sau mỗi lần Thêm / Sửa / Xóa</span>
+            </label>
+            <details style="margin-bottom:12px; border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px; background:var(--bg-card);">
+                <summary style="cursor:pointer; font-size:0.78rem; font-weight:600; color:var(--accent);">🔧 Cấu hình Repo GitHub &amp; Cổng đề xuất</summary>
+                <div style="margin-top:10px;">
+                    <div style="display:flex; gap:8px;">
+                        <div class="modal-form-group" style="flex:1">
+                            <label>Chủ Repo (Owner)</label>
+                            <input type="text" id="input-gh-owner" placeholder="HoHuuNhan2907" />
+                        </div>
+                        <div class="modal-form-group" style="flex:1">
+                            <label>Tên Repo</label>
+                            <input type="text" id="input-gh-repo" placeholder="GiaPha" />
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <div class="modal-form-group" style="flex:1">
+                            <label>Nhánh (Branch)</label>
+                            <input type="text" id="input-gh-branch" placeholder="main" />
+                        </div>
+                        <div class="modal-form-group" style="flex:1">
+                            <label>Tài khoản Admin GitHub *</label>
+                            <input type="text" id="input-gh-admin-user" placeholder="HoHuuNhan2907" />
+                        </div>
+                    </div>
+                    <div class="modal-form-group" style="margin-bottom:0;">
+                        <label>Link cổng nhận đề xuất (Google Apps Script URL)</label>
+                        <input type="text" id="input-gas-url" />
+                    </div>
+                </div>
+            </details>
+            <div style="display:flex; gap:8px; margin-top:10px;">
                 <button class="btn btn-danger" id="btn-clear-admin-token" style="flex:1">🗑️ Đăng xuất Admin</button>
-                <button class="btn btn-primary" id="btn-save-admin-token" style="flex:1">💾 Lưu cấu hình</button>
+                <button class="btn btn-primary" id="btn-save-admin-token" style="flex:1">🔍 Xác thực &amp; Lưu</button>
             </div>
             <button class="btn btn-ghost" id="btn-close-admin-modal" style="width:100%; margin-top:8px;">Đóng</button>
+        </div>
+    </div>
+
+    <!-- MODAL QUẢN LÝ ĐỒNG BỘ GITHUB (CHỈ ADMIN) -->
+    <div id="sync-manager-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 8px; color: var(--accent);">☁️ Đồng Bộ GitHub (Chỉ Admin)</h3>
+            <div id="sync-manager-target" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;"></div>
+            <div id="sync-files-status" style="margin-bottom:12px;"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <button class="btn btn-primary" id="btn-push-pending" style="flex:1">🚀 Push thay đổi chờ</button>
+                <button class="btn btn-success" id="btn-push-all-xml" style="flex:1">📤 Push cả 3 XML</button>
+            </div>
+            <button class="btn btn-ghost" id="btn-pull-from-github" style="width:100%; margin-bottom:12px;">🔄 Tải lại dữ liệu mới nhất từ GitHub</button>
+            <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">📜 Nhật ký Push gần đây</div>
+            <div id="sync-history-list" class="sync-log-list">
+                <div style="color:var(--text-dim); text-align:center; padding:8px;">Chưa có lịch sử push</div>
+            </div>
+            <button class="btn btn-ghost" id="btn-close-sync-modal" style="width:100%; margin-top:10px;">Đóng</button>
         </div>
     </div>
 
@@ -1374,11 +1568,21 @@
             </div>
             <div class="modal-form-group">
                 <label>Đường dẫn ảnh thành viên</label>
-                <input type="text" id="f-anh" placeholder="VD: HinhAnh\AnhNhanoi\12.jpg" />
+                <div class="img-input-row">
+                    <input type="text" id="f-anh" placeholder="VD: HinhAnh\AnhNhanoi\12.jpg" />
+                    <button type="button" class="btn btn-ghost btn-sm admin-only-upload" data-target="f-anh" data-folder="AnhNhanoi" title="Chọn ảnh &amp; tự động push lên GitHub (Chỉ Admin)">📤 Tải ảnh</button>
+                    <input type="file" id="upload-f-anh" accept="image/*" style="display:none;" />
+                </div>
+                <div class="upload-pending-note" id="note-f-anh"></div>
             </div>
             <div class="modal-form-group">
                 <label>Đường dẫn ảnh Vợ/Chồng</label>
-                <input type="text" id="f-anh-vc" placeholder="VD: HinhAnh\AnhNhanoi\12_Vo.jpg" />
+                <div class="img-input-row">
+                    <input type="text" id="f-anh-vc" placeholder="VD: HinhAnh\AnhNhanoi\12_Vo.jpg" />
+                    <button type="button" class="btn btn-ghost btn-sm admin-only-upload" data-target="f-anh-vc" data-folder="AnhNhanoi" title="Chọn ảnh &amp; tự động push lên GitHub (Chỉ Admin)">📤 Tải ảnh</button>
+                    <input type="file" id="upload-f-anh-vc" accept="image/*" style="display:none;" />
+                </div>
+                <div class="upload-pending-note" id="note-f-anh-vc"></div>
             </div>
             <div class="modal-actions" style="display:flex; gap:10px; margin-top:16px;">
                 <button class="btn btn-ghost" id="btn-modal-cancel" style="flex:1">Hủy</button>
@@ -1419,7 +1623,12 @@
             </div>
             <div class="modal-form-group">
                 <label>Đường dẫn ảnh (HinhAnh\AnhNT\...)</label>
-                <input type="text" id="k-f-anh" placeholder="HinhAnh\AnhNT\02.jpg" />
+                <div class="img-input-row">
+                    <input type="text" id="k-f-anh" placeholder="HinhAnh\AnhNT\02.jpg" />
+                    <button type="button" class="btn btn-ghost btn-sm admin-only-upload" data-target="k-f-anh" data-folder="AnhNT" title="Chọn ảnh &amp; tự động push lên GitHub (Chỉ Admin)">📤 Tải ảnh</button>
+                    <input type="file" id="upload-k-f-anh" accept="image/*" style="display:none;" />
+                </div>
+                <div class="upload-pending-note" id="note-k-f-anh"></div>
             </div>
             <div class="modal-form-group">
                 <label>Ghi chú kỵ giỗ</label>
@@ -1458,7 +1667,12 @@
             </div>
             <div class="modal-form-group">
                 <label>Đường dẫn ảnh</label>
-                <input type="text" id="e-f-anh" placeholder="HinhAnh\AnhBaCon\abc.jpg" />
+                <div class="img-input-row">
+                    <input type="text" id="e-f-anh" placeholder="HinhAnh\AnhBaCon\abc.jpg" />
+                    <button type="button" class="btn btn-ghost btn-sm admin-only-upload" data-target="e-f-anh" data-folder="AnhBaCon" title="Chọn ảnh &amp; tự động push lên GitHub (Chỉ Admin)">📤 Tải ảnh</button>
+                    <input type="file" id="upload-e-f-anh" accept="image/*" style="display:none;" />
+                </div>
+                <div class="upload-pending-note" id="note-e-f-anh"></div>
             </div>
             <div class="modal-actions" style="display:flex; gap:10px; margin-top:16px;">
                 <button class="btn btn-ghost" id="btn-ext-cancel" style="flex:1">Hủy</button>
@@ -1471,17 +1685,51 @@
     <div id="toast"></div>
 
     <script>
-        console.log('Loaded: index_mobile_full.html (v3 - Admin Direct Save + Proposal PR)');
+        console.log('Loaded: index_mobile_full.html (v4 - Verified Admin Auto-Push + Proposal PR)');
         const IS_WEB_SERVER = window.location.protocol === 'http:' || window.location.protocol === 'https:';
         const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzx0EVJ9pRRbYdbzLthrEBdMqqx2pV2tMcFmDZZtu57VvU_90imVnGXI1QHhj8pVXtB0g/exec';
-        const GH_OWNER = 'HoHuuNhan2907';
-        const GH_REPO = 'GiaPha';
-        const GH_BRANCH = 'main';
+        const DEFAULT_GH_OWNER = 'HoHuuNhan2907';
+        const DEFAULT_GH_BRANCH = 'main';
+        const DEFAULT_GH_ADMIN_USER = 'HoHuuNhan2907';
+
+        function detectDefaultRepo() {
+            try {
+                if (window.location.hostname.endsWith('.github.io')) {
+                    const seg = window.location.pathname.split('/').filter(Boolean)[0];
+                    if (seg) return seg;
+                }
+            } catch (e) { }
+            return 'GiaPha';
+        }
+
+        function getGitHubConfig() {
+            return {
+                owner: (localStorage.getItem('GH_OWNER') || DEFAULT_GH_OWNER).trim(),
+                repo: (localStorage.getItem('GH_REPO') || detectDefaultRepo()).trim(),
+                branch: (localStorage.getItem('GH_BRANCH') || DEFAULT_GH_BRANCH).trim(),
+                adminUser: (localStorage.getItem('GH_ADMIN_USER') || DEFAULT_GH_ADMIN_USER).trim(),
+                autoPush: localStorage.getItem('GH_AUTO_PUSH') !== 'false'
+            };
+        }
 
         /* ==========================================================================
-           0. GITHUB SYNC ENGINE (ADMIN DIRECT PUSH & GUEST PROPOSAL PR)
+           0. GITHUB SYNC ENGINE (VERIFIED ADMIN AUTO-PUSH & GUEST PROPOSAL PR)
            ========================================================================== */
         let pendingProposalPayload = null;
+        let pushQueueMutex = Promise.resolve();
+        let isSyncingNow = false;
+        let lastSyncError = '';
+
+        const adminSession = {
+            verified: false,
+            login: '',
+            avatarUrl: '',
+            canPush: false,
+            checking: false,
+            lastError: ''
+        };
+
+        const pendingModalImages = new Map();
 
         function getAdminToken() {
             return (localStorage.getItem('GH_ADMIN_TOKEN') || '').trim();
@@ -1491,14 +1739,273 @@
             return (localStorage.getItem('GH_GAS_URL') || DEFAULT_GAS_URL).trim();
         }
 
+        function isAllowedAdminLogin(login, allowedSpec) {
+            if (!login) return false;
+            const normLogin = login.trim().toLowerCase();
+            const list = String(allowedSpec || DEFAULT_GH_ADMIN_USER)
+                .split(',')
+                .map(s => s.trim().toLowerCase())
+                .filter(Boolean);
+            return list.includes(normLogin);
+        }
+
+        function isAdminAuthorized() {
+            const token = getAdminToken();
+            if (!token) return false;
+            const cfg = getGitHubConfig();
+            if (adminSession.verified && adminSession.canPush && isAllowedAdminLogin(adminSession.login, cfg.adminUser)) {
+                return true;
+            }
+            // Cho phép hiển thị tạm trước khi check online hoàn tất nếu đã từng xác thực cùng tài khoản
+            const savedLogin = (localStorage.getItem('GH_ADMIN_VERIFIED_LOGIN') || '').trim();
+            return !adminSession.lastError && Boolean(savedLogin) && isAllowedAdminLogin(savedLogin, cfg.adminUser);
+        }
+
+        function clearAdminSessionData() {
+            localStorage.removeItem('GH_ADMIN_TOKEN');
+            localStorage.removeItem('GH_ADMIN_VERIFIED_LOGIN');
+            localStorage.removeItem('GH_ADMIN_VERIFIED_AVATAR');
+            adminSession.verified = false;
+            adminSession.login = '';
+            adminSession.avatarUrl = '';
+            adminSession.canPush = false;
+            adminSession.checking = false;
+            adminSession.lastError = '';
+            lastSyncError = '';
+        }
+
+        function getPendingPushMap() {
+            try {
+                const raw = localStorage.getItem('GH_PENDING_QUEUE');
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function savePendingPushMap(map) {
+            try {
+                localStorage.setItem('GH_PENDING_QUEUE', JSON.stringify(map || {}));
+            } catch (e) { }
+            updateSyncStatusUI();
+        }
+
+        function markFilePending(fileName, summary) {
+            const map = getPendingPushMap();
+            map[fileName] = {
+                fileName,
+                summary: summary || `Cập nhật ${fileName}`,
+                updatedAt: new Date().toISOString()
+            };
+            savePendingPushMap(map);
+        }
+
+        function clearFilePending(fileName) {
+            const map = getPendingPushMap();
+            if (map[fileName]) {
+                delete map[fileName];
+                savePendingPushMap(map);
+            }
+        }
+
+        function getSyncHistory() {
+            try {
+                const raw = localStorage.getItem('GH_SYNC_HISTORY');
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function addSyncHistory(fileName, summary, ok, detail = '') {
+            const arr = getSyncHistory();
+            arr.unshift({
+                time: new Date().toLocaleString('vi-VN'),
+                fileName,
+                summary,
+                ok: Boolean(ok),
+                detail
+            });
+            try {
+                localStorage.setItem('GH_SYNC_HISTORY', JSON.stringify(arr.slice(0, 15)));
+            } catch (e) { }
+            renderSyncManagerModal();
+        }
+
         function updateAdminBadgeUI() {
             const badge = document.getElementById('admin-badge');
-            if (!badge) return;
-            if (getAdminToken()) {
-                badge.classList.add('active');
-            } else {
-                badge.classList.remove('active');
+            const authorized = isAdminAuthorized();
+            document.body.classList.toggle('is-admin', authorized);
+            if (badge) {
+                if (authorized) {
+                    const login = adminSession.login || localStorage.getItem('GH_ADMIN_VERIFIED_LOGIN') || '';
+                    badge.textContent = login ? `ADMIN @${login}` : 'ADMIN';
+                    badge.classList.add('active');
+                } else {
+                    badge.textContent = 'ADMIN';
+                    badge.classList.remove('active');
+                }
             }
+            updateAdminVerifiedBanner();
+            updateSyncStatusUI();
+        }
+
+        function updateAdminVerifiedBanner() {
+            const banner = document.getElementById('admin-verified-banner');
+            if (!banner) return;
+            const cfg = getGitHubConfig();
+            if (adminSession.checking) {
+                banner.className = 'admin-verified-banner';
+                banner.innerHTML = '<div>⏳ Đang xác thực quyền Admin với GitHub...</div>';
+                return;
+            }
+            if (isAdminAuthorized()) {
+                const login = adminSession.login || localStorage.getItem('GH_ADMIN_VERIFIED_LOGIN') || cfg.adminUser;
+                const avatar = adminSession.avatarUrl || localStorage.getItem('GH_ADMIN_VERIFIED_AVATAR') || '';
+                banner.className = 'admin-verified-banner verified';
+                banner.innerHTML = `
+                    ${avatar ? `<img src="${escHtml(avatar)}" alt="Admin">` : '<span style="font-size:1.3rem;">🛡️</span>'}
+                    <div>
+                        <div style="color:#a3f7bf; font-weight:700;">✅ Đã xác thực Admin: @${escHtml(login)}</div>
+                        <div style="color:var(--text-muted); font-size:0.74rem;">Repo đích: <code>${escHtml(cfg.owner)}/${escHtml(cfg.repo)}</code> (${escHtml(cfg.branch)}) • ${cfg.autoPush ? 'Đang bật Tự động Push' : 'Đang tắt Tự động Push (lưu hàng đợi)'}</div>
+                    </div>
+                `;
+            } else {
+                banner.className = 'admin-verified-banner';
+                const errHtml = adminSession.lastError
+                    ? `<div style="color:#fca5a5; margin-top:4px;">⚠️ ${escHtml(adminSession.lastError)}</div>`
+                    : '';
+                banner.innerHTML = `
+                    <span style="font-size:1.3rem;">👤</span>
+                    <div>
+                        <div><b>Chế độ Khách (Người thân):</b> Chỉ Admin (<code>@${escHtml(cfg.adminUser)}</code>) mới được phép push trực tiếp lên GitHub.</div>
+                        ${errHtml}
+                    </div>
+                `;
+            }
+        }
+
+        function updateSyncStatusUI() {
+            const btn = document.getElementById('btn-sync-status');
+            if (!btn) return;
+            if (!isAdminAuthorized()) {
+                btn.style.display = 'none';
+                return;
+            }
+            btn.style.display = 'inline-flex';
+            btn.classList.remove('pending', 'syncing', 'error');
+
+            const pendingCount = Object.keys(getPendingPushMap()).length;
+            if (isSyncingNow) {
+                btn.classList.add('syncing');
+                btn.textContent = '🔄 Đang push...';
+            } else if (lastSyncError && pendingCount > 0) {
+                btn.classList.add('error');
+                btn.textContent = `⚠️ Lỗi (${pendingCount})`;
+            } else if (pendingCount > 0) {
+                btn.classList.add('pending');
+                btn.textContent = `🚀 Push (${pendingCount})`;
+            } else {
+                btn.textContent = '☁️ Đã đồng bộ';
+            }
+        }
+
+        async function verifyAdminTokenWithGitHub(token, customConfig = null, silent = false) {
+            const cleanToken = (token || '').trim();
+            const cfg = customConfig || getGitHubConfig();
+            if (!cleanToken) {
+                clearAdminSessionData();
+                updateAdminBadgeUI();
+                return { ok: false, error: 'Chưa nhập GitHub Token' };
+            }
+
+            adminSession.checking = true;
+            adminSession.lastError = '';
+            updateAdminVerifiedBanner();
+
+            try {
+                const headers = {
+                    'Authorization': `Bearer ${cleanToken}`,
+                    'Accept': 'application/vnd.github+json'
+                };
+                const userRes = await fetch('https://api.github.com/user', { headers, cache: 'no-store' });
+                if (!userRes.ok) {
+                    const errJson = await userRes.json().catch(() => ({}));
+                    const msg = userRes.status === 401
+                        ? 'GitHub Token không hợp lệ hoặc đã hết hạn.'
+                        : `Không xác thực được tài khoản GitHub (${errJson.message || userRes.status}).`;
+                    throw Object.assign(new Error(msg), { revoke: userRes.status === 401 });
+                }
+
+                const userData = await userRes.json();
+                const login = userData.login || '';
+                if (!isAllowedAdminLogin(login, cfg.adminUser)) {
+                    throw Object.assign(
+                        new Error(`Tài khoản @${login} không phải Admin (@${cfg.adminUser}). Chỉ Admin mới được phép push lên GitHub!`),
+                        { revoke: true }
+                    );
+                }
+
+                const repoRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, {
+                    headers,
+                    cache: 'no-store'
+                });
+                if (!repoRes.ok) {
+                    const msg = repoRes.status === 404
+                        ? `Không tìm thấy repo ${cfg.owner}/${cfg.repo} hoặc Token chưa được cấp quyền truy cập repo này.`
+                        : `Không kiểm tra được quyền repo (${repoRes.status}).`;
+                    throw Object.assign(new Error(msg), { revoke: repoRes.status === 401 || repoRes.status === 403 });
+                }
+
+                const repoData = await repoRes.json();
+                const canPush = Boolean(repoData.permissions && (repoData.permissions.push || repoData.permissions.admin));
+                if (!canPush) {
+                    throw Object.assign(
+                        new Error(`Token của @${login} chỉ có quyền đọc, thiếu quyền ghi (Contents: Read and write) trên ${cfg.owner}/${cfg.repo}.`),
+                        { revoke: true }
+                    );
+                }
+
+                adminSession.verified = true;
+                adminSession.login = login;
+                adminSession.avatarUrl = userData.avatar_url || '';
+                adminSession.canPush = true;
+                adminSession.checking = false;
+                adminSession.lastError = '';
+
+                localStorage.setItem('GH_ADMIN_VERIFIED_LOGIN', login);
+                if (adminSession.avatarUrl) localStorage.setItem('GH_ADMIN_VERIFIED_AVATAR', adminSession.avatarUrl);
+                updateAdminBadgeUI();
+                return { ok: true, login, avatarUrl: adminSession.avatarUrl };
+            } catch (err) {
+                adminSession.checking = false;
+                const isNetworkErr = err.name === 'TypeError' || /network|failed to fetch/i.test(err.message || '');
+                if (err.revoke) {
+                    clearAdminSessionData();
+                    adminSession.lastError = err.message;
+                } else if (!isNetworkErr) {
+                    adminSession.verified = false;
+                    adminSession.canPush = false;
+                    adminSession.lastError = err.message;
+                }
+                updateAdminBadgeUI();
+                if (!silent && !isNetworkErr) showToast('❌ ' + err.message);
+                return { ok: false, error: err.message, offline: isNetworkErr };
+            }
+        }
+
+        async function requireAdminForPush() {
+            const token = getAdminToken();
+            if (!token) throw new Error('Chưa đăng nhập Admin.');
+            const cfg = getGitHubConfig();
+            if (adminSession.verified && adminSession.canPush && isAllowedAdminLogin(adminSession.login, cfg.adminUser)) {
+                return { token, cfg };
+            }
+            const res = await verifyAdminTokenWithGitHub(token, cfg, true);
+            if (!res.ok) throw new Error(res.error || 'Không xác thực được quyền Admin.');
+            return { token, cfg };
         }
 
         function serializeDocPretty(doc) {
@@ -1514,62 +2021,370 @@
         function utf8ToBase64(str) {
             const bytes = new TextEncoder().encode(str);
             let bin = '';
-            for (let i = 0; i < bytes.length; i++) {
-                bin += String.fromCharCode(bytes[i]);
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                bin += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
             }
             return btoa(bin);
         }
 
-        async function syncXmlChangeToCloud(fileName, doc, summary) {
-            if (!doc) return;
-            const xmlContent = serializeDocPretty(doc);
-            const token = getAdminToken();
+        function encodeGitHubPath(pathStr) {
+            return String(pathStr || '')
+                .replace(/\\/g, '/')
+                .replace(/^\/+/, '')
+                .split('/')
+                .filter(Boolean)
+                .map(encodeURIComponent)
+                .join('/');
+        }
 
-            // CHẾ ĐỘ 1: ADMIN CÓ TOKEN -> LƯU THẲNG VÀO NHÁNH MAIN TRÊN GITHUB
-            if (token) {
-                showToast(`⏳ Đang lưu thẳng ${fileName} lên GitHub...`);
-                try {
-                    const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${fileName}`;
-                    const headers = {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/vnd.github+json',
-                        'Content-Type': 'application/json'
-                    };
+        function enqueueGitHubOp(taskFn) {
+            const run = pushQueueMutex.then(taskFn, taskFn);
+            pushQueueMutex = run.catch(() => { });
+            return run;
+        }
 
-                    // Lấy SHA hiện tại của file trên GitHub
-                    let sha = null;
-                    const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}&t=${Date.now()}`, { headers });
-                    if (getRes.ok) {
-                        const fileData = await getRes.json();
-                        sha = fileData.sha;
+        async function githubPutFile(repoPath, base64Content, commitMessage) {
+            return enqueueGitHubOp(async () => {
+                const { token, cfg } = await requireAdminForPush();
+                const encodedPath = encodeGitHubPath(repoPath);
+                const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+                const getHeaders = {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json'
+                };
+                const putHeaders = {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                };
+
+                const fetchLatestSha = async () => {
+                    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, {
+                        headers: getHeaders,
+                        cache: 'no-store'
+                    });
+                    if (getRes.status === 404) return null;
+                    if (getRes.status === 401) {
+                        clearAdminSessionData();
+                        updateAdminBadgeUI();
+                        throw new Error('GitHub Token hết hạn hoặc bị thu hồi (401).');
                     }
+                    if (!getRes.ok) {
+                        const errJson = await getRes.json().catch(() => ({}));
+                        throw new Error(errJson.message || `Không đọc được SHA (${getRes.status})`);
+                    }
+                    const fileData = await getRes.json();
+                    return fileData.sha || null;
+                };
 
+                const doPut = async (sha) => {
                     const body = {
-                        message: `[Admin] ${summary}`,
-                        content: utf8ToBase64(xmlContent),
-                        branch: GH_BRANCH
+                        message: commitMessage,
+                        content: base64Content,
+                        branch: cfg.branch
                     };
                     if (sha) body.sha = sha;
-
-                    const putRes = await fetch(apiUrl, {
+                    return fetch(apiUrl, {
                         method: 'PUT',
-                        headers,
+                        headers: putHeaders,
                         body: JSON.stringify(body)
                     });
+                };
 
-                    if (putRes.ok) {
-                        showToast(`✅ Đã lưu thẳng ${fileName} lên GitHub thành công!`);
-                    } else {
-                        const errJson = await putRes.json().catch(() => ({}));
-                        showToast(`❌ Lỗi lưu GitHub: ${errJson.message || putRes.status}`);
+                let sha = await fetchLatestSha();
+                let putRes = await doPut(sha);
+
+                // Tự động lấy lại SHA mới và thử lại 1 lần nếu xung đột phiên bản (409/422)
+                if (putRes.status === 409 || putRes.status === 422) {
+                    sha = await fetchLatestSha();
+                    putRes = await doPut(sha);
+                }
+
+                if (!putRes.ok) {
+                    if (putRes.status === 401) {
+                        clearAdminSessionData();
+                        updateAdminBadgeUI();
                     }
-                } catch (err) {
-                    showToast(`❌ Lỗi kết nối GitHub: ${err.message}`);
+                    const errJson = await putRes.json().catch(() => ({}));
+                    throw new Error(errJson.message || `GitHub từ chối push (${putRes.status})`);
+                }
+
+                const resJson = await putRes.json().catch(() => ({}));
+                return {
+                    ok: true,
+                    commitSha: resJson.commit ? resJson.commit.sha : '',
+                    path: repoPath
+                };
+            });
+        }
+
+        function getDocByFileName(fileName) {
+            if (fileName === 'GiaPha.xml') return xmlDoc;
+            if (fileName === 'NgayKyDo.xml') return ngayKyDoDoc;
+            if (fileName === 'Ext_Familys.xml') return extFamiliesDoc;
+            return null;
+        }
+
+        async function pushXmlFileToGitHub(fileName, doc, summary, silentToast = false) {
+            if (!doc || !isAdminAuthorized()) return { ok: false, error: 'Không có quyền Admin' };
+            const xmlContent = serializeDocPretty(doc);
+            const commitMsg = `[Admin] ${summary || `Cập nhật ${fileName}`}`;
+
+            isSyncingNow = true;
+            lastSyncError = '';
+            updateSyncStatusUI();
+
+            if (!silentToast) showToast(`⏳ Đang tự động push ${fileName} lên GitHub...`);
+
+            try {
+                await githubPutFile(fileName, utf8ToBase64(xmlContent), commitMsg);
+                clearFilePending(fileName);
+                lastSyncError = '';
+                addSyncHistory(fileName, summary || `Cập nhật ${fileName}`, true);
+                if (!silentToast) showToast(`✅ Đã tự động push ${fileName} lên GitHub!`);
+                return { ok: true };
+            } catch (err) {
+                lastSyncError = err.message;
+                markFilePending(fileName, summary);
+                addSyncHistory(fileName, summary || `Cập nhật ${fileName}`, false, err.message);
+                if (!silentToast) showToast(`⚠️ Chưa push được ${fileName}: ${err.message} (đã lưu hàng đợi)`);
+                return { ok: false, error: err.message };
+            } finally {
+                isSyncingNow = false;
+                updateSyncStatusUI();
+                renderSyncManagerModal();
+            }
+        }
+
+        async function pushPendingQueueToGitHub(silent = false) {
+            if (!isAdminAuthorized()) {
+                if (!silent) showToast('⛔ Chỉ Admin mới được phép push lên GitHub');
+                return;
+            }
+            const map = getPendingPushMap();
+            const entries = Object.values(map);
+            if (!entries.length) {
+                if (!silent) showToast('✅ Không có thay đổi nào đang chờ push');
+                return;
+            }
+
+            let okCount = 0;
+            for (const entry of entries) {
+                const doc = getDocByFileName(entry.fileName);
+                if (!doc) {
+                    clearFilePending(entry.fileName);
+                    continue;
+                }
+                const res = await pushXmlFileToGitHub(entry.fileName, doc, entry.summary, true);
+                if (res.ok) okCount++;
+            }
+
+            if (okCount === entries.length) {
+                showToast(`✅ Đã push ${okCount} file chờ lên GitHub thành công!`);
+            } else if (okCount > 0) {
+                showToast(`⚠️ Đã push ${okCount}/${entries.length} file. Kiểm tra lại kết nối.`);
+            } else if (!silent) {
+                showToast(`❌ Push thất bại: ${lastSyncError || 'Không xác định'}`);
+            }
+        }
+
+        async function pushAllXmlToGitHub() {
+            if (!isAdminAuthorized()) {
+                return showToast('⛔ Chỉ Admin mới được phép push lên GitHub');
+            }
+            const files = [
+                { name: 'GiaPha.xml', doc: xmlDoc },
+                { name: 'NgayKyDo.xml', doc: ngayKyDoDoc },
+                { name: 'Ext_Familys.xml', doc: extFamiliesDoc }
+            ].filter(f => Boolean(f.doc));
+
+            if (!files.length) return showToast('Chưa có dữ liệu XML nào để push');
+
+            let okCount = 0;
+            for (const f of files) {
+                const res = await pushXmlFileToGitHub(f.name, f.doc, `Đồng bộ toàn bộ ${f.name}`, true);
+                if (res.ok) okCount++;
+            }
+            if (okCount === files.length) {
+                showToast(`✅ Đã push toàn bộ ${okCount} file XML lên GitHub!`);
+            } else {
+                showToast(`⚠️ Đã push ${okCount}/${files.length} file XML (${lastSyncError || 'có lỗi'})`);
+            }
+        }
+
+        function resolveRepoUploadPath(xmlImgPath) {
+            const norm = normalizePath(xmlImgPath);
+            if (!norm) return '';
+            // Kiểm tra xem repo trên GitHub có lồng thư mục HinhAnh/HinhAnh/... hay không
+            const hasNestedHinhAnh = [...repoExactPathMap.keys()].some(k => k.startsWith('hinhanh/hinhanh/'));
+            if (hasNestedHinhAnh && /^hinhanh\//i.test(norm) && !/^hinhanh\/hinhanh\//i.test(norm)) {
+                return 'HinhAnh/' + norm;
+            }
+            return norm;
+        }
+
+        function clearModalPendingImages(inputIds) {
+            inputIds.forEach(id => {
+                pendingModalImages.delete(id);
+                const noteEl = document.getElementById('note-' + id);
+                if (noteEl) {
+                    noteEl.style.display = 'none';
+                    noteEl.textContent = '';
+                }
+                const fileEl = document.getElementById('upload-' + id);
+                if (fileEl) fileEl.value = '';
+            });
+        }
+
+        async function uploadPendingModalImages(inputIds) {
+            if (!isAdminAuthorized()) return;
+            const toUpload = inputIds
+                .map(id => ({ id, item: pendingModalImages.get(id) }))
+                .filter(x => Boolean(x.item));
+
+            if (!toUpload.length) return;
+
+            if (!repoTreeLoaded && navigator.onLine) {
+                await loadGitHubRepoTree(false);
+            }
+
+            for (const { id, item } of toUpload) {
+                const inputVal = (document.getElementById(id)?.value || '').trim();
+                const xmlPath = inputVal || item.xmlPath;
+                const repoPath = resolveRepoUploadPath(xmlPath);
+
+                // Lưu ngay vào cache cục bộ để hiển thị offline/ngay lập tức
+                await saveImageToDB(item.fileName, xmlPath, item.dataUrl);
+
+                if (getGitHubConfig().autoPush) {
+                    showToast(`⏳ Đang push ảnh ${item.fileName} lên GitHub...`);
+                    try {
+                        await githubPutFile(repoPath, item.base64, `[Admin] Tải ảnh ${item.fileName}`);
+                        addSyncHistory(repoPath, `Tải ảnh ${item.fileName}`, true);
+                        showToast(`✅ Đã push ảnh ${item.fileName} lên GitHub!`);
+                    } catch (err) {
+                        addSyncHistory(repoPath, `Tải ảnh ${item.fileName}`, false, err.message);
+                        showToast(`⚠️ Chưa push được ảnh ${item.fileName}: ${err.message}`);
+                    }
+                }
+                pendingModalImages.delete(id);
+            }
+            if (IS_WEB_SERVER && getGitHubConfig().autoPush) {
+                loadGitHubRepoTree(true);
+            }
+        }
+
+        function bindModalImageUploader(inputId, defaultFolder) {
+            const btn = document.querySelector(`.admin-only-upload[data-target="${inputId}"]`);
+            const fileInput = document.getElementById('upload-' + inputId);
+            const textInput = document.getElementById(inputId);
+            const noteEl = document.getElementById('note-' + inputId);
+            if (!btn || !fileInput || !textInput) return;
+
+            btn.onclick = () => {
+                if (!isAdminAuthorized()) {
+                    showToast('⛔ Chỉ Admin mới có quyền tải ảnh lên GitHub');
+                    return;
+                }
+                fileInput.click();
+            };
+
+            fileInput.onchange = (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const dataUrl = String(ev.target.result || '');
+                    const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+                    if (!base64) return showToast('Không đọc được nội dung file ảnh');
+
+                    let currentDir = `HinhAnh\\${defaultFolder}`;
+                    const curVal = textInput.value.trim();
+                    if (curVal && (curVal.includes('\\') || curVal.includes('/'))) {
+                        const idx = Math.max(curVal.lastIndexOf('\\'), curVal.lastIndexOf('/'));
+                        if (idx > 0) currentDir = curVal.substring(0, idx);
+                    }
+                    const xmlPath = `${currentDir}\\${file.name}`;
+                    textInput.value = xmlPath;
+
+                    pendingModalImages.set(inputId, {
+                        fileName: file.name,
+                        xmlPath,
+                        dataUrl,
+                        base64
+                    });
+
+                    if (noteEl) {
+                        noteEl.style.display = 'block';
+                        noteEl.textContent = `📎 Đã chọn: ${file.name} (sẽ tự động push lên GitHub khi Lưu)`;
+                    }
+                };
+                reader.readAsDataURL(file);
+            };
+        }
+
+        function renderSyncManagerModal() {
+            const targetEl = document.getElementById('sync-manager-target');
+            const filesEl = document.getElementById('sync-files-status');
+            const historyEl = document.getElementById('sync-history-list');
+            if (!targetEl || !filesEl || !historyEl) return;
+
+            const cfg = getGitHubConfig();
+            const login = adminSession.login || localStorage.getItem('GH_ADMIN_VERIFIED_LOGIN') || cfg.adminUser;
+            targetEl.innerHTML = `Admin: <b>@${escHtml(login)}</b> • Đích: <code>${escHtml(cfg.owner)}/${escHtml(cfg.repo)}@${escHtml(cfg.branch)}</code> • Tự động Push: <b>${cfg.autoPush ? 'BẬT' : 'TẮT'}</b>`;
+
+            const pendingMap = getPendingPushMap();
+            const trackedFiles = ['GiaPha.xml', 'NgayKyDo.xml', 'Ext_Familys.xml'];
+            filesEl.innerHTML = trackedFiles.map(fn => {
+                const doc = getDocByFileName(fn);
+                const pend = pendingMap[fn];
+                let statusHtml = '<span style="color:var(--text-dim);">Chưa nạp</span>';
+                if (pend) {
+                    statusHtml = `<span style="color:#fcd34d; font-weight:600;">⏳ Chờ push: ${escHtml(pend.summary)}</span>`;
+                } else if (doc) {
+                    statusHtml = '<span style="color:#86efac; font-weight:600;">✅ Đã đồng bộ</span>';
+                }
+                return `<div class="sync-file-row"><span><b>${fn}</b></span>${statusHtml}</div>`;
+            }).join('');
+
+            const btnPending = document.getElementById('btn-push-pending');
+            if (btnPending) {
+                const count = Object.keys(pendingMap).length;
+                btnPending.disabled = count === 0;
+                btnPending.textContent = count > 0 ? `🚀 Push thay đổi chờ (${count})` : '🚀 Không có thay đổi chờ';
+            }
+
+            const history = getSyncHistory();
+            if (!history.length) {
+                historyEl.innerHTML = '<div style="color:var(--text-dim); text-align:center; padding:8px;">Chưa có lịch sử push</div>';
+            } else {
+                historyEl.innerHTML = history.map(item => `
+                    <div class="sync-log-item">
+                        <div>${item.ok ? '✅' : '❌'} <b>${escHtml(item.fileName)}</b> — ${escHtml(item.summary)}</div>
+                        <div style="color:var(--text-muted); font-size:0.68rem;">${escHtml(item.time)}${item.detail ? ' • ' + escHtml(item.detail) : ''}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function syncXmlChangeToCloud(fileName, doc, summary) {
+            if (!doc) return;
+
+            // CHẾ ĐỘ 1: CHỈ ADMIN ĐÃ XÁC THỰC MỚI ĐƯỢC PUSH LÊN GITHUB
+            if (isAdminAuthorized()) {
+                markFilePending(fileName, summary);
+                const cfg = getGitHubConfig();
+                if (cfg.autoPush) {
+                    await pushXmlFileToGitHub(fileName, doc, summary, false);
+                } else {
+                    showToast(`💾 Đã lưu ${fileName} vào hàng đợi (bấm "☁️ Push" để đẩy lên GitHub)`);
                 }
                 return;
             }
 
             // CHẾ ĐỘ 2: NGƯỜI THÂN (KHÁCH) -> MỞ HỘP THOẠI GỬI ĐỀ XUẤT DUYỆT QUA GOOGLE APPS SCRIPT
+            const xmlContent = serializeDocPretty(doc);
             const gasUrl = getGasUrl();
             if (!gasUrl) return;
 
@@ -1631,8 +2446,9 @@
         let repoTreeLoaded = false;
 
         async function loadGitHubRepoTree(forceRefresh = false) {
-            if (!IS_WEB_SERVER) return;
-            const cacheKey = `GH_TREE_${GH_OWNER}_${GH_REPO}_${GH_BRANCH}`;
+            if (!IS_WEB_SERVER && !isAdminAuthorized()) return;
+            const cfg = getGitHubConfig();
+            const cacheKey = `GH_TREE_${cfg.owner}_${cfg.repo}_${cfg.branch}`;
 
             try {
                 let treeItems = null;
@@ -1642,8 +2458,11 @@
                 }
 
                 if (!treeItems) {
-                    const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/trees/${GH_BRANCH}?recursive=1`;
-                    const resp = await fetch(apiUrl);
+                    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/trees/${encodeURIComponent(cfg.branch)}?recursive=1`;
+                    const headers = {};
+                    const tk = getAdminToken();
+                    if (tk && isAdminAuthorized()) headers['Authorization'] = `Bearer ${tk}`;
+                    const resp = await fetch(apiUrl, { headers, cache: 'no-store' });
                     if (resp.ok) {
                         const data = await resp.json();
                         if (Array.isArray(data.tree)) {
@@ -1933,6 +2752,8 @@
             const parts = clean.split('/');
             const filename = parts[parts.length - 1];
 
+            if (imageCache[clean]) return imageCache[clean];
+
             if (IS_WEB_SERVER) {
                 if (repoTreeLoaded) {
                     if (repoExactPathMap.has(clean)) return repoExactPathMap.get(clean);
@@ -1949,7 +2770,6 @@
                 return normPath;
             }
 
-            if (imageCache[clean]) return imageCache[clean];
             if (parts.length >= 3) {
                 const key3 = parts.slice(-3).join('/');
                 if (imageCache[key3]) return imageCache[key3];
@@ -2119,22 +2939,70 @@
 
             // Bind Admin Settings Modal
             document.getElementById('btn-admin-settings').onclick = () => {
-                document.getElementById('input-gh-token').value = getAdminToken();
+                const cfg = getGitHubConfig();
+                const tkInput = document.getElementById('input-gh-token');
+                tkInput.value = getAdminToken();
+                tkInput.type = 'password';
+                document.getElementById('input-auto-push').checked = cfg.autoPush;
+                document.getElementById('input-gh-owner').value = cfg.owner;
+                document.getElementById('input-gh-repo').value = cfg.repo;
+                document.getElementById('input-gh-branch').value = cfg.branch;
+                document.getElementById('input-gh-admin-user').value = cfg.adminUser;
                 document.getElementById('input-gas-url').value = getGasUrl();
+                updateAdminVerifiedBanner();
                 document.getElementById('admin-settings-modal').style.display = 'flex';
             };
-            document.getElementById('btn-save-admin-token').onclick = () => {
+            document.getElementById('btn-toggle-token-vis').onclick = () => {
+                const tkInput = document.getElementById('input-gh-token');
+                tkInput.type = tkInput.type === 'password' ? 'text' : 'password';
+            };
+            document.getElementById('btn-save-admin-token').onclick = async () => {
+                const btnSave = document.getElementById('btn-save-admin-token');
                 const tk = document.getElementById('input-gh-token').value.trim();
                 const gas = document.getElementById('input-gas-url').value.trim();
-                if (tk) localStorage.setItem('GH_ADMIN_TOKEN', tk);
-                else localStorage.removeItem('GH_ADMIN_TOKEN');
+                const owner = document.getElementById('input-gh-owner').value.trim() || DEFAULT_GH_OWNER;
+                const repo = document.getElementById('input-gh-repo').value.trim() || detectDefaultRepo();
+                const branch = document.getElementById('input-gh-branch').value.trim() || DEFAULT_GH_BRANCH;
+                const adminUser = document.getElementById('input-gh-admin-user').value.trim() || DEFAULT_GH_ADMIN_USER;
+                const autoPush = document.getElementById('input-auto-push').checked;
+
+                localStorage.setItem('GH_OWNER', owner);
+                localStorage.setItem('GH_REPO', repo);
+                localStorage.setItem('GH_BRANCH', branch);
+                localStorage.setItem('GH_ADMIN_USER', adminUser);
+                localStorage.setItem('GH_AUTO_PUSH', autoPush ? 'true' : 'false');
                 if (gas) localStorage.setItem('GH_GAS_URL', gas);
-                updateAdminBadgeUI();
-                document.getElementById('admin-settings-modal').style.display = 'none';
-                showToast(tk ? '✅ Đã kích hoạt quyền Admin (lưu thẳng GitHub)' : '👤 Đã chuyển sang chế độ Khách (gửi đề xuất)');
+
+                if (!tk) {
+                    clearAdminSessionData();
+                    updateAdminBadgeUI();
+                    document.getElementById('admin-settings-modal').style.display = 'none';
+                    showToast('👤 Đã chuyển sang chế độ Khách (chỉ gửi đề xuất)');
+                    return;
+                }
+
+                btnSave.disabled = true;
+                btnSave.textContent = '⏳ Đang xác thực...';
+                const checkCfg = { owner, repo, branch, adminUser, autoPush };
+                const res = await verifyAdminTokenWithGitHub(tk, checkCfg, false);
+                btnSave.disabled = false;
+                btnSave.textContent = '🔍 Xác thực & Lưu';
+
+                if (res.ok) {
+                    localStorage.setItem('GH_ADMIN_TOKEN', tk);
+                    updateAdminBadgeUI();
+                    document.getElementById('admin-settings-modal').style.display = 'none';
+                    showToast(`✅ Đã xác thực Admin @${res.login} — Sẵn sàng tự động push GitHub!`);
+                    loadGitHubRepoTree(true);
+                    if (autoPush && Object.keys(getPendingPushMap()).length > 0) {
+                        pushPendingQueueToGitHub(true);
+                    }
+                } else if (res.offline) {
+                    showToast('⚠️ Không có kết nối mạng để xác thực Token với GitHub');
+                }
             };
             document.getElementById('btn-clear-admin-token').onclick = () => {
-                localStorage.removeItem('GH_ADMIN_TOKEN');
+                clearAdminSessionData();
                 document.getElementById('input-gh-token').value = '';
                 updateAdminBadgeUI();
                 document.getElementById('admin-settings-modal').style.display = 'none';
@@ -2143,6 +3011,46 @@
             document.getElementById('btn-close-admin-modal').onclick = () => {
                 document.getElementById('admin-settings-modal').style.display = 'none';
             };
+
+            // Bind Sync Manager Modal (Admin-only)
+            document.getElementById('btn-sync-status').onclick = () => {
+                if (!isAdminAuthorized()) return showToast('⛔ Chỉ Admin mới được mở bảng đồng bộ GitHub');
+                renderSyncManagerModal();
+                document.getElementById('sync-manager-modal').style.display = 'flex';
+            };
+            document.getElementById('btn-close-sync-modal').onclick = () => {
+                document.getElementById('sync-manager-modal').style.display = 'none';
+            };
+            document.getElementById('btn-push-pending').onclick = () => pushPendingQueueToGitHub(false);
+            document.getElementById('btn-push-all-xml').onclick = () => pushAllXmlToGitHub();
+            document.getElementById('btn-pull-from-github').onclick = async () => {
+                await loadGitHubRepoTree(true);
+                await autoFetchXml(true);
+                renderSyncManagerModal();
+            };
+
+            // Bind Admin-only Image Uploaders inside Edit Modals
+            bindModalImageUploader('f-anh', 'AnhNhanoi');
+            bindModalImageUploader('f-anh-vc', 'AnhNhanoi');
+            bindModalImageUploader('k-f-anh', 'AnhNT');
+            bindModalImageUploader('e-f-anh', 'AnhBaCon');
+
+            // Auto-retry pending queue when network returns
+            window.addEventListener('online', () => {
+                if (isAdminAuthorized() && getGitHubConfig().autoPush && Object.keys(getPendingPushMap()).length > 0) {
+                    pushPendingQueueToGitHub(true);
+                }
+            });
+
+            // Verify stored Admin token on startup
+            const storedAdminToken = getAdminToken();
+            if (storedAdminToken) {
+                verifyAdminTokenWithGitHub(storedAdminToken, null, true).then(res => {
+                    if (res.ok && getGitHubConfig().autoPush && Object.keys(getPendingPushMap()).length > 0) {
+                        pushPendingQueueToGitHub(true);
+                    }
+                });
+            }
 
             // Bind Guest Proposal Modal
             document.getElementById('btn-proposal-cancel').onclick = () => {
@@ -3074,6 +3982,7 @@
         function openEditModal(el) {
             if (!el) return;
             modalMode = 'edit';
+            clearModalPendingImages(['f-anh', 'f-anh-vc']);
             document.getElementById('modal-title').innerHTML = '✏️ Chỉnh sửa: ' + escHtml(el.getAttribute('Name') || '');
             document.getElementById('f-name').value = el.getAttribute('Name') || '';
             document.getElementById('f-vochong').value = el.getAttribute('VoChong') || '';
@@ -3086,6 +3995,7 @@
         function openAddChildModal(parentEl) {
             if (!parentEl) return;
             modalMode = 'add';
+            clearModalPendingImages(['f-anh', 'f-anh-vc']);
             document.getElementById('modal-title').innerHTML = '➕ Thêm con cho: ' + escHtml(parentEl.getAttribute('Name') || '');
             document.getElementById('f-name').value = '';
             document.getElementById('f-vochong').value = '';
@@ -3104,6 +4014,8 @@
             const noteVal = document.getElementById('f-note').value.trim();
             const anhVal = document.getElementById('f-anh').value.trim();
             const anhVcVal = document.getElementById('f-anh-vc').value.trim();
+
+            await uploadPendingModalImages(['f-anh', 'f-anh-vc']);
 
             let summary = '';
             if (modalMode === 'add') {
@@ -3164,6 +4076,7 @@
         // ===== KỴ GIỖ MODAL =====
         function openAddKyDoModal(defaultName) {
             currentKyDoEditingEl = null;
+            clearModalPendingImages(['k-f-anh']);
             document.getElementById('kydo-modal-title').innerHTML = '➕ Thêm ngày kỵ giỗ';
             document.getElementById('k-f-ten').value = defaultName || '';
             document.getElementById('k-f-tenba').value = '';
@@ -3178,6 +4091,7 @@
 
         function openEditKyDoModal(k) {
             currentKyDoEditingEl = k.xmlEl || null;
+            clearModalPendingImages(['k-f-anh']);
             document.getElementById('kydo-modal-title').innerHTML = '✏️ Sửa ngày kỵ giỗ: ' + escHtml(k.ten);
             document.getElementById('k-f-ten').value = k.ten || '';
             document.getElementById('k-f-tenba').value = k.tenBa || '';
@@ -3204,6 +4118,8 @@
             const id = document.getElementById('k-f-id').value.trim();
             const anh = document.getElementById('k-f-anh').value.trim();
             const note = document.getElementById('k-f-note').value.trim();
+
+            await uploadPendingModalImages(['k-f-anh']);
 
             let summary = '';
             if (currentKyDoEditingEl) {
@@ -3243,6 +4159,7 @@
         function openEditExtModal(n) {
             extModalMode = 'edit';
             currentExtEditingEl = n.xmlEl || null;
+            clearModalPendingImages(['e-f-anh']);
             document.getElementById('ext-modal-title').innerHTML = '✏️ Sửa: ' + escHtml(n.name);
             document.getElementById('e-f-name').value = n.name || '';
             document.getElementById('e-f-quanhe').value = n.relation || '';
@@ -3258,6 +4175,7 @@
             currentExtEditingEl = null;
             currentExtParentNguoi = parentEl;
             currentExtParentFamily = familyEl;
+            clearModalPendingImages(['e-f-anh']);
             document.getElementById('ext-modal-title').innerHTML = '➕ Thêm người vào gia đình bà con';
             document.getElementById('e-f-name').value = '';
             document.getElementById('e-f-quanhe').value = '';
@@ -3281,6 +4199,7 @@
             currentExtParentFamily = newFamily;
             extModalMode = 'add';
             currentExtEditingEl = null;
+            clearModalPendingImages(['e-f-anh']);
             document.getElementById('ext-modal-title').innerHTML = '➕ Thêm người vào gia đình bà con';
             document.getElementById('e-f-name').value = '';
             document.getElementById('e-f-quanhe').value = '';
@@ -3304,6 +4223,8 @@
             const vochongVal = document.getElementById('e-f-vochong').value.trim();
             const noteVal = document.getElementById('e-f-note').value.trim();
             const anhVal = document.getElementById('e-f-anh').value.trim();
+
+            await uploadPendingModalImages(['e-f-anh']);
 
             let summary = '';
             if (extModalMode === 'edit' && currentExtEditingEl) {
