@@ -142,6 +142,20 @@
             letter-spacing: 0.3px;
         }
 
+        .admin-badge {
+            font-size: 0.62rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            background: #2d7d46;
+            color: #e0ffe8;
+            font-weight: 700;
+            display: none;
+        }
+
+        .admin-badge.active {
+            display: inline-block;
+        }
+
         #header-actions {
             display: flex;
             gap: 4px;
@@ -232,7 +246,7 @@
             display: flex;
         }
 
-        /* ===== TREE PANEL (DANH SÁCH CÂY) ===== */
+        /* ===== TREE PANEL ===== */
         #tree-panel {
             width: 100%;
             height: 100%;
@@ -247,7 +261,7 @@
             z-index: 10;
         }
 
-        /* ===== DETAIL PANEL (CHI TIẾT THÀNH VIÊN) ===== */
+        /* ===== DETAIL PANEL ===== */
         #detail-panel {
             width: 100%;
             height: 100%;
@@ -265,7 +279,6 @@
             flex-direction: column;
         }
 
-        /* Active slide states on mobile */
         body.show-detail #tree-panel {
             transform: translate3d(-30%, 0, 0);
         }
@@ -830,7 +843,7 @@
             flex-direction: column;
         }
 
-        /* ===== EXTENDED FAMILY (BÊN VỢ/CHỒNG) ===== */
+        /* ===== EXTENDED FAMILY ===== */
         .ext-family-box {
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -928,7 +941,7 @@
             display: flex;
         }
 
-        /* ===== LIGHTBOX MODAL PHÓNG TO ẢNH ===== */
+        /* ===== LIGHTBOX MODAL ===== */
         #lightbox-overlay {
             position: fixed;
             inset: 0;
@@ -1156,7 +1169,7 @@
         <div style="font-size:3.2rem;">📜</div>
         <h2 style="margin: 8px 0; color: var(--accent);">Gia Phả Họ Hồ</h2>
         <p style="font-size: 0.85rem; color: var(--text-muted); max-width: 320px;">
-            Phiên bản FULL: Chỉnh sửa NgàyKỵGiỗ & Ext_Family, Xuất file XML.
+            Phiên bản FULL: Chỉnh sửa NgàyKỵGiỗ & Ext_Family, Đồng bộ trực tuyến GitHub.
         </p>
         <div class="drop-zone" id="drop-zone">
             <button class="btn btn-primary" id="btn-open-all-files"
@@ -1175,7 +1188,7 @@
             </button>
         </div>
 
-        <!-- SEARCH MODAL (fallback for mobile IME issues) -->
+        <!-- SEARCH MODAL -->
         <div id="search-modal"
             style="display:none; position:fixed; inset:0; z-index:10050; background:rgba(0,0,0,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);">
             <div style="position:absolute; left:8px; right:8px; top:12px;">
@@ -1196,8 +1209,9 @@
 
     <!-- HEADER -->
     <header id="header">
-        <h1>🏮 <span>Gia Phả Full</span></h1>
+        <h1>🏮 <span>Gia Phả</span> <span id="admin-badge" class="admin-badge">ADMIN</span></h1>
         <div id="header-actions">
+            <button class="btn btn-ghost" id="btn-admin-settings" title="Cài đặt Admin / Phân quyền lưu GitHub">⚙️</button>
             <button class="btn btn-ghost" id="btn-load-images"
                 title="Nạp thư mục ảnh HinhAnh vào bộ nhớ máy">🖼️</button>
             <button class="btn btn-ghost" id="btn-refresh-data"
@@ -1239,12 +1253,11 @@
             <div id="tree-container"></div>
         </div>
 
-        <!-- RESIZER (CHO DESKTOP / TABLET) -->
+        <!-- RESIZER -->
         <div id="resizer" title="Kéo để thay đổi độ rộng"></div>
 
         <!-- DETAIL PANEL -->
         <div id="detail-panel">
-            <!-- Mobile Top Back Bar -->
             <div class="detail-top-nav">
                 <button class="btn-nav-back" id="btn-top-back">
                     <span>←</span> Cây Gia Phả
@@ -1264,14 +1277,60 @@
         </div>
     </main>
 
-    <!-- FLOATING BACK BUTTON CHO MOBILE -->
+    <!-- FLOATING BACK BUTTON -->
     <button id="btn-floating-back" title="Quay lại cây gia phả">⬅️</button>
 
-    <!-- LIGHTBOX MODAL PHÓNG TO ẢNH -->
+    <!-- LIGHTBOX MODAL -->
     <div id="lightbox-overlay">
         <button id="lightbox-close">✕</button>
         <img id="lightbox-img" src="" alt="Ảnh phóng to">
         <div id="lightbox-caption"></div>
+    </div>
+
+    <!-- MODAL CÀI ĐẶT ADMIN / PHÂN QUYỀN GITHUB -->
+    <div id="admin-settings-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 10px; color: var(--accent);">⚙️ Cài Đặt Quyền Quản Trị (Admin)</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5; margin-bottom:14px;">
+                • <b>Nếu bạn là Quản trị viên:</b> Nhập GitHub Token bên dưới để lưu thẳng mọi chỉnh sửa lên GitHub.<br>
+                • <b>Nếu bạn là Người thân (Khách):</b> Để trống ô Token và đóng lại. Khi bạn chỉnh sửa, hệ thống sẽ gửi đề xuất để Quản trị viên duyệt.
+            </p>
+            <div class="modal-form-group">
+                <label>GitHub Fine-grained Token (Chỉ lưu trên trình duyệt máy này)</label>
+                <input type="password" id="input-gh-token" placeholder="github_pat_..." />
+            </div>
+            <div class="modal-form-group">
+                <label>Link cổng nhận đề xuất (Google Apps Script URL)</label>
+                <input type="text" id="input-gas-url" />
+            </div>
+            <div style="display:flex; gap:8px; margin-top:14px;">
+                <button class="btn btn-danger" id="btn-clear-admin-token" style="flex:1">🗑️ Đăng xuất Admin</button>
+                <button class="btn btn-primary" id="btn-save-admin-token" style="flex:1">💾 Lưu cấu hình</button>
+            </div>
+            <button class="btn btn-ghost" id="btn-close-admin-modal" style="width:100%; margin-top:8px;">Đóng</button>
+        </div>
+    </div>
+
+    <!-- MODAL NHẬP TÊN NGƯỜI GỬI ĐỀ XUẤT (DÀNH CHO KHÁCH) -->
+    <div id="proposal-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 10px; color: var(--accent);">📨 Gửi Đề Xuất Chỉnh Sửa Cho Admin</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">
+                Dữ liệu đã được lưu tạm trên máy của bạn. Nhập tên của bạn bên dưới để gửi đề xuất này tới Quản trị viên duyệt và cập nhật cho cả họ:
+            </p>
+            <div class="modal-form-group">
+                <label>Họ tên người gửi đề xuất *</label>
+                <input type="text" id="proposal-sender-name" placeholder="VD: Hồ Hữu Nhân (hoặc số điện thoại)" />
+            </div>
+            <div class="modal-form-group">
+                <label>Tóm tắt nội dung thay đổi</label>
+                <input type="text" id="proposal-summary" readonly style="opacity:0.85;" />
+            </div>
+            <div style="display:flex; gap:10px; margin-top:16px;">
+                <button class="btn btn-ghost" id="btn-proposal-cancel" style="flex:1">Chỉ lưu trên máy tôi</button>
+                <button class="btn btn-primary" id="btn-proposal-send" style="flex:1">🚀 Gửi đề xuất duyệt</button>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL HƯỚNG DẪN / NẠP ẢNH -->
@@ -1412,11 +1471,217 @@
     <div id="toast"></div>
 
     <script>
-        console.log('Loaded: index_mobile_full.html (GitHub Auto-Tree Mapper v3)');
+        console.log('Loaded: index_mobile_full.html (v3 - Admin Direct Save + Proposal PR)');
         const IS_WEB_SERVER = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzx0EVJ9pRRbYdbzLthrEBdMqqx2pV2tMcFmDZZtu57VvU_90imVnGXI1QHhj8pVXtB0g/exec';
+        const GH_OWNER = 'HoHuuNhan2907';
+        const GH_REPO = 'GiaPha';
+        const GH_BRANCH = 'main';
 
         /* ==========================================================================
-           1. DATABASE & PERSISTENCE (IndexedDB with Dexie.js)
+           0. GITHUB SYNC ENGINE (ADMIN DIRECT PUSH & GUEST PROPOSAL PR)
+           ========================================================================== */
+        let pendingProposalPayload = null;
+
+        function getAdminToken() {
+            return (localStorage.getItem('GH_ADMIN_TOKEN') || '').trim();
+        }
+
+        function getGasUrl() {
+            return (localStorage.getItem('GH_GAS_URL') || DEFAULT_GAS_URL).trim();
+        }
+
+        function updateAdminBadgeUI() {
+            const badge = document.getElementById('admin-badge');
+            if (!badge) return;
+            if (getAdminToken()) {
+                badge.classList.add('active');
+            } else {
+                badge.classList.remove('active');
+            }
+        }
+
+        function serializeDocPretty(doc) {
+            const ser = new XMLSerializer();
+            let xmlText = ser.serializeToString(doc);
+            xmlText = xmlText.replace(/></g, '>\n<');
+            if (!xmlText.startsWith('<?xml')) {
+                xmlText = '<?xml version="1.0" encoding="utf-8"?>\n' + xmlText;
+            }
+            return xmlText;
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i]);
+            }
+            return btoa(bin);
+        }
+
+        async function syncXmlChangeToCloud(fileName, doc, summary) {
+            if (!doc) return;
+            const xmlContent = serializeDocPretty(doc);
+            const token = getAdminToken();
+
+            // CHẾ ĐỘ 1: ADMIN CÓ TOKEN -> LƯU THẲNG VÀO NHÁNH MAIN TRÊN GITHUB
+            if (token) {
+                showToast(`⏳ Đang lưu thẳng ${fileName} lên GitHub...`);
+                try {
+                    const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${fileName}`;
+                    const headers = {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json'
+                    };
+
+                    // Lấy SHA hiện tại của file trên GitHub
+                    let sha = null;
+                    const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}&t=${Date.now()}`, { headers });
+                    if (getRes.ok) {
+                        const fileData = await getRes.json();
+                        sha = fileData.sha;
+                    }
+
+                    const body = {
+                        message: `[Admin] ${summary}`,
+                        content: utf8ToBase64(xmlContent),
+                        branch: GH_BRANCH
+                    };
+                    if (sha) body.sha = sha;
+
+                    const putRes = await fetch(apiUrl, {
+                        method: 'PUT',
+                        headers,
+                        body: JSON.stringify(body)
+                    });
+
+                    if (putRes.ok) {
+                        showToast(`✅ Đã lưu thẳng ${fileName} lên GitHub thành công!`);
+                    } else {
+                        const errJson = await putRes.json().catch(() => ({}));
+                        showToast(`❌ Lỗi lưu GitHub: ${errJson.message || putRes.status}`);
+                    }
+                } catch (err) {
+                    showToast(`❌ Lỗi kết nối GitHub: ${err.message}`);
+                }
+                return;
+            }
+
+            // CHẾ ĐỘ 2: NGƯỜI THÂN (KHÁCH) -> MỞ HỘP THOẠI GỬI ĐỀ XUẤT DUYỆT QUA GOOGLE APPS SCRIPT
+            const gasUrl = getGasUrl();
+            if (!gasUrl) return;
+
+            pendingProposalPayload = { fileName, xmlContent, summary };
+            const savedSender = localStorage.getItem('GiaPha_SenderName') || '';
+            document.getElementById('proposal-sender-name').value = savedSender;
+            document.getElementById('proposal-summary').value = `${summary} (${fileName})`;
+            document.getElementById('proposal-modal').style.display = 'flex';
+        }
+
+        async function submitGuestProposal() {
+            if (!pendingProposalPayload) return;
+            const senderName = document.getElementById('proposal-sender-name').value.trim();
+            if (!senderName) {
+                showToast('Vui lòng nhập họ tên của bạn để Admin nhận biết');
+                return;
+            }
+            localStorage.setItem('GiaPha_SenderName', senderName);
+            const gasUrl = getGasUrl();
+            const btnSend = document.getElementById('btn-proposal-send');
+            btnSend.disabled = true;
+            btnSend.textContent = '⏳ Đang gửi...';
+
+            try {
+                const payload = {
+                    fileName: pendingProposalPayload.fileName,
+                    xmlContent: pendingProposalPayload.xmlContent,
+                    summary: pendingProposalPayload.summary,
+                    senderName
+                };
+
+                const resp = await fetch(gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const resJson = await resp.json();
+                if (resJson && resJson.ok) {
+                    showToast('✅ Đã gửi đề xuất cho Quản trị viên duyệt thành công!');
+                    document.getElementById('proposal-modal').style.display = 'none';
+                    pendingProposalPayload = null;
+                } else {
+                    showToast('❌ Lỗi gửi đề xuất: ' + (resJson.error || 'Không xác định'));
+                }
+            } catch (err) {
+                showToast('❌ Không thể kết nối cổng gửi đề xuất: ' + err.message);
+            } finally {
+                btnSend.disabled = false;
+                btnSend.textContent = '🚀 Gửi đề xuất duyệt';
+            }
+        }
+
+        /* ==========================================================================
+           1. GITHUB AUTO-TREE MAPPER (TỰ ĐỘNG KHỚP CHỮ HOA/THƯỜNG & LỒNG THƯ MỤC)
+           ========================================================================== */
+        const repoExactPathMap = new Map();
+        const repoSuffixMap = new Map();
+        const repoFileNameMap = new Map();
+        let repoTreeLoaded = false;
+
+        async function loadGitHubRepoTree(forceRefresh = false) {
+            if (!IS_WEB_SERVER) return;
+            const cacheKey = `GH_TREE_${GH_OWNER}_${GH_REPO}_${GH_BRANCH}`;
+
+            try {
+                let treeItems = null;
+                if (!forceRefresh) {
+                    const cached = sessionStorage.getItem(cacheKey);
+                    if (cached) treeItems = JSON.parse(cached);
+                }
+
+                if (!treeItems) {
+                    const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/trees/${GH_BRANCH}?recursive=1`;
+                    const resp = await fetch(apiUrl);
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        if (Array.isArray(data.tree)) {
+                            treeItems = data.tree.filter(t => t.type === 'blob').map(t => t.path);
+                            try { sessionStorage.setItem(cacheKey, JSON.stringify(treeItems)); } catch (e) { }
+                        }
+                    }
+                }
+
+                if (Array.isArray(treeItems)) {
+                    repoExactPathMap.clear();
+                    repoSuffixMap.clear();
+                    repoFileNameMap.clear();
+
+                    treeItems.forEach(p => {
+                        const lower = p.toLowerCase();
+                        repoExactPathMap.set(lower, p);
+                        const parts = lower.split('/');
+                        if (parts.length >= 2) {
+                            const s2 = parts.slice(-2).join('/');
+                            if (!repoSuffixMap.has(s2)) repoSuffixMap.set(s2, p);
+                        }
+                        if (parts.length >= 3) {
+                            const s3 = parts.slice(-3).join('/');
+                            if (!repoSuffixMap.has(s3)) repoSuffixMap.set(s3, p);
+                        }
+                        const fname = parts[parts.length - 1];
+                        if (!repoFileNameMap.has(fname)) repoFileNameMap.set(fname, p);
+                    });
+                    repoTreeLoaded = true;
+                }
+            } catch (err) {
+                console.warn('GitHub Tree Mapper error:', err);
+            }
+        }
+
+        /* ==========================================================================
+           2. DATABASE & PERSISTENCE (IndexedDB with Dexie.js)
            ========================================================================== */
         const db = new Dexie('GiaPhaDB_Mobile_Full');
         db.version(2).stores({
@@ -1427,64 +1692,6 @@
         });
 
         const imageCache = {};
-        // Bản đồ đối chiếu file thật trên GitHub (tránh lỗi viết hoa/thường thư mục con & tên file)
-        const repoFileMap = {};
-        const repoNameMap = {};
-        let repoImageCount = -1; // -1 = chưa kiểm tra
-
-        async function loadGitHubRepoTree() {
-            if (!IS_WEB_SERVER) return;
-            try {
-                const host = window.location.hostname;
-                const pathParts = window.location.pathname.split('/').filter(Boolean);
-                let owner = '';
-                let repo = '';
-
-                if (host.endsWith('.github.io')) {
-                    owner = host.replace('.github.io', '');
-                    repo = pathParts[0] || '';
-                }
-                if (!owner || !repo) return;
-
-                const branches = ['main', 'master'];
-                for (const branch of branches) {
-                    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`;
-                    const resp = await fetch(apiUrl);
-                    if (!resp.ok) continue;
-                    const data = await resp.json();
-                    if (!data || !Array.isArray(data.tree)) continue;
-
-                    let imgCount = 0;
-                    data.tree.forEach(item => {
-                        if (item.type !== 'blob' || !item.path) return;
-                        const exactPath = item.path;
-                        const lowerPath = exactPath.toLowerCase().normalize('NFC');
-                        repoFileMap[lowerPath] = exactPath;
-
-                        if (/\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(exactPath)) {
-                            imgCount++;
-                            const parts = lowerPath.split('/');
-                            const fname = parts[parts.length - 1];
-                            if (parts.length >= 2) {
-                                repoNameMap[parts.slice(-2).join('/')] = exactPath;
-                            }
-                            if (!repoNameMap[fname]) {
-                                repoNameMap[fname] = exactPath;
-                            }
-                        }
-                    });
-
-                    repoImageCount = imgCount;
-                    console.log(`GitHub Repo Tree mapped: ${imgCount} image files found.`);
-                    if (imgCount === 0) {
-                        showToast('⚠️ Cảnh báo: Thư mục HinhAnh trên GitHub hiện chưa có file ảnh nào!');
-                    }
-                    break;
-                }
-            } catch (e) {
-                console.warn('GitHub Tree API check skipped:', e);
-            }
-        }
 
         async function saveXmlToDB(xmlDoc, type) {
             if (!xmlDoc) return;
@@ -1515,11 +1722,8 @@
                     allImgs.forEach(item => {
                         imageCache[item.key] = item.data;
                     });
-                    console.log(`Loaded ${count} images from IndexedDB cache.`);
                 }
-            } catch (e) {
-                console.warn('Image DB Load Error:', e);
-            }
+            } catch (e) { }
         }
 
         async function saveImageToDB(filename, relativePath, dataUrl) {
@@ -1529,19 +1733,12 @@
                 const norm = normalizePath(relativePath).toLowerCase();
                 keysToStore.add(norm);
                 const parts = norm.split('/');
-                if (parts.length >= 2) {
-                    keysToStore.add(parts.slice(-2).join('/'));
-                }
-                if (parts.length >= 3) {
-                    keysToStore.add(parts.slice(-3).join('/'));
-                }
+                if (parts.length >= 2) keysToStore.add(parts.slice(-2).join('/'));
+                if (parts.length >= 3) keysToStore.add(parts.slice(-3).join('/'));
             }
-
             for (const key of keysToStore) {
                 imageCache[key] = dataUrl;
-                try {
-                    await db.images.put({ key: key, data: dataUrl });
-                } catch (err) { }
+                try { await db.images.put({ key: key, data: dataUrl }); } catch (err) { }
             }
         }
 
@@ -1552,35 +1749,23 @@
             await db.images.clear();
         }
 
-        async function exportXML() {
+        function exportXML() {
             if (!xmlDoc) return showToast('Chưa có dữ liệu để xuất');
-            const ser = new XMLSerializer();
-            let xmlText = ser.serializeToString(xmlDoc);
-            xmlText = xmlText.replace(/></g, '>\n<');
-
-            const blob = new Blob([xmlText], { type: 'application/xml' });
+            const blob = new Blob([serializeDocPretty(xmlDoc)], { type: 'application/xml' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'GiaPha_Export.xml';
+            a.download = 'GiaPha.xml';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('💾 Đã xuất file GiaPha_Export.xml');
+            showToast('💾 Đã xuất file GiaPha.xml');
         }
 
-        // ===== EXPORT NgayKyDo.xml =====
         function exportNgayKyDoXML() {
             if (!ngayKyDoDoc) return showToast('Chưa có dữ liệu NgàyKỵGiỗ để xuất');
-            const ser = new XMLSerializer();
-            let xmlText = ser.serializeToString(ngayKyDoDoc);
-            xmlText = xmlText.replace(/></g, '>\n<');
-            if (!xmlText.startsWith('<?xml')) {
-                xmlText = '<?xml version="1.0" encoding="utf-8"?>\n' + xmlText;
-            }
-
-            const blob = new Blob([xmlText], { type: 'application/xml' });
+            const blob = new Blob([serializeDocPretty(ngayKyDoDoc)], { type: 'application/xml' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -1592,17 +1777,9 @@
             showToast('🕯️💾 Đã xuất file NgayKyDo.xml');
         }
 
-        // ===== EXPORT Ext_Familys.xml =====
         function exportExtFamilysXML() {
             if (!extFamiliesDoc) return showToast('Chưa có dữ liệu Ext_Familys để xuất');
-            const ser = new XMLSerializer();
-            let xmlText = ser.serializeToString(extFamiliesDoc);
-            xmlText = xmlText.replace(/></g, '>\n<');
-            if (!xmlText.startsWith('<?xml')) {
-                xmlText = '<?xml version="1.0" encoding="utf-8"?>\n' + xmlText;
-            }
-
-            const blob = new Blob([xmlText], { type: 'application/xml' });
+            const blob = new Blob([serializeDocPretty(extFamiliesDoc)], { type: 'application/xml' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -1615,7 +1792,7 @@
         }
 
         /* ==========================================================================
-           2. GLOBAL STATE & DOM ELEMENTS
+           3. GLOBAL STATE & DOM ELEMENTS
            ========================================================================== */
         let xmlDoc = null;
         let extFamiliesDoc = null;
@@ -1649,7 +1826,7 @@
         };
 
         /* ==========================================================================
-           3. HELPER FUNCTIONS
+           4. HELPER FUNCTIONS & IMAGE RESOLVER
            ========================================================================== */
         function normalizePath(path) {
             if (!path) return '';
@@ -1673,10 +1850,12 @@
                     const name = ch.getAttribute('Name') || '';
                     const vo = ch.getAttribute('VoChong') || '';
                     const note = ch.getAttribute('Note') || '';
-                    const normName = normalizeValue(name);
-                    const normVo = normalizeValue(vo);
-                    const normNote = normalizeValue(note);
-                    const entry = { el: ch, ptr, gen, name, vochong: vo, note, normName, normVo, normNote };
+                    const entry = {
+                        el: ch, ptr, gen, name, vochong: vo, note,
+                        normName: normalizeValue(name),
+                        normVo: normalizeValue(vo),
+                        normNote: normalizeValue(note)
+                    };
                     nodeIndex.push(entry);
                     nodeMap.set(ptr, entry);
                     walk(ch);
@@ -1744,37 +1923,32 @@
             const t = document.getElementById('toast');
             t.textContent = msg;
             t.style.display = 'block';
-            setTimeout(() => { t.style.display = 'none'; }, 3500);
-        }
-
-        /* ==========================================================================
-           4. IMAGE RESOLVER & WEB SERVER FALLBACK
-           ========================================================================== */
-        function encodePathSegments(path) {
-            return path.split('/').map(seg => encodeURIComponent(seg)).join('/');
+            setTimeout(() => { t.style.display = 'none'; }, 3200);
         }
 
         function resolveImageUrl(path) {
             if (!path || isDefaultOrEmptyImage(path)) return '';
             const normPath = normalizePath(path);
-            const clean = normPath.toLowerCase().normalize('NFC');
+            const clean = normPath.toLowerCase();
             const parts = clean.split('/');
             const filename = parts[parts.length - 1];
 
             if (IS_WEB_SERVER) {
-                // 1. Tra cứu trực tiếp từ cây thư mục thực tế trên GitHub (khớp chính xác chữ hoa/thường)
-                if (repoFileMap[clean]) return encodePathSegments(repoFileMap[clean]);
-                if (parts.length >= 2) {
-                    const sub2 = parts.slice(-2).join('/');
-                    if (repoNameMap[sub2]) return encodePathSegments(repoNameMap[sub2]);
+                if (repoTreeLoaded) {
+                    if (repoExactPathMap.has(clean)) return repoExactPathMap.get(clean);
+                    if (parts.length >= 3) {
+                        const s3 = parts.slice(-3).join('/');
+                        if (repoSuffixMap.has(s3)) return repoSuffixMap.get(s3);
+                    }
+                    if (parts.length >= 2) {
+                        const s2 = parts.slice(-2).join('/');
+                        if (repoSuffixMap.has(s2)) return repoSuffixMap.get(s2);
+                    }
+                    if (repoFileNameMap.has(filename)) return repoFileNameMap.get(filename);
                 }
-                if (repoNameMap[filename]) return encodePathSegments(repoNameMap[filename]);
-
-                // 2. Dự phòng nếu API GitHub chưa xong
-                return encodePathSegments(normPath);
+                return normPath;
             }
 
-            // Chạy offline (file://) lấy từ IndexedDB
             if (imageCache[clean]) return imageCache[clean];
             if (parts.length >= 3) {
                 const key3 = parts.slice(-3).join('/');
@@ -1797,7 +1971,7 @@
             }
 
             const dotIdx = src.lastIndexOf('.');
-            if (dotIdx !== -1 && attempt < 4) {
+            if (dotIdx !== -1 && attempt < 3) {
                 const base = src.substring(0, dotIdx);
                 const ext = src.substring(dotIdx);
                 imgEl.dataset.attempt = attempt + 1;
@@ -1811,11 +1985,6 @@
                 } else if (attempt === 2) {
                     imgEl.src = base + (ext.toLowerCase() === '.jpg' ? '.PNG' : '.JPG');
                     return;
-                } else if (attempt === 3 && base.includes('/')) {
-                    // Thử tìm ở cấp thư mục HinhAnh/<tên_file> nếu thư mục con bị bỏ qua
-                    const fname = src.substring(src.lastIndexOf('/') + 1);
-                    imgEl.src = 'HinhAnh/' + fname;
-                    return;
                 }
             }
             showImgPlaceholder(imgEl);
@@ -1823,9 +1992,9 @@
 
         function showImgPlaceholder(imgEl) {
             imgEl.style.display = 'none';
-            const frame = imgEl.parentElement;
-            if (frame) {
-                const zoomHint = frame.querySelector('.zoom-hint');
+            const parent = imgEl.parentElement;
+            if (parent) {
+                const zoomHint = parent.querySelector('.zoom-hint');
                 if (zoomHint) zoomHint.style.display = 'none';
             }
             if (imgEl.nextElementSibling) {
@@ -1946,6 +2115,43 @@
             document.getElementById('theme-selector').value = theme;
             document.getElementById('theme-selector').onchange = (e) => setTheme(e.target.value);
 
+            updateAdminBadgeUI();
+
+            // Bind Admin Settings Modal
+            document.getElementById('btn-admin-settings').onclick = () => {
+                document.getElementById('input-gh-token').value = getAdminToken();
+                document.getElementById('input-gas-url').value = getGasUrl();
+                document.getElementById('admin-settings-modal').style.display = 'flex';
+            };
+            document.getElementById('btn-save-admin-token').onclick = () => {
+                const tk = document.getElementById('input-gh-token').value.trim();
+                const gas = document.getElementById('input-gas-url').value.trim();
+                if (tk) localStorage.setItem('GH_ADMIN_TOKEN', tk);
+                else localStorage.removeItem('GH_ADMIN_TOKEN');
+                if (gas) localStorage.setItem('GH_GAS_URL', gas);
+                updateAdminBadgeUI();
+                document.getElementById('admin-settings-modal').style.display = 'none';
+                showToast(tk ? '✅ Đã kích hoạt quyền Admin (lưu thẳng GitHub)' : '👤 Đã chuyển sang chế độ Khách (gửi đề xuất)');
+            };
+            document.getElementById('btn-clear-admin-token').onclick = () => {
+                localStorage.removeItem('GH_ADMIN_TOKEN');
+                document.getElementById('input-gh-token').value = '';
+                updateAdminBadgeUI();
+                document.getElementById('admin-settings-modal').style.display = 'none';
+                showToast('👤 Đã đăng xuất Admin');
+            };
+            document.getElementById('btn-close-admin-modal').onclick = () => {
+                document.getElementById('admin-settings-modal').style.display = 'none';
+            };
+
+            // Bind Guest Proposal Modal
+            document.getElementById('btn-proposal-cancel').onclick = () => {
+                document.getElementById('proposal-modal').style.display = 'none';
+                pendingProposalPayload = null;
+                showToast('💾 Đã lưu tạm trên trình duyệt máy bạn');
+            };
+            document.getElementById('btn-proposal-send').onclick = submitGuestProposal;
+
             if (IS_WEB_SERVER) {
                 const btnImgHeader = document.getElementById('btn-load-images');
                 const btnImgOverlay = document.getElementById('btn-load-images-overlay');
@@ -1957,9 +2163,6 @@
                     btnServer.style.display = 'block';
                     btnServer.onclick = () => autoFetchXml(true);
                 }
-
-                // Tải danh sách cây thư mục thật từ GitHub API trước để khớp 100% chữ hoa/thường
-                await loadGitHubRepoTree();
             }
 
             // Bind Header & Toolbar Buttons
@@ -1981,8 +2184,8 @@
             document.getElementById('image-files-input').onchange = (e) => handleImageFilesSelection(e.target.files);
 
             document.getElementById('btn-refresh-data').onclick = async () => {
-                showToast('Đang làm mới dữ liệu...');
-                if (IS_WEB_SERVER) await loadGitHubRepoTree();
+                showToast('Đang làm mới dữ liệu & cây hình ảnh...');
+                if (IS_WEB_SERVER) await loadGitHubRepoTree(true);
                 const success = await autoFetchXml(true);
                 if (!success && !IS_WEB_SERVER) {
                     if (confirm('Bạn đang mở dạng offline (file://). Bạn có muốn xóa dữ liệu đã lưu để chọn lại các file XML mới không?')) {
@@ -2009,8 +2212,6 @@
                 } catch (err) {
                     try { elements.searchInput.dispatchEvent(new Event('input', { bubbles: true, composed: true })); } catch (e) { }
                 }
-                try { elements.searchInput.dispatchEvent(new Event('change', { bubbles: true, composed: true })); } catch (err) { }
-                try { elements.searchInput.dispatchEvent(new KeyboardEvent('keyup', { key: 'Unidentified', bubbles: true })); } catch (err) { }
                 setTimeout(() => { try { elements.searchInput.focus(); elements.searchInput.setSelectionRange(val.length, val.length); } catch (err) { } }, 80);
             }
 
@@ -2026,8 +2227,7 @@
 
             let isComposing = false;
             elements.searchInput.addEventListener('compositionstart', () => { isComposing = true; });
-            elements.searchInput.addEventListener('compositionupdate', () => { });
-            elements.searchInput.addEventListener('compositionend', (e) => {
+            elements.searchInput.addEventListener('compositionend', () => {
                 setTimeout(() => {
                     isComposing = false;
                     scheduleSearch(elements.searchInput.value, true);
@@ -2051,30 +2251,8 @@
             };
             elements.filterGen.onchange = () => renderTree(elements.searchInput.value);
 
-            // Polling fallback
-            let pollTimer = null;
-            let lastPolledValue = '';
-            const startPolling = (inputEl) => {
-                try { lastPolledValue = inputEl.value || ''; } catch (err) { lastPolledValue = ''; }
-                if (pollTimer) clearInterval(pollTimer);
-                pollTimer = setInterval(() => {
-                    try {
-                        const v = inputEl.value || '';
-                        if (v !== lastPolledValue) {
-                            lastPolledValue = v;
-                            scheduleSearch(v, true);
-                        }
-                    } catch (err) { }
-                }, 150);
-            };
-            const stopPolling = () => { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } };
-            try {
-                elements.searchInput.addEventListener('focus', () => { startPolling(elements.searchInput); });
-                elements.searchInput.addEventListener('blur', () => { stopPolling(); });
-            } catch (err) { }
-
-            // Setup search modal wiring
-            document.querySelector('.search-box').addEventListener('click', (e) => {
+            // Search modal wiring
+            document.querySelector('.search-box').addEventListener('click', () => {
                 if (window.innerWidth <= 768) {
                     document.getElementById('search-modal').style.display = 'block';
                     const mi = document.getElementById('search-modal-input');
@@ -2099,25 +2277,7 @@
                 setSearchInputValue(v);
                 scheduleSearch(v, true);
                 document.getElementById('search-modal').style.display = 'none';
-                try { elements.searchInput.focus(); elements.searchInput.setSelectionRange(v.length, v.length); } catch (err) { }
             };
-
-            // Native prompt fallback
-            try {
-                const btnPrompt = document.getElementById('btn-prompt-search');
-                if (btnPrompt) {
-                    if (!IS_WEB_SERVER) btnPrompt.style.display = 'inline-flex';
-                    btnPrompt.onclick = (ev) => {
-                        ev.stopPropagation();
-                        const current = elements.searchInput.value || '';
-                        const res = prompt('Nhập tên để tìm:', current);
-                        if (typeof res === 'string') {
-                            setSearchInputValue(res);
-                            scheduleSearch(res, true);
-                        }
-                    };
-                }
-            } catch (err) { }
 
             // Back Navigation
             const backAction = () => document.body.classList.remove('show-detail');
@@ -2133,10 +2293,7 @@
                 if (!ptr) return;
                 const el = ptrToEl(ptr);
                 if (!el) return;
-                const nm = el.getAttribute('Name') || '';
-                if (nm) {
-                    selectMember(el, true);
-                }
+                if (el.getAttribute('Name')) selectMember(el, true);
             });
 
             elements.treeContainer.addEventListener('touchend', (e) => {
@@ -2151,31 +2308,8 @@
                     if (!ptr) return;
                     const node = ptrToEl(ptr);
                     if (!node) return;
-                    const nm = node.getAttribute('Name') || '';
-                    if (!nm) return;
-                    selectMember(node, true);
-                } catch (err) { console.log('touchend handler error', err); }
-            }, { passive: true });
-
-            // Global click handler
-            document.addEventListener('click', (e) => {
-                const sel = e.target.closest('.member-spouse-tag, .member-name, .avatar-tag, .child-card-name, .ext-meta, .ext-meta b, .bc-item');
-                if (!sel) return;
-                const ptrEl = sel.closest('[data-ptr]');
-                let nameText = '';
-                if (ptrEl && ptrEl.dataset && ptrEl.dataset.ptr) {
-                    const node = ptrToEl(ptrEl.dataset.ptr);
-                    if (node) nameText = node.getAttribute('Name') || '';
-                }
-                if (!nameText) nameText = (sel.textContent || '').trim();
-                if (!nameText) return;
-                elements.searchInput.value = nameText;
-                try {
-                    const ev = new Event('input', { bubbles: true, composed: true });
-                    elements.searchInput.dispatchEvent(ev);
+                    if (node.getAttribute('Name')) selectMember(node, true);
                 } catch (err) { }
-                try { elements.searchInput.focus(); } catch (err) { }
-                scheduleSearch(nameText, true);
             }, { passive: true });
 
             // Modals
@@ -2188,7 +2322,11 @@
 
             setupResizer();
 
-            await loadImagesFromDB();
+            if (IS_WEB_SERVER) {
+                await loadGitHubRepoTree(false);
+            } else {
+                await loadImagesFromDB();
+            }
 
             xmlDoc = await loadXmlFromDB('xmlData');
             extFamiliesDoc = await loadXmlFromDB('extFamilies');
@@ -2278,7 +2416,6 @@
 
             const query = normalizeValue(filterText);
             const genFilter = elements.filterGen.value;
-
             const frag = document.createDocumentFragment();
 
             const visiblePtrs = new Set();
@@ -2461,21 +2598,16 @@
             const isFemale = name.includes('Thị');
 
             if (anhUrl) {
-                frame1.title = 'Đường dẫn ảnh: ' + rawAnh;
                 frame1.innerHTML = `<img src="${anhUrl}" alt="${escHtml(name)}" onerror="handleImgFallback(this)">
                     <div style="display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; padding:4px; text-align:center;">
                         <span>${isFemale ? '👩' : '👤'}</span>
-                        ${!IS_WEB_SERVER
-                            ? `<button class="btn btn-ghost btn-sm" onclick="openImagePickerModal()" style="font-size:0.65rem; margin-top:4px; padding:2px 4px;">🖼️ Nạp ảnh</button>`
-                            : `<span style="font-size:0.55rem; color:var(--text-muted); margin-top:4px; word-break:break-all; line-height:1.1;">Thiếu: ${escHtml(normalizePath(rawAnh))}</span>`}
+                        ${!IS_WEB_SERVER ? `<button class="btn btn-ghost btn-sm" onclick="openImagePickerModal()" style="font-size:0.65rem; margin-top:4px; padding:2px 4px;">🖼️ Nạp ảnh</button>` : ''}
                     </div>
                     <span class="zoom-hint">🔍 Phóng to</span>`;
                 frame1.onclick = (e) => {
                     const img = frame1.querySelector('img');
                     if (e.target.tagName !== 'BUTTON' && img && img.style.display !== 'none') {
                         openLightbox(img.src, name + ' (Đời F' + gen + ')');
-                    } else if (IS_WEB_SERVER) {
-                        showToast('Không tìm thấy file trên GitHub: ' + normalizePath(rawAnh));
                     }
                 };
             } else {
@@ -2499,21 +2631,16 @@
                 frame2.className = 'avatar-frame';
 
                 if (anhVcUrl) {
-                    frame2.title = 'Đường dẫn ảnh: ' + rawAnhVc;
                     frame2.innerHTML = `<img src="${anhVcUrl}" alt="${escHtml(vochong)}" onerror="handleImgFallback(this)">
                         <div style="display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; padding:4px; text-align:center;">
                             <span>👰</span>
-                            ${!IS_WEB_SERVER
-                                ? `<button class="btn btn-ghost btn-sm" onclick="openImagePickerModal()" style="font-size:0.65rem; margin-top:4px; padding:2px 4px;">🖼️ Nạp ảnh</button>`
-                                : `<span style="font-size:0.55rem; color:var(--text-muted); margin-top:4px; word-break:break-all; line-height:1.1;">Thiếu: ${escHtml(normalizePath(rawAnhVc))}</span>`}
+                            ${!IS_WEB_SERVER ? `<button class="btn btn-ghost btn-sm" onclick="openImagePickerModal()" style="font-size:0.65rem; margin-top:4px; padding:2px 4px;">🖼️ Nạp ảnh</button>` : ''}
                         </div>
                         <span class="zoom-hint">🔍 Phóng to</span>`;
                     frame2.onclick = (e) => {
                         const img = frame2.querySelector('img');
                         if (e.target.tagName !== 'BUTTON' && img && img.style.display !== 'none') {
                             openLightbox(img.src, vochong + ' (Vợ/Chồng của ' + name + ')');
-                        } else if (IS_WEB_SERVER) {
-                            showToast('Không tìm thấy file trên GitHub: ' + normalizePath(rawAnhVc));
                         }
                     };
                 } else {
@@ -2607,10 +2734,10 @@
             childSection.appendChild(grid);
             elements.detailContent.appendChild(childSection);
 
-            // 4. Ngày Kỵ Giỗ (NgayKyDo) - WITH EDIT/DELETE
+            // 4. Ngày Kỵ Giỗ
             renderKyDoSection(name, vochong, path, el);
 
-            // 5. Gia Đình Bên Vợ / Chồng (Ext_Familys) - WITH EDIT/DELETE/ADD
+            // 5. Gia Đình Bên Vợ / Chồng
             renderExtFamilySection(name, path, vochong);
 
             // 6. Save/Export bar at bottom
@@ -2628,7 +2755,7 @@
         }
 
         /* ==========================================================================
-           9. NGÀY KỴ GIỖ & EXTENDED FAMILY RENDERING (WITH EDIT)
+           9. NGÀY KỴ GIỖ & EXTENDED FAMILY RENDERING
            ========================================================================== */
         function renderKyDoSection(name, vochong, path = '', el = null) {
             const namesToCheck = [];
@@ -2726,7 +2853,7 @@
                             k.xmlEl.parentNode.removeChild(k.xmlEl);
                             await saveXmlToDB(ngayKyDoDoc, 'ngayKyDo');
                             if (selectedNode) renderDetail(selectedNode);
-                            showToast(`🗑️ Đã xóa ngày giỗ "${k.ten}"`);
+                            await syncXmlChangeToCloud('NgayKyDo.xml', ngayKyDoDoc, `Xóa ngày giỗ ${k.ten}`);
                         }
                     };
                     section.appendChild(item);
@@ -2804,7 +2931,7 @@
                 </div>
             `;
 
-            const renderTreeHtml = (nodes, parentNguoiEl) => {
+            const renderTreeHtml = (nodes) => {
                 const wrap = document.createElement('div');
                 nodes.forEach(n => {
                     const nodeEl = document.createElement('div');
@@ -2855,14 +2982,14 @@
                             n.xmlEl.parentNode.removeChild(n.xmlEl);
                             await saveXmlToDB(extFamiliesDoc, 'extFamilies');
                             if (selectedNode) renderDetail(selectedNode);
-                            showToast(`🗑️ Đã xóa "${n.name}" khỏi Ext_Familys`);
+                            await syncXmlChangeToCloud('Ext_Familys.xml', extFamiliesDoc, `Xóa bà con ${n.name}`);
                         }
                     };
 
                     if (n.children && n.children.length) {
                         const cWrap = document.createElement('div');
                         cWrap.className = 'ext-children';
-                        cWrap.appendChild(renderTreeHtml(n.children, n.xmlEl));
+                        cWrap.appendChild(renderTreeHtml(n.children));
                         nodeEl.appendChild(cWrap);
                     }
                     wrap.appendChild(nodeEl);
@@ -2870,7 +2997,7 @@
                 return wrap;
             };
 
-            section.appendChild(renderTreeHtml(extInfo.members, extInfo.familyEl));
+            section.appendChild(renderTreeHtml(extInfo.members));
             elements.detailContent.appendChild(section);
 
             section.querySelector('.btn-add-ext-member').onclick = () => {
@@ -2942,7 +3069,7 @@
         }
 
         /* ==========================================================================
-           11. MODALS & CRUD OPERATIONS
+           11. MODALS & CRUD OPERATIONS (WITH CLOUD SYNC)
            ========================================================================== */
         function openEditModal(el) {
             if (!el) return;
@@ -2978,7 +3105,9 @@
             const anhVal = document.getElementById('f-anh').value.trim();
             const anhVcVal = document.getElementById('f-anh-vc').value.trim();
 
+            let summary = '';
             if (modalMode === 'add') {
+                const parentName = selectedNode.getAttribute('Name') || '';
                 const parentTag = selectedNode.tagName;
                 const childGen = selectedNode === xmlDoc.documentElement ? 0 : (parseInt(parentTag.slice(1)) + 1);
                 const childTag = 'F' + childGen;
@@ -2992,7 +3121,7 @@
 
                 selectedNode.appendChild(newNode);
                 selectedNode = newNode;
-                showToast('✅ Đã thêm con thành công');
+                summary = `Thêm con: ${nameVal} (con của ${parentName})`;
                 buildNodeIndex();
             } else {
                 selectedNode.setAttribute('Name', nameVal);
@@ -3000,7 +3129,7 @@
                 selectedNode.setAttribute('Note', noteVal);
                 selectedNode.setAttribute('Anh', anhVal);
                 selectedNode.setAttribute('Anh_VoChong', anhVcVal);
-                showToast('💾 Đã lưu thay đổi');
+                summary = `Cập nhật thông tin: ${nameVal}`;
                 buildNodeIndex();
             }
 
@@ -3009,6 +3138,8 @@
             renderTree(elements.searchInput.value);
             renderDetail(selectedNode);
             updateStats();
+
+            await syncXmlChangeToCloud('GiaPha.xml', xmlDoc, summary);
         }
 
         async function handleDeleteMember(el) {
@@ -3025,11 +3156,12 @@
                 buildNodeIndex();
                 renderTree(elements.searchInput.value);
                 updateStats();
-                showToast(`🗑️ Đã xóa "${name}"`);
+
+                await syncXmlChangeToCloud('GiaPha.xml', xmlDoc, `Xóa thành viên: ${name}`);
             }
         }
 
-        // ===== KỴ GIỖ MODAL (ADD + EDIT) =====
+        // ===== KỴ GIỖ MODAL =====
         function openAddKyDoModal(defaultName) {
             currentKyDoEditingEl = null;
             document.getElementById('kydo-modal-title').innerHTML = '➕ Thêm ngày kỵ giỗ';
@@ -3073,6 +3205,7 @@
             const anh = document.getElementById('k-f-anh').value.trim();
             const note = document.getElementById('k-f-note').value.trim();
 
+            let summary = '';
             if (currentKyDoEditingEl) {
                 currentKyDoEditingEl.setAttribute('Ten', ten);
                 if (tenBa) currentKyDoEditingEl.setAttribute('TenBa', tenBa); else currentKyDoEditingEl.removeAttribute('TenBa');
@@ -3082,7 +3215,7 @@
                 if (id) currentKyDoEditingEl.setAttribute('ID', id); else currentKyDoEditingEl.removeAttribute('ID');
                 if (anh) currentKyDoEditingEl.setAttribute('Anh', anh); else currentKyDoEditingEl.removeAttribute('Anh');
                 currentKyDoEditingEl.textContent = note || '';
-                showToast('💾 Đã cập nhật ngày kỵ giỗ');
+                summary = `Sửa ngày kỵ giỗ: ${ten}`;
             } else {
                 const newNguoi = ngayKyDoDoc.createElement('Nguoi');
                 if (id) newNguoi.setAttribute('ID', id);
@@ -3095,16 +3228,18 @@
                 if (note) newNguoi.textContent = note;
 
                 ngayKyDoDoc.documentElement.appendChild(newNguoi);
-                showToast('✅ Đã thêm ngày kỵ giỗ mới');
+                summary = `Thêm ngày kỵ giỗ: ${ten}`;
             }
 
             await saveXmlToDB(ngayKyDoDoc, 'ngayKyDo');
             document.getElementById('kydo-modal-overlay').style.display = 'none';
             currentKyDoEditingEl = null;
             if (selectedNode) renderDetail(selectedNode);
+
+            await syncXmlChangeToCloud('NgayKyDo.xml', ngayKyDoDoc, summary);
         }
 
-        // ===== EXT FAMILY MODAL (ADD + EDIT) =====
+        // ===== EXT FAMILY MODAL =====
         function openEditExtModal(n) {
             extModalMode = 'edit';
             currentExtEditingEl = n.xmlEl || null;
@@ -3170,6 +3305,7 @@
             const noteVal = document.getElementById('e-f-note').value.trim();
             const anhVal = document.getElementById('e-f-anh').value.trim();
 
+            let summary = '';
             if (extModalMode === 'edit' && currentExtEditingEl) {
                 currentExtEditingEl.setAttribute('Name', nameVal);
                 if (quanheVal) currentExtEditingEl.setAttribute('quanHe', quanheVal); else currentExtEditingEl.removeAttribute('quanHe');
@@ -3183,7 +3319,7 @@
                 }
                 if (noteVal) currentExtEditingEl.setAttribute('Note', noteVal); else currentExtEditingEl.removeAttribute('Note');
                 if (anhVal) currentExtEditingEl.setAttribute('Anh', anhVal); else currentExtEditingEl.removeAttribute('Anh');
-                showToast('💾 Đã cập nhật thông tin bà con');
+                summary = `Cập nhật bà con: ${nameVal}`;
             } else {
                 const parentEl = currentExtParentNguoi || (currentExtParentFamily ? currentExtParentFamily : extFamiliesDoc.documentElement);
                 const newNguoi = extFamiliesDoc.createElement('Nguoi');
@@ -3194,7 +3330,7 @@
                 if (anhVal) newNguoi.setAttribute('Anh', anhVal);
                 if (vochongVal) newNguoi.setAttribute('VoChong', vochongVal);
                 parentEl.appendChild(newNguoi);
-                showToast('✅ Đã thêm bà con mới');
+                summary = `Thêm bà con: ${nameVal}`;
             }
 
             await saveXmlToDB(extFamiliesDoc, 'extFamilies');
@@ -3203,6 +3339,8 @@
             currentExtParentNguoi = null;
             currentExtParentFamily = null;
             if (selectedNode) renderDetail(selectedNode);
+
+            await syncXmlChangeToCloud('Ext_Familys.xml', extFamiliesDoc, summary);
         }
 
         /* ==========================================================================
