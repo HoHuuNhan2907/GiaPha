@@ -103,7 +103,8 @@
                               <F14 Name="Hồ Hữu Hòa" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.01" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
                               <F14 Name="Hồ Hữu Bình" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.02" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg">
                                 <F15 Name="Hồ Thanh Vũ" Path="15.1.1.1.01.01.02.06.07.01.02.01.07.02.1" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
-                              </F14>
+                              <F15 Name="Hồ Thanh Bảo" Note="Hồ"/>
+</F14>
                               <F14 Name="Hồ Hữu Vinh" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.03" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
                               <F14 Name="Hồ Hữu Quang" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.04" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
                               <F14 Name="Hồ Hữu Thắng" Path="14.1.1.1.01.01.02.06.07.01.02.01.07.05" Note="" VoChong="" Anh=".\HinhAnh\AnhNhanoi\macdinh.jpg" Anh_VoChong=".\HinhAnh\AnhNhanoi\macdinh.jpg"/>
