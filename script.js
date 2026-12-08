@@ -1461,82 +1461,38 @@ async function init() {
     // Search & Filter
     let searchDebounceTimer = null;
 
-    function setSearchInputValue(val) {
-        try { elements.searchInput.blur(); } catch (err) { }
-        try { elements.searchInput.setAttribute('value', val); } catch (err) { }
-        elements.searchInput.value = val;
-        try {
-            const ie = new InputEvent('input', { bubbles: true, composed: true, inputType: 'insertText', data: val });
-            elements.searchInput.dispatchEvent(ie);
-        } catch (err) {
-            try { elements.searchInput.dispatchEvent(new Event('input', { bubbles: true, composed: true })); } catch (e) { }
-        }
-        setTimeout(() => { try { elements.searchInput.focus(); elements.searchInput.setSelectionRange(val.length, val.length); } catch (err) { } }, 80);
-    }
-
     const scheduleSearch = (val, immediate = false) => {
         elements.btnClearSearch.style.display = val ? 'block' : 'none';
         clearTimeout(searchDebounceTimer);
         if (immediate) {
             renderTree(val);
         } else {
-            searchDebounceTimer = setTimeout(() => renderTree(val), 250);
+            searchDebounceTimer = setTimeout(() => renderTree(val), 180);
         }
     };
 
-    let isComposing = false;
-    elements.searchInput.addEventListener('compositionstart', () => { isComposing = true; });
-    elements.searchInput.addEventListener('compositionend', () => {
-        setTimeout(() => {
-            isComposing = false;
-            scheduleSearch(elements.searchInput.value, true);
-        }, 0);
-    });
     elements.searchInput.addEventListener('input', (e) => {
-        if (isComposing) return;
         scheduleSearch(e.target.value, false);
     });
-    elements.searchInput.addEventListener('keyup', (e) => {
-        if (isComposing) return;
-        if (['Shift', 'Control', 'Alt', 'Meta', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.key)) return;
-        scheduleSearch(elements.searchInput.value, true);
+    elements.searchInput.addEventListener('compositionend', (e) => {
+        scheduleSearch(e.target.value, true);
     });
-    elements.searchInput.addEventListener('change', (e) => scheduleSearch(e.target.value, true));
-    elements.btnClearSearch.onclick = () => {
+    elements.searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            scheduleSearch(elements.searchInput.value, true);
+        }
+    });
+    elements.searchInput.addEventListener('change', (e) => {
+        scheduleSearch(e.target.value, true);
+    });
+    elements.btnClearSearch.onclick = (e) => {
+        e.stopPropagation();
         elements.searchInput.value = '';
         elements.btnClearSearch.style.display = 'none';
         clearTimeout(searchDebounceTimer);
         renderTree('');
     };
     elements.filterGen.onchange = () => renderTree(elements.searchInput.value);
-
-    // Search modal wiring
-    document.querySelector('.search-box').addEventListener('click', () => {
-        if (window.innerWidth <= 768) {
-            document.getElementById('search-modal').style.display = 'block';
-            const mi = document.getElementById('search-modal-input');
-            mi.value = elements.searchInput.value || '';
-            setTimeout(() => { try { mi.focus(); mi.setSelectionRange(mi.value.length, mi.value.length); } catch (err) { } }, 50);
-        } else {
-            try { elements.searchInput.focus(); } catch (err) { }
-        }
-    });
-
-    const searchModalInput = document.getElementById('search-modal-input');
-    const searchModalClose = document.getElementById('search-modal-close');
-    if (searchModalInput) {
-        searchModalInput.addEventListener('input', (e) => {
-            const v = e.target.value;
-            try { elements.searchInput.value = v; } catch (err) { }
-            scheduleSearch(v, false);
-        });
-    }
-    if (searchModalClose) searchModalClose.onclick = () => {
-        const v = searchModalInput.value || '';
-        setSearchInputValue(v);
-        scheduleSearch(v, true);
-        document.getElementById('search-modal').style.display = 'none';
-    };
 
     // Back Navigation
     const backAction = () => document.body.classList.remove('show-detail');
@@ -1675,6 +1631,7 @@ function renderTree(filterText = '') {
 
     const query = normalizeValue(filterText);
     const genFilter = elements.filterGen.value;
+    const hasFilter = Boolean(query) || genFilter !== 'all';
     const frag = document.createDocumentFragment();
 
     const visiblePtrs = new Set();
@@ -1692,11 +1649,19 @@ function renderTree(filterText = '') {
         }
     }
 
+    if (hasFilter && visiblePtrs.size === 0) {
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'tree-empty-msg';
+        emptyDiv.textContent = 'Không tìm thấy thành viên phù hợp.';
+        elements.treeContainer.appendChild(emptyDiv);
+        return;
+    }
+
     function buildNodeByElement(el) {
         const tag = el.tagName;
         if (!/^F\d+$/.test(tag)) return null;
         const ptr = elToPtr(el);
-        if (visiblePtrs.size && !visiblePtrs.has(ptr)) return null;
+        if (hasFilter && !visiblePtrs.has(ptr)) return null;
 
         const gen = parseInt(tag.slice(1));
         const name = el.getAttribute('Name') || '(Không tên)';

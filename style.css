@@ -428,12 +428,12 @@ body.show-detail #detail-panel {
 
 #search-input {
     width: 100%;
-    padding: 8px 32px 8px 12px;
+    padding: 8px 36px 8px 12px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border);
     background: var(--bg-deep);
     color: var(--text-primary);
-    font-size: 15px;
+    font-size: 16px;
     outline: none;
     transition: border-color 0.2s;
 }
@@ -444,13 +444,20 @@ body.show-detail #detail-panel {
 
 #btn-clear-search {
     position: absolute;
-    right: 8px;
+    right: 6px;
     background: transparent;
     border: none;
     color: var(--text-muted);
     font-size: 14px;
     cursor: pointer;
-    padding: 4px;
+    padding: 6px 8px;
+}
+
+.tree-empty-msg {
+    padding: 20px 12px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
 }
 
 .tree-filter-bar {

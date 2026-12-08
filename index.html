@@ -43,18 +43,6 @@
             </button>
         </div>
 
-        <!-- SEARCH MODAL -->
-        <div id="search-modal"
-            style="display:none; position:fixed; inset:0; z-index:10050; background:rgba(0,0,0,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);">
-            <div style="position:absolute; left:8px; right:8px; top:12px;">
-                <div
-                    style="background:var(--bg-panel); border:1px solid var(--border); padding:10px; border-radius:12px; display:flex; gap:8px; align-items:center;">
-                    <input id="search-modal-input" type="text" placeholder="🔍 Nhập tên..."
-                        style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary); font-size:16px; outline:none;" />
-                    <button id="search-modal-close" class="btn btn-ghost" style="padding:8px 10px;">Đóng</button>
-                </div>
-            </div>
-        </div>
         <input type="file" id="file-input" accept=".xml" style="display:none;">
         <input type="file" id="file-input-reload" accept=".xml" style="display:none;">
         <input type="file" id="file-input-all" accept=".xml" multiple style="display:none;">
@@ -91,10 +79,10 @@
         <div id="tree-panel">
             <div id="tree-header">
                 <div class="search-box">
-                    <input type="text" id="search-input" placeholder="🔍 Tìm tên, vợ/chồng..." autocomplete="off">
-                    <button id="btn-clear-search" style="display:none;">✕</button>
-                    <button id="btn-prompt-search" class="btn-search" title="Nhập tìm kiếm (prompt)"
-                        style="display:none;">✎</button>
+                    <input type="text" id="search-input" placeholder="🔍 Tìm tên, vợ/chồng..."
+                        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                        enterkeyhint="search">
+                    <button type="button" id="btn-clear-search" style="display:none;" aria-label="Xóa tìm kiếm">✕</button>
                 </div>
                 <div class="tree-filter-bar">
                     <div class="tree-stats">
