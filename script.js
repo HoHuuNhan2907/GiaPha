@@ -1460,14 +1460,31 @@ async function init() {
 
     // Search & Filter
     let searchDebounceTimer = null;
+    let lastHasSearchText = false;
+    let lastScheduledKey = null;
+
+    const updateClearButton = (hasText) => {
+        if (hasText === lastHasSearchText) return;
+        lastHasSearchText = hasText;
+        elements.btnClearSearch.classList.toggle('visible', hasText);
+    };
 
     const scheduleSearch = (val, immediate = false) => {
-        elements.btnClearSearch.style.display = val ? 'block' : 'none';
+        updateClearButton(Boolean(val));
         clearTimeout(searchDebounceTimer);
+        const key = `${normalizeValue(val)}|${elements.filterGen.value}`;
         if (immediate) {
+            if (key === lastScheduledKey) return;
+            lastScheduledKey = key;
             renderTree(val);
         } else {
-            searchDebounceTimer = setTimeout(() => renderTree(val), 180);
+            searchDebounceTimer = setTimeout(() => {
+                const curVal = elements.searchInput.value;
+                const curKey = `${normalizeValue(curVal)}|${elements.filterGen.value}`;
+                if (curKey === lastScheduledKey) return;
+                lastScheduledKey = curKey;
+                renderTree(curVal);
+            }, 350);
         }
     };
 
@@ -1475,7 +1492,7 @@ async function init() {
         scheduleSearch(e.target.value, false);
     });
     elements.searchInput.addEventListener('compositionend', (e) => {
-        scheduleSearch(e.target.value, true);
+        scheduleSearch(e.target.value, false);
     });
     elements.searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -1483,16 +1500,20 @@ async function init() {
         }
     });
     elements.searchInput.addEventListener('change', (e) => {
-        scheduleSearch(e.target.value, true);
+        scheduleSearch(e.target.value, false);
     });
     elements.btnClearSearch.onclick = (e) => {
         e.stopPropagation();
         elements.searchInput.value = '';
-        elements.btnClearSearch.style.display = 'none';
+        updateClearButton(false);
         clearTimeout(searchDebounceTimer);
+        lastScheduledKey = null;
         renderTree('');
     };
-    elements.filterGen.onchange = () => renderTree(elements.searchInput.value);
+    elements.filterGen.onchange = () => {
+        lastScheduledKey = null;
+        renderTree(elements.searchInput.value);
+    };
 
     // Back Navigation
     const backAction = () => document.body.classList.remove('show-detail');

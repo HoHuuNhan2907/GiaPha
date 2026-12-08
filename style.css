@@ -451,6 +451,15 @@ body.show-detail #detail-panel {
     font-size: 14px;
     cursor: pointer;
     padding: 6px 8px;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#btn-clear-search.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
 }
 
 .tree-empty-msg {
