@@ -973,6 +973,14 @@ let currentExtEditingEl = null;
 let currentExtParentFamily = null;
 let currentExtParentNguoi = null;
 let extModalMode = 'add';
+let isSearchComposing = false;
+let isSearchInputFocused = false;
+let pendingBackgroundRefresh = false;
+let pendingDetailRefresh = false;
+
+function isUserTypingSearch() {
+    return isSearchComposing || isSearchInputFocused || (elements.searchInput && document.activeElement === elements.searchInput);
+}
 
 const nodeIndex = [];
 const nodeMap = new Map();
@@ -1288,7 +1296,12 @@ async function autoFetchXml(showNotify = false) {
         }
 
         if (changed) {
-            initApp();
+            const hasInitialView = elements.loadOverlay && elements.loadOverlay.style.display === 'none';
+            if (hasInitialView && isUserTypingSearch()) {
+                pendingBackgroundRefresh = true;
+            } else {
+                initApp();
+            }
             if (showNotify) showToast('✅ Đã cập nhật dữ liệu mới nhất từ máy chủ!');
             return true;
         } else if (fetchedAny) {
@@ -1485,9 +1498,9 @@ async function init() {
 
     // Search & Filter
     let searchDebounceTimer = null;
+    let searchRafId = null;
     let lastHasSearchText = false;
     let lastScheduledKey = null;
-    let isSearchComposing = false;
 
     const updateClearButton = (hasText) => {
         if (hasText === lastHasSearchText) return;
@@ -1495,47 +1508,83 @@ async function init() {
         elements.btnClearSearch.classList.toggle('visible', hasText);
     };
 
-    const scheduleSearch = (val, immediate = false) => {
-        updateClearButton(Boolean(val));
-        clearTimeout(searchDebounceTimer);
+    const runSearchRender = (val) => {
         if (!xmlDoc) return;
         const key = `${normalizeValue(val)}|${elements.filterGen.value}`;
+        if (key === lastScheduledKey) return;
+        lastScheduledKey = key;
+        renderTree(val);
+    };
+
+    const scheduleSearch = (val, immediate = false, delayMs = 400) => {
+        updateClearButton(Boolean(val));
+        clearTimeout(searchDebounceTimer);
+        if (searchRafId) {
+            cancelAnimationFrame(searchRafId);
+            searchRafId = null;
+        }
+        if (!xmlDoc) return;
         if (immediate) {
-            if (key === lastScheduledKey) return;
-            lastScheduledKey = key;
-            renderTree(val);
+            runSearchRender(val);
         } else {
             searchDebounceTimer = setTimeout(() => {
-                if (isSearchComposing || !xmlDoc) return;
-                const curVal = elements.searchInput.value;
-                const curKey = `${normalizeValue(curVal)}|${elements.filterGen.value}`;
-                if (curKey === lastScheduledKey) return;
-                lastScheduledKey = curKey;
-                renderTree(curVal);
-            }, 350);
+                searchDebounceTimer = null;
+                if (!xmlDoc) return;
+                searchRafId = requestAnimationFrame(() => {
+                    searchRafId = null;
+                    runSearchRender(elements.searchInput.value);
+                });
+            }, delayMs);
         }
     };
 
+    const flushPendingStartupUpdates = () => {
+        if (isUserTypingSearch()) return;
+        if (pendingBackgroundRefresh) {
+            pendingBackgroundRefresh = false;
+            pendingDetailRefresh = false;
+            initApp();
+            return;
+        }
+        if (pendingDetailRefresh) {
+            pendingDetailRefresh = false;
+            if (repoTreeLoaded && selectedNode) renderDetail(selectedNode);
+        }
+    };
+
+    elements.searchInput.addEventListener('focus', () => {
+        isSearchInputFocused = true;
+    });
     elements.searchInput.addEventListener('compositionstart', () => {
         isSearchComposing = true;
         clearTimeout(searchDebounceTimer);
     });
+    elements.searchInput.addEventListener('compositionupdate', () => {
+        isSearchComposing = true;
+        // Keep delaying search while user is actively composing or holding a key (e.g. Gboard 300ms hold)
+        scheduleSearch(elements.searchInput.value, false, 650);
+    });
     elements.searchInput.addEventListener('input', (e) => {
-        updateClearButton(Boolean(e.target.value));
+        const val = e.target.value;
+        updateClearButton(Boolean(val));
         if (e.isComposing) {
             isSearchComposing = true;
-            clearTimeout(searchDebounceTimer);
+            // Use idle debounce > Gboard 300ms hold delay so single-word Vietnamese input still filters after pause
+            scheduleSearch(val, false, 650);
             return;
         }
         isSearchComposing = false;
-        scheduleSearch(e.target.value, false);
+        scheduleSearch(val, false, 400);
     });
     elements.searchInput.addEventListener('compositionend', (e) => {
         isSearchComposing = false;
-        scheduleSearch(e.target.value, false);
+        scheduleSearch(e.target.value, false, 400);
     });
     elements.searchInput.addEventListener('blur', () => {
         isSearchComposing = false;
+        isSearchInputFocused = false;
+        scheduleSearch(elements.searchInput.value, true);
+        setTimeout(flushPendingStartupUpdates, 50);
     });
     elements.searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !isSearchComposing && !e.isComposing && e.keyCode !== 229) {
@@ -1544,7 +1593,7 @@ async function init() {
     });
     elements.searchInput.addEventListener('change', (e) => {
         if (!isSearchComposing) {
-            scheduleSearch(e.target.value, false);
+            scheduleSearch(e.target.value, false, 400);
         }
     });
     elements.btnClearSearch.onclick = (e) => {
@@ -1553,6 +1602,10 @@ async function init() {
         elements.searchInput.value = '';
         updateClearButton(false);
         clearTimeout(searchDebounceTimer);
+        if (searchRafId) {
+            cancelAnimationFrame(searchRafId);
+            searchRafId = null;
+        }
         lastScheduledKey = null;
         renderTree('');
     };
@@ -1568,7 +1621,18 @@ async function init() {
 
     // Tree click handlers
     elements.treeContainer.addEventListener('click', (e) => {
-        if (e.target.closest && e.target.closest('.toggle-btn')) return;
+        const toggleBtn = e.target.closest && e.target.closest('.toggle-btn');
+        if (toggleBtn) {
+            const nodeDiv = toggleBtn.closest('.tree-node');
+            const cWrap = nodeDiv ? nodeDiv.querySelector(':scope > .tree-children') : null;
+            if (cWrap) {
+                e.stopPropagation();
+                cWrap.classList.toggle('hidden');
+                toggleBtn.classList.toggle('collapsed');
+                toggleBtn.textContent = cWrap.classList.contains('hidden') ? '▶' : '▼';
+            }
+            return;
+        }
         const item = e.target.closest('.tree-item');
         if (!item) return;
         const ptr = item.dataset.ptr;
@@ -1615,7 +1679,13 @@ async function init() {
 
     if (IS_WEB_SERVER) {
         loadGitHubRepoTree(false).then(() => {
-            if (repoTreeLoaded && selectedNode) renderDetail(selectedNode);
+            if (repoTreeLoaded && selectedNode) {
+                if (isUserTypingSearch()) {
+                    pendingDetailRefresh = true;
+                } else {
+                    renderDetail(selectedNode);
+                }
+            }
         });
         autoFetchXml(false);
     }
@@ -1751,24 +1821,17 @@ function renderTree(filterText = '') {
         if (selectedNode === el) itemDiv.classList.add('selected');
 
         const children = [...el.children].filter(c => /^F\d+$/.test(c.tagName));
+        let togEl = null;
         if (children.length) {
             const tog = document.createElement('div');
             tog.className = 'toggle-btn';
-            tog.innerHTML = '▶';
-            tog.onclick = (e) => {
-                e.stopPropagation();
-                const cWrap = nodeDiv.querySelector('.tree-children');
-                if (cWrap) {
-                    cWrap.classList.toggle('hidden');
-                    tog.classList.toggle('collapsed');
-                    tog.innerHTML = cWrap.classList.contains('hidden') ? '▶' : '▼';
-                }
-            };
+            tog.textContent = '▶';
+            togEl = tog;
             itemDiv.appendChild(tog);
         } else {
             const emptyTog = document.createElement('div');
             emptyTog.className = 'toggle-btn';
-            emptyTog.innerHTML = '•';
+            emptyTog.textContent = '•';
             emptyTog.style.color = 'var(--text-dim)';
             itemDiv.appendChild(emptyTog);
         }
@@ -1780,10 +1843,14 @@ function renderTree(filterText = '') {
 
         const nameEl = document.createElement('div');
         nameEl.className = 'member-name';
-        nameEl.innerHTML = escHtml(name) + (vochong ? `<span class="member-spouse-tag">💍 ${escHtml(vochong)}</span>` : '');
+        nameEl.appendChild(document.createTextNode(name));
+        if (vochong) {
+            const sp = document.createElement('span');
+            sp.className = 'member-spouse-tag';
+            sp.textContent = '💍 ' + vochong;
+            nameEl.appendChild(sp);
+        }
         itemDiv.appendChild(nameEl);
-
-        nameEl.onclick = (ev) => { ev.stopPropagation(); selectMember(el, true); };
 
         nodeDiv.appendChild(itemDiv);
 
@@ -1792,11 +1859,9 @@ function renderTree(filterText = '') {
             cDiv.className = 'tree-children';
             if (gen >= 5 && !query) {
                 cDiv.classList.add('hidden');
-                const tog = itemDiv.querySelector('.toggle-btn');
-                if (tog) { tog.classList.add('collapsed'); tog.innerHTML = '▶'; }
-            } else {
-                const tog = itemDiv.querySelector('.toggle-btn');
-                if (tog) { tog.innerHTML = '▼'; }
+                if (togEl) { togEl.classList.add('collapsed'); togEl.textContent = '▶'; }
+            } else if (togEl) {
+                togEl.textContent = '▼';
             }
             for (const c of children) {
                 const childNode = buildNodeByElement(c);
