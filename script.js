@@ -1,5 +1,6 @@
 console.log('Loaded: index_mobile_full.html (v4 - Verified Admin Auto-Push + Proposal PR)');
 const IS_WEB_SERVER = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+const IS_IN_APP_WEBVIEW = /\b(FBAN|FBAV|FB_IAB|FB4A|Messenger|Zalo)\b|; wv\)/i.test(navigator.userAgent || '');
 const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzx0EVJ9pRRbYdbzLthrEBdMqqx2pV2tMcFmDZZtu57VvU_90imVnGXI1QHhj8pVXtB0g/exec';
 const DEFAULT_GH_OWNER = 'HoHuuNhan2907';
 const DEFAULT_GH_BRANCH = 'main';
@@ -1105,6 +1106,272 @@ function telexToNormalized(normStr) {
         .join(' ');
 }
 
+const VN_TONE_TABLE = {
+    a: ['a', 'á', 'à', 'ả', 'ã', 'ạ'],
+    'ă': ['ă', 'ắ', 'ằ', 'ẳ', 'ẵ', 'ặ'],
+    'â': ['â', 'ấ', 'ầ', 'ẩ', 'ẫ', 'ậ'],
+    e: ['e', 'é', 'è', 'ẻ', 'ẽ', 'ẹ'],
+    'ê': ['ê', 'ế', 'ề', 'ể', 'ễ', 'ệ'],
+    i: ['i', 'í', 'ì', 'ỉ', 'ĩ', 'ị'],
+    o: ['o', 'ó', 'ò', 'ỏ', 'õ', 'ọ'],
+    'ô': ['ô', 'ố', 'ồ', 'ổ', 'ỗ', 'ộ'],
+    'ơ': ['ơ', 'ớ', 'ờ', 'ở', 'ỡ', 'ợ'],
+    u: ['u', 'ú', 'ù', 'ủ', 'ũ', 'ụ'],
+    'ư': ['ư', 'ứ', 'ừ', 'ử', 'ữ', 'ự'],
+    y: ['y', 'ý', 'ỳ', 'ỷ', 'ỹ', 'ỵ']
+};
+
+const VN_CHAR_INFO = (() => {
+    const map = new Map();
+    for (const [base, forms] of Object.entries(VN_TONE_TABLE)) {
+        forms.forEach((ch, tone) => {
+            map.set(ch, { base, tone, isUpper: false });
+            const up = ch.toUpperCase();
+            map.set(up, { base, tone, isUpper: true });
+        });
+    }
+    return map;
+})();
+
+function makeVnVowel(base, tone, isUpper) {
+    const forms = VN_TONE_TABLE[base];
+    if (!forms) return base;
+    const ch = forms[tone] || forms[0];
+    return isUpper ? ch.toUpperCase() : ch;
+}
+
+function applyTelexKeyToWord(wordBeforeKey, keyChar) {
+    if (!keyChar || keyChar.length !== 1) return null;
+    const k = keyChar.toLowerCase();
+
+    if (k === 'd') {
+        if (!wordBeforeKey) return null;
+        if (wordBeforeKey === 'đ') return 'dd';
+        if (wordBeforeKey === 'Đ') return 'Dd';
+        if (/^[dD][a-zA-Z\u00C0-\u1EF9]*$/.test(wordBeforeKey)) {
+            return (wordBeforeKey[0] === 'D' ? 'Đ' : 'đ') + wordBeforeKey.slice(1);
+        }
+        return null;
+    }
+
+    if (k === 'a' || k === 'e' || k === 'o') {
+        const targetMap = { a: 'â', e: 'ê', o: 'ô' };
+        const targetBase = targetMap[k];
+        const chars = Array.from(wordBeforeKey);
+        for (let idx = chars.length - 1; idx >= 0; idx--) {
+            const info = VN_CHAR_INFO.get(chars[idx]);
+            if (!info) continue;
+            if (info.base === k) {
+                chars[idx] = makeVnVowel(targetBase, info.tone, info.isUpper);
+                return chars.join('');
+            }
+            if (info.base === targetBase) {
+                chars[idx] = makeVnVowel(k, info.tone, info.isUpper);
+                return chars.join('') + keyChar;
+            }
+        }
+        return null;
+    }
+
+    if (k === 'w') {
+        const chars = Array.from(wordBeforeKey);
+        for (let idx = chars.length - 1; idx >= 1; idx--) {
+            const c1 = VN_CHAR_INFO.get(chars[idx - 1]);
+            const c2 = VN_CHAR_INFO.get(chars[idx]);
+            if (c1 && c2) {
+                if ((c1.base === 'u' || c1.base === 'ư') && (c2.base === 'o' || c2.base === 'ơ')) {
+                    if (c1.base === 'ư' && c2.base === 'ơ') {
+                        chars[idx - 1] = makeVnVowel('u', c1.tone, c1.isUpper);
+                        chars[idx] = makeVnVowel('o', c2.tone, c2.isUpper);
+                        return chars.join('') + keyChar;
+                    }
+                    chars[idx - 1] = makeVnVowel('ư', c1.tone, c1.isUpper);
+                    chars[idx] = makeVnVowel('ơ', c2.tone, c2.isUpper);
+                    return chars.join('');
+                }
+                if (c1.base === 'u' && c2.base === 'u') {
+                    chars[idx - 1] = makeVnVowel('ư', c1.tone, c1.isUpper);
+                    return chars.join('');
+                }
+            }
+        }
+        const wMap = { a: 'ă', o: 'ơ', u: 'ư' };
+        const wUndo = { 'ă': 'a', 'ơ': 'o', 'ư': 'u' };
+        for (let idx = chars.length - 1; idx >= 0; idx--) {
+            const info = VN_CHAR_INFO.get(chars[idx]);
+            if (!info) continue;
+            if (wMap[info.base]) {
+                chars[idx] = makeVnVowel(wMap[info.base], info.tone, info.isUpper);
+                return chars.join('');
+            }
+            if (wUndo[info.base]) {
+                chars[idx] = makeVnVowel(wUndo[info.base], info.tone, info.isUpper);
+                return chars.join('') + keyChar;
+            }
+        }
+        if (/^[a-zA-ZđĐ]+$/.test(wordBeforeKey)) {
+            const lastCh = chars[chars.length - 1];
+            const isAllUpper = wordBeforeKey === wordBeforeKey.toUpperCase() && wordBeforeKey !== wordBeforeKey.toLowerCase();
+            if (lastCh === 'ư' || lastCh === 'Ư') {
+                chars[chars.length - 1] = isAllUpper ? 'W' : 'w';
+                return chars.join('');
+            }
+            return wordBeforeKey + (isAllUpper && keyChar === 'W' ? 'Ư' : 'ư');
+        }
+        return null;
+    }
+
+    const toneMap = { z: 0, s: 1, f: 2, r: 3, x: 4, j: 5 };
+    if (Object.prototype.hasOwnProperty.call(toneMap, k)) {
+        if (!wordBeforeKey) return null;
+        const toneIdx = toneMap[k];
+        const chars = Array.from(wordBeforeKey);
+        const vowelIndices = [];
+        for (let i = 0; i < chars.length; i++) {
+            if (VN_CHAR_INFO.has(chars[i])) vowelIndices.push(i);
+        }
+        if (vowelIndices.length === 0) return null;
+
+        let nucleus = [...vowelIndices];
+        if (nucleus.length >= 2) {
+            const firstIdx = nucleus[0];
+            const prevChar = firstIdx > 0 ? chars[firstIdx - 1].toLowerCase() : '';
+            const firstInfo = VN_CHAR_INFO.get(chars[firstIdx]);
+            if (prevChar === 'q' && firstInfo && firstInfo.base === 'u') {
+                nucleus.shift();
+            } else if (prevChar === 'g' && firstInfo && firstInfo.base === 'i' && nucleus.length >= 2) {
+                nucleus.shift();
+            }
+        }
+        if (nucleus.length === 0) nucleus = [...vowelIndices];
+
+        let existingTone = 0;
+        for (const idx of vowelIndices) {
+            const info = VN_CHAR_INFO.get(chars[idx]);
+            if (info && info.tone > 0) existingTone = info.tone;
+        }
+
+        if (toneIdx === 0) {
+            if (existingTone === 0) return null;
+            for (const idx of vowelIndices) {
+                const info = VN_CHAR_INFO.get(chars[idx]);
+                if (info) chars[idx] = makeVnVowel(info.base, 0, info.isUpper);
+            }
+            return chars.join('');
+        }
+
+        if (existingTone === toneIdx) {
+            for (const idx of vowelIndices) {
+                const info = VN_CHAR_INFO.get(chars[idx]);
+                if (info) chars[idx] = makeVnVowel(info.base, 0, info.isUpper);
+            }
+            return chars.join('') + keyChar;
+        }
+
+        for (const idx of vowelIndices) {
+            const info = VN_CHAR_INFO.get(chars[idx]);
+            if (info) chars[idx] = makeVnVowel(info.base, 0, info.isUpper);
+        }
+
+        let targetIdx = nucleus[0];
+        const modified = nucleus.filter(idx => {
+            const info = VN_CHAR_INFO.get(chars[idx]);
+            return info && ['ă', 'â', 'ê', 'ô', 'ơ', 'ư'].includes(info.base);
+        });
+        if (modified.length > 0) {
+            targetIdx = modified[modified.length - 1];
+        } else if (nucleus.length >= 3) {
+            targetIdx = nucleus[1];
+        } else if (nucleus.length === 2) {
+            const lastVowelIdx = nucleus[nucleus.length - 1];
+            const hasTrailingConsonant = lastVowelIdx < chars.length - 1;
+            const b1 = VN_CHAR_INFO.get(chars[nucleus[0]])?.base || '';
+            const b2 = VN_CHAR_INFO.get(chars[nucleus[1]])?.base || '';
+            const pair = b1 + b2;
+            if (hasTrailingConsonant || pair === 'oa' || pair === 'oe' || pair === 'uy') {
+                targetIdx = nucleus[1];
+            } else {
+                targetIdx = nucleus[0];
+            }
+        }
+
+        const tInfo = VN_CHAR_INFO.get(chars[targetIdx]);
+        if (!tInfo) return null;
+        chars[targetIdx] = makeVnVowel(tInfo.base, toneIdx, tInfo.isUpper);
+        return chars.join('');
+    }
+
+    return null;
+}
+
+function convertRawTelexText(text) {
+    if (!text) return text;
+    return text.replace(/[A-Za-z\u00C0-\u1EF9]+/g, (word) => {
+        if (/[\u00C0-\u1EF9]/.test(word)) return word;
+        if (!/(dd|aa|ee|oo|aw|ow|uw|w|[sfjrxz]$)/i.test(word)) {
+            return word;
+        }
+        let acc = '';
+        for (const ch of word) {
+            const next = applyTelexKeyToWord(acc, ch);
+            acc = next !== null ? next : (acc + ch);
+        }
+        return acc;
+    });
+}
+
+function applyWebViewTelexAtCursor(el) {
+    if (!el) return false;
+    const val = el.value || '';
+    const prev = typeof el._prevTelexVal === 'string' ? el._prevTelexVal : '';
+    el._prevTelexVal = val;
+    if (val.length !== prev.length + 1) return false;
+
+    const pos = typeof el.selectionStart === 'number' ? el.selectionStart : val.length;
+    if (pos <= 0 || pos > val.length) return false;
+
+    const keyChar = val[pos - 1];
+    if (!/[a-zA-Z]/.test(keyChar)) return false;
+
+    const beforeCursor = val.slice(0, pos - 1);
+    const match = beforeCursor.match(/([A-Za-z\u00C0-\u1EF9]+)$/);
+    const wordBefore = match ? match[1] : '';
+    const replaced = applyTelexKeyToWord(wordBefore, keyChar);
+    if (replaced === null || replaced === wordBefore + keyChar) return false;
+
+    const startIdx = pos - 1 - wordBefore.length;
+    const newVal = val.slice(0, startIdx) + replaced + val.slice(pos);
+    const newPos = startIdx + replaced.length;
+    el.value = newVal;
+    el._prevTelexVal = newVal;
+    try {
+        el.setSelectionRange(newPos, newPos);
+    } catch (e) { }
+    return true;
+}
+
+function attachWebViewTelexInput(el) {
+    if (!IS_IN_APP_WEBVIEW || !el) return;
+    let composing = false;
+    el._prevTelexVal = el.value || '';
+    el.addEventListener('focus', () => {
+        el._prevTelexVal = el.value || '';
+    });
+    el.addEventListener('compositionstart', () => { composing = true; });
+    el.addEventListener('compositionend', () => {
+        composing = false;
+        const converted = convertRawTelexText(el.value);
+        if (converted !== el.value) {
+            el.value = converted;
+        }
+        el._prevTelexVal = el.value;
+    });
+    el.addEventListener('input', (e) => {
+        if (composing || e.isComposing) return;
+        applyWebViewTelexAtCursor(el);
+    });
+}
+
 function elToPtr(el) {
     if (!xmlDoc || el === xmlDoc.documentElement) return '__root__';
     if (elToPtrMap.has(el)) return elToPtrMap.get(el);
@@ -1580,8 +1847,10 @@ async function init() {
         }
     };
 
+    elements.searchInput._prevTelexVal = elements.searchInput.value || '';
     elements.searchInput.addEventListener('focus', () => {
         isSearchInputFocused = true;
+        elements.searchInput._prevTelexVal = elements.searchInput.value || '';
     });
     elements.searchInput.addEventListener('compositionstart', () => {
         isSearchComposing = true;
@@ -1593,7 +1862,12 @@ async function init() {
         scheduleSearch(elements.searchInput.value, false, 650);
     });
     elements.searchInput.addEventListener('input', (e) => {
-        const val = e.target.value;
+        if (IS_IN_APP_WEBVIEW && !isSearchComposing && !e.isComposing && e.inputType !== 'deleteContentBackward') {
+            applyWebViewTelexAtCursor(elements.searchInput);
+        } else {
+            elements.searchInput._prevTelexVal = elements.searchInput.value || '';
+        }
+        const val = elements.searchInput.value;
         updateClearButton(Boolean(val));
         if (e.isComposing) {
             isSearchComposing = true;
@@ -1606,11 +1880,25 @@ async function init() {
     });
     elements.searchInput.addEventListener('compositionend', (e) => {
         isSearchComposing = false;
-        scheduleSearch(e.target.value, false, 400);
+        if (IS_IN_APP_WEBVIEW) {
+            const converted = convertRawTelexText(elements.searchInput.value);
+            if (converted !== elements.searchInput.value) {
+                elements.searchInput.value = converted;
+            }
+        }
+        elements.searchInput._prevTelexVal = elements.searchInput.value || '';
+        scheduleSearch(elements.searchInput.value, false, 400);
     });
     elements.searchInput.addEventListener('blur', () => {
         isSearchComposing = false;
         isSearchInputFocused = false;
+        if (IS_IN_APP_WEBVIEW) {
+            const converted = convertRawTelexText(elements.searchInput.value);
+            if (converted !== elements.searchInput.value) {
+                elements.searchInput.value = converted;
+                elements.searchInput._prevTelexVal = converted;
+            }
+        }
         scheduleSearch(elements.searchInput.value, true);
         setTimeout(flushPendingStartupUpdates, 50);
     });
@@ -1628,6 +1916,7 @@ async function init() {
         e.stopPropagation();
         isSearchComposing = false;
         elements.searchInput.value = '';
+        elements.searchInput._prevTelexVal = '';
         updateClearButton(false);
         clearTimeout(searchDebounceTimer);
         if (searchRafId) {
@@ -1687,6 +1976,8 @@ async function init() {
     }, { passive: true });
 
     // Modals
+    ['f-name', 'f-vochong', 'f-note', 'k-f-ten', 'k-f-tenba', 'k-f-note', 'e-f-name', 'e-f-quanhe', 'e-f-vochong', 'e-f-note', 'proposal-sender-name']
+        .forEach(id => attachWebViewTelexInput(document.getElementById(id)));
     document.getElementById('btn-modal-cancel').onclick = () => document.getElementById('modal-overlay').style.display = 'none';
     document.getElementById('btn-modal-save').onclick = handleModalSave;
     document.getElementById('btn-kydo-cancel').onclick = () => document.getElementById('kydo-modal-overlay').style.display = 'none';
