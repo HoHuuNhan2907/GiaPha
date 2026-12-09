@@ -1077,6 +1077,34 @@ function normalizeValue(str) {
         .trim();
 }
 
+function telexToNormalized(normStr) {
+    if (!normStr) return '';
+    return normStr
+        .split(' ')
+        .map(word => {
+            if (!word) return '';
+            let w = word.replace(/([a-z])[1-9]+/g, '$1');
+            w = w
+                .replace(/^dd/, 'd')
+                .replace(/dd/g, 'd')
+                .replace(/aa+/g, 'a')
+                .replace(/ee+/g, 'e')
+                .replace(/oo+/g, 'o')
+                .replace(/aw/g, 'a')
+                .replace(/ow/g, 'o')
+                .replace(/uw/g, 'u')
+                .replace(/w/g, 'u');
+            if (w.length > 1) {
+                w = w[0] + w.slice(1).replace(/[fjz]/g, '');
+                w = w[0] + w.slice(1).replace(/[srx]+$/g, '');
+                w = w[0] + w.slice(1).replace(/([aeiouy])[srx]([a-z])/g, '$1$2');
+            }
+            return w;
+        })
+        .filter(Boolean)
+        .join(' ');
+}
+
 function elToPtr(el) {
     if (!xmlDoc || el === xmlDoc.documentElement) return '__root__';
     if (elToPtrMap.has(el)) return elToPtrMap.get(el);
@@ -1775,6 +1803,8 @@ function renderTree(filterText = '') {
     if (!xmlDoc) return;
 
     const query = normalizeValue(filterText);
+    const telexQuery = telexToNormalized(query);
+    const hasTelexAlt = Boolean(telexQuery) && telexQuery !== query;
     const genFilter = elements.filterGen.value;
     const hasFilter = Boolean(query) || genFilter !== 'all';
     const frag = document.createDocumentFragment();
@@ -1782,7 +1812,15 @@ function renderTree(filterText = '') {
     const visiblePtrs = new Set();
     for (const entry of nodeIndex) {
         const matchesGen = genFilter === 'all' || entry.gen === parseInt(genFilter);
-        const matchesText = !query || entry.normName.includes(query) || entry.normVo.includes(query) || entry.normNote.includes(query);
+        const matchesText = !query
+            || entry.normName.includes(query)
+            || entry.normVo.includes(query)
+            || entry.normNote.includes(query)
+            || (hasTelexAlt && (
+                entry.normName.includes(telexQuery)
+                || entry.normVo.includes(telexQuery)
+                || entry.normNote.includes(telexQuery)
+            ));
         if (matchesGen && matchesText) {
             const parts = entry.ptr === '__root__' ? [] : entry.ptr.split('-');
             let ptr = '__root__';
