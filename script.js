@@ -976,6 +976,7 @@ let extModalMode = 'add';
 
 const nodeIndex = [];
 const nodeMap = new Map();
+const elToPtrMap = new WeakMap();
 
 const elements = {
     treeContainer: document.getElementById('tree-container'),
@@ -1011,10 +1012,15 @@ function buildNodeIndex() {
     nodeMap.clear();
     if (!xmlDoc) return;
 
-    function walk(el) {
-        for (const ch of el.children) {
+    elToPtrMap.set(xmlDoc.documentElement, '__root__');
+
+    function walk(el, parentPtr) {
+        const children = el.children;
+        for (let idx = 0; idx < children.length; idx++) {
+            const ch = children[idx];
+            const ptr = parentPtr === '__root__' ? String(idx) : `${parentPtr}-${idx}`;
+            elToPtrMap.set(ch, ptr);
             if (!/^F\d+$/.test(ch.tagName)) continue;
-            const ptr = elToPtr(ch);
             const gen = parseInt(ch.tagName.slice(1));
             const name = ch.getAttribute('Name') || '';
             const vo = ch.getAttribute('VoChong') || '';
@@ -1027,10 +1033,10 @@ function buildNodeIndex() {
             };
             nodeIndex.push(entry);
             nodeMap.set(ptr, entry);
-            walk(ch);
+            walk(ch, ptr);
         }
     }
-    walk(xmlDoc.documentElement);
+    walk(xmlDoc.documentElement, '__root__');
 }
 
 function isDefaultOrEmptyImage(path) {
@@ -1065,9 +1071,12 @@ function normalizeValue(str) {
 
 function elToPtr(el) {
     if (!xmlDoc || el === xmlDoc.documentElement) return '__root__';
+    if (elToPtrMap.has(el)) return elToPtrMap.get(el);
+    const rootEl = (el && el.ownerDocument) ? el.ownerDocument.documentElement : xmlDoc.documentElement;
+    if (el === rootEl) return '__root__';
     const parts = [];
     let cur = el;
-    while (cur && cur !== xmlDoc.documentElement) {
+    while (cur && cur !== rootEl) {
         const parent = cur.parentElement;
         if (!parent) break;
         const idx = [...parent.children].indexOf(cur);
@@ -1242,32 +1251,48 @@ async function autoFetchXml(showNotify = false) {
         }
     };
 
+    const serializeXml = (doc) => doc ? new XMLSerializer().serializeToString(doc) : '';
+
     try {
-        let updated = false;
+        let fetchedAny = false;
+        let changed = false;
+
         const gDoc = await loadDoc('GiaPha.xml');
         if (gDoc) {
-            xmlDoc = gDoc;
-            await saveXmlToDB(xmlDoc, 'xmlData');
-            updated = true;
+            fetchedAny = true;
+            if (!xmlDoc || serializeXml(gDoc) !== serializeXml(xmlDoc)) {
+                xmlDoc = gDoc;
+                await saveXmlToDB(xmlDoc, 'xmlData');
+                changed = true;
+            }
         }
 
         const eDoc = await loadDoc('Ext_Familys.xml');
         if (eDoc) {
-            extFamiliesDoc = eDoc;
-            await saveXmlToDB(extFamiliesDoc, 'extFamilies');
-            updated = true;
+            fetchedAny = true;
+            if (!extFamiliesDoc || serializeXml(eDoc) !== serializeXml(extFamiliesDoc)) {
+                extFamiliesDoc = eDoc;
+                await saveXmlToDB(extFamiliesDoc, 'extFamilies');
+                changed = true;
+            }
         }
 
         const nDoc = await loadDoc('NgayKyDo.xml');
         if (nDoc) {
-            ngayKyDoDoc = nDoc;
-            await saveXmlToDB(ngayKyDoDoc, 'ngayKyDo');
-            updated = true;
+            fetchedAny = true;
+            if (!ngayKyDoDoc || serializeXml(nDoc) !== serializeXml(ngayKyDoDoc)) {
+                ngayKyDoDoc = nDoc;
+                await saveXmlToDB(ngayKyDoDoc, 'ngayKyDo');
+                changed = true;
+            }
         }
 
-        if (updated) {
+        if (changed) {
             initApp();
             if (showNotify) showToast('✅ Đã cập nhật dữ liệu mới nhất từ máy chủ!');
+            return true;
+        } else if (fetchedAny) {
+            if (showNotify) showToast('✅ Dữ liệu đã là bản mới nhất!');
             return true;
         } else {
             if (showNotify) showToast('Không tìm thấy file XML trên máy chủ');
@@ -1462,6 +1487,7 @@ async function init() {
     let searchDebounceTimer = null;
     let lastHasSearchText = false;
     let lastScheduledKey = null;
+    let isSearchComposing = false;
 
     const updateClearButton = (hasText) => {
         if (hasText === lastHasSearchText) return;
@@ -1472,6 +1498,7 @@ async function init() {
     const scheduleSearch = (val, immediate = false) => {
         updateClearButton(Boolean(val));
         clearTimeout(searchDebounceTimer);
+        if (!xmlDoc) return;
         const key = `${normalizeValue(val)}|${elements.filterGen.value}`;
         if (immediate) {
             if (key === lastScheduledKey) return;
@@ -1479,6 +1506,7 @@ async function init() {
             renderTree(val);
         } else {
             searchDebounceTimer = setTimeout(() => {
+                if (isSearchComposing || !xmlDoc) return;
                 const curVal = elements.searchInput.value;
                 const curKey = `${normalizeValue(curVal)}|${elements.filterGen.value}`;
                 if (curKey === lastScheduledKey) return;
@@ -1488,22 +1516,40 @@ async function init() {
         }
     };
 
+    elements.searchInput.addEventListener('compositionstart', () => {
+        isSearchComposing = true;
+        clearTimeout(searchDebounceTimer);
+    });
     elements.searchInput.addEventListener('input', (e) => {
+        updateClearButton(Boolean(e.target.value));
+        if (e.isComposing) {
+            isSearchComposing = true;
+            clearTimeout(searchDebounceTimer);
+            return;
+        }
+        isSearchComposing = false;
         scheduleSearch(e.target.value, false);
     });
     elements.searchInput.addEventListener('compositionend', (e) => {
+        isSearchComposing = false;
         scheduleSearch(e.target.value, false);
     });
+    elements.searchInput.addEventListener('blur', () => {
+        isSearchComposing = false;
+    });
     elements.searchInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && !isSearchComposing && !e.isComposing && e.keyCode !== 229) {
             scheduleSearch(elements.searchInput.value, true);
         }
     });
     elements.searchInput.addEventListener('change', (e) => {
-        scheduleSearch(e.target.value, false);
+        if (!isSearchComposing) {
+            scheduleSearch(e.target.value, false);
+        }
     });
     elements.btnClearSearch.onclick = (e) => {
         e.stopPropagation();
+        isSearchComposing = false;
         elements.searchInput.value = '';
         updateClearButton(false);
         clearTimeout(searchDebounceTimer);
@@ -1558,9 +1604,7 @@ async function init() {
 
     setupResizer();
 
-    if (IS_WEB_SERVER) {
-        await loadGitHubRepoTree(false);
-    } else {
+    if (!IS_WEB_SERVER) {
         await loadImagesFromDB();
     }
 
@@ -1570,9 +1614,10 @@ async function init() {
     if (xmlDoc) initApp();
 
     if (IS_WEB_SERVER) {
-        autoFetchXml(false).then(loaded => {
-            if (loaded && !xmlDoc) initApp();
+        loadGitHubRepoTree(false).then(() => {
+            if (repoTreeLoaded && selectedNode) renderDetail(selectedNode);
         });
+        autoFetchXml(false);
     }
 }
 
@@ -1608,9 +1653,14 @@ async function loadMultipleFiles(files) {
 
 function initApp() {
     elements.loadOverlay.style.display = 'none';
+    const prevPtr = selectedNode ? elToPtr(selectedNode) : null;
     buildNodeIndex();
-    renderTree();
     updateStats();
+    const curQuery = elements.searchInput ? elements.searchInput.value : '';
+    renderTree(curQuery);
+    if (selectedNode && selectedNode.ownerDocument !== xmlDoc) {
+        selectedNode = prevPtr ? ptrToEl(prevPtr) : null;
+    }
     if (!selectedNode && xmlDoc && xmlDoc.documentElement.firstElementChild) {
         selectMember(xmlDoc.documentElement.firstElementChild, false);
     } else if (selectedNode) {
@@ -1634,12 +1684,16 @@ function updateStats() {
     elements.statTotal.textContent = total;
     elements.statGen.textContent = maxGen;
 
+    const prevGen = elements.filterGen.value || 'all';
     elements.filterGen.innerHTML = '<option value="all">Tất cả thế hệ</option>';
     for (let i = 0; i <= maxGen; i++) {
         const opt = document.createElement('option');
         opt.value = i;
         opt.textContent = 'Đời F' + i;
         elements.filterGen.appendChild(opt);
+    }
+    if ([...elements.filterGen.options].some(o => o.value === prevGen)) {
+        elements.filterGen.value = prevGen;
     }
 }
 
