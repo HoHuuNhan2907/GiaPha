@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grap 3 đời - Gia Phả</title>
+<link rel="icon" type="image/jpeg" href="app_icon.png.jpg">
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<link rel="stylesheet" href="style.css?v=20261209_3">
+<style>
+:root,body{--bg:var(--bg-deep);--panel:var(--bg-panel);--line:var(--border);--text:var(--text-primary);--dim:var(--text-muted);--gold:var(--accent-light)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);overflow:hidden}
+header{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:.95rem;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{color:var(--dim);font-weight:400}
+header h1 b{color:var(--gold)}
+button,label.chk{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#1b1408}
+button.on{background:var(--accent-glow);border-color:var(--accent)}
+button,label.chk{flex-shrink:0;white-space:nowrap}
+@media (max-width:600px){.lbl{display:none}header{flex-wrap:wrap;row-gap:4px}header h1{order:-1;flex-basis:100%;font-size:.85rem}#btn-back{margin-right:auto}#info{left:10px;right:10px;width:auto}}
+
+.seg{display:flex;align-items:center;flex-shrink:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 9px;min-width:30px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#1b1408;font-weight:700}
+.seg .lbl{padding:0 8px 0 4px;font-size:.8rem;color:var(--dim)}
+#net{flex:1;min-height:0}
+#legend{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.75rem;color:var(--dim);line-height:1.7}
+#legend.show{display:block}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+#info{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:none;font-size:.85rem}
+#info h3{margin:0 0 4px;font-size:1rem}
+#info .rel{color:var(--gold);margin-bottom:6px}
+#info .note{color:var(--dim);white-space:pre-wrap;margin-bottom:8px}
+#info .row{display:flex;gap:6px;flex-wrap:wrap}
+#empty{padding:40px;text-align:center;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <button id="btn-back" title="Về gia phả">⬅️<span class="lbl"> Về gia phả</span></button>
+  <h1>🕸️ <b id="focus-name"></b> <small id="focus-count"></small></h1>
+  <div class="seg" id="seg-depth" title="Số đời trên / dưới"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><span class="lbl"> đời</span></div>
+  <button id="btn-ext" class="on" title="Hiện/ẩn thông gia, bà con">👪<span class="lbl"> Thông gia</span></button>
+  <button id="btn-sp" class="on" title="Hiện/ẩn vợ/chồng">💍<span class="lbl"> Vợ/chồng</span></button>
+  <button id="btn-fit" title="Vừa màn hình">🔍</button>
+  <button id="btn-legend" title="Chú thích màu">ℹ️</button>
+</header>
+<div id="net"></div>
+<div id="legend">
+  <div><i style="background:#f5b942"></i>Người đang xem</div>
+  <div><i style="background:#6c8cff"></i>Trực hệ (tổ tiên / con cháu)</div>
+  <div><i style="background:#3fb68b"></i>Họ hàng trong gia phả</div>
+  <div><i style="background:#e26da8"></i>Vợ / chồng</div>
+  <div><i style="background:#a37cf0"></i>Thông gia / bà con (Ext)</div>
+  <div>— cha mẹ → con &nbsp; ┄ vợ chồng / anh em</div>
+</div>
+<div id="info"></div>
+
+<script>
+const P = (() => { try { return JSON.parse(localStorage.getItem('gp_graph3') || 'null'); } catch (e) { return null; } })();
+let DEPTH = (() => { try { const d = +localStorage.getItem('gp_graph3_depth'); return [1, 2, 3].includes(d) ? d : 3; } catch (e) { return 3; } })();
+const GEN_LABEL = { '-3': 'Cụ', '-2': 'Ông/Bà', '-1': 'Cha/Mẹ', '1': 'Con', '2': 'Cháu', '3': 'Chắt' };
+const COLOR = { focus: '#f5b942', line: '#6c8cff', kin: '#3fb68b', spouse: '#e26da8', ext: '#a37cf0' };
+let gDoc, eDoc, focusEl, network;
+
+const isMember = el => el && /^F\d+$/.test(el.tagName);
+const genOf = el => parseInt(el.tagName.slice(1), 10);
+const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const validName = v => v && v.trim() && !/new_/i.test(v);
+
+function elToPtr(el) {
+  const parts = [];
+  for (let cur = el; cur && cur !== gDoc.documentElement; cur = cur.parentElement)
+    parts.unshift([...cur.parentElement.children].indexOf(cur));
+  return parts.join('-');
+}
+function ptrToEl(ptr) {
+  let cur = gDoc.documentElement;
+  for (const i of String(ptr).split('-').map(Number)) { if (!cur || !cur.children[i]) return null; cur = cur.children[i]; }
+  return cur;
+}
+function imgUrl(raw) {
+  if (!raw || /macdinh/i.test(raw)) return '';
+  if (P.imgs && P.imgs[raw]) return P.imgs[raw];
+  return raw.replace(/\\/g, '/').replace(/^\.\//, '');
+}
+function avatar(name, color) {
+  const ch = (String(name).trim().split(' ').pop() || '?')[0].toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="${color}"/><text x="40" y="52" font-size="34" font-family="sans-serif" fill="#fff" text-anchor="middle">${esc(ch)}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function relOffset(q) {
+  q = norm(q);
+  if (/cha|mẹ|bố|má/.test(q)) return -1;
+  if (/^(ông|bà)(\s|$)/.test(q)) return -2;
+  if (/cháu|con|trai|gái/.test(q)) return 1;
+  return 0;
+}
+function findFamily(name, path) {
+  if (!eDoc) return null;
+  const fams = [...eDoc.querySelectorAll('Family')];
+  return fams.find(f => norm(f.getAttribute('Name')) === norm(name)) ||
+         (path ? fams.find(f => norm(f.getAttribute('path')) === norm(path)) : null);
+}
+
+function build() {
+  const showExt = document.getElementById('btn-ext').classList.contains('on');
+  const showSp = document.getElementById('btn-sp').classList.contains('on');
+  const nodes = [], edges = [], meta = {};
+  const g0 = genOf(focusEl);
+  const lineSet = new Set();
+  for (let a = focusEl; isMember(a); a = a.parentElement) lineSet.add(a);
+  (function d(el) { lineSet.add(el); if (genOf(el) - g0 < DEPTH) [...el.children].filter(isMember).forEach(d); })(focusEl);
+
+  const add = (id, name, level, kind, img, extra) => {
+    const color = COLOR[kind];
+    nodes.push({ id, label: name, level, shape: 'circularImage', image: img || avatar(name, color),
+      brokenImage: avatar(name, color), size: kind === 'focus' ? 34 : 24,
+      borderWidth: kind === 'focus' ? 5 : 3, color: { border: color, background: color, highlight: { border: '#fff', background: color } },
+      font: { color: getComputedStyle(document.body).color, size: kind === 'focus' ? 16 : 13, strokeWidth: 3, strokeColor: getComputedStyle(document.body).backgroundColor } });
+    meta[id] = Object.assign({ name, level, kind }, extra);
+  };
+  const solid = (from, to) => edges.push({ from, to, arrows: 'to', color: { color: '#7a809e' }, width: 1.5 });
+  const dashed = (from, to, c) => edges.push({ from, to, dashes: true, color: { color: c || '#e26da8' }, width: 1.5, smooth: false });
+
+  let top = focusEl;
+  for (let i = 0; i < DEPTH && isMember(top.parentElement); i++) top = top.parentElement;
+
+  (function walk(el) {
+    const off = genOf(el) - g0;
+    if (off > DEPTH) return;
+    const ptr = elToPtr(el), id = 'm:' + ptr, name = el.getAttribute('Name') || '(Chưa đặt tên)';
+    const kind = el === focusEl ? 'focus' : lineSet.has(el) ? 'line' : 'kin';
+    const rel = el === focusEl ? 'Người đang xem' : (lineSet.has(el) ? (GEN_LABEL[off] || '') + ' (trực hệ)' : 'Họ hàng');
+    add(id, name, off + 3, kind, imgUrl(el.getAttribute('Anh')),
+      { ptr, rel: rel + ` · Đời ${genOf(el)} (${off > 0 ? '+' : ''}${off})`, note: el.getAttribute('Note') || '' });
+
+    let spouseId = null;
+    const vc = el.getAttribute('VoChong');
+    if (showSp && validName(vc)) {
+      spouseId = 's:' + ptr;
+      add(spouseId, vc, off + 3, 'spouse', imgUrl(el.getAttribute('Anh_VoChong')), { rel: 'Vợ/chồng của ' + name, ptr });
+      dashed(id, spouseId);
+    }
+    if (showExt) addExt(el, id, name, off, spouseId);
+
+    [...el.children].filter(isMember).forEach(c => { if (genOf(c) - g0 <= DEPTH) { walk(c); solid(id, 'm:' + elToPtr(c)); } });
+  })(top);
+
+  function addExt(el, anchorId, anchorName, off, spouseId) {
+    const fam = findFamily(anchorName, el.getAttribute('Path'));
+    if (!fam) return;
+    const famKey = 'e:' + elToPtr(el) + ':';
+    const parents = [];
+    const tops = [...fam.children].filter(n => n.tagName === 'Nguoi');
+    // Vợ/chồng trong Ext dùng làm nút vợ/chồng nếu XML chưa có
+    tops.forEach(n => {
+      const q = norm(n.getAttribute('quanHe'));
+      if ((q === 'vợ' || q === 'chồng') && showSp) {
+        if (spouseId && norm(meta[spouseId].name) === norm(n.getAttribute('Name'))) { n._gid = spouseId; return; }
+        const id = famKey + n.getAttribute('ID');
+        add(id, n.getAttribute('Name'), off + 3, 'spouse', imgUrl(n.getAttribute('Anh')), { rel: q + ' của ' + anchorName, note: n.getAttribute('Note') });
+        dashed(anchorId, id); n._gid = id; if (!spouseId) spouseId = id;
+      }
+    });
+    const inLaw = spouseId || anchorId;
+    tops.forEach(n => { if (!n._gid && relOffset(n.getAttribute('quanHe')) === -1) parents.push(n); });
+    (function place(list, parentGid, parentLevel) {
+      list.forEach(n => {
+        if (n._gid) return;
+        const q = n.getAttribute('quanHe') || '';
+        const level = parentGid ? parentLevel + 1 : off + 3 + relOffset(q);
+        if (level < 3 - DEPTH || level > 3 + DEPTH) return;
+        const id = famKey + n.getAttribute('ID') + ':' + Math.random().toString(36).slice(2, 6);
+        n._gid = id;
+        add(id, n.getAttribute('Name'), level, 'ext', imgUrl(n.getAttribute('Anh')), { rel: q + ' — bên ' + anchorName, note: n.getAttribute('Note') });
+        const lvOff = level - (off + 3);
+        if (parentGid) solid(parentGid, id);
+        else if (lvOff < 0) solid(id, /vợ|chồng/i.test(q) ? inLaw : anchorId);
+        else if (lvOff === 0) {
+          const par = parents.find(p => p._gid && /vợ|chồng/i.test(q) === /vợ|chồng/i.test(p.getAttribute('quanHe')));
+          par ? solid(par._gid, id) : dashed(/vợ|chồng/i.test(q) ? inLaw : anchorId, id, '#a37cf0');
+        } else solid(anchorId, id);
+        const vc = n.getAttribute('Vochong') || n.getAttribute('VoChong');
+        if (showSp && validName(vc)) { const sid = id + ':vc'; add(sid, vc, level, 'spouse', '', { rel: 'Vợ/chồng của ' + n.getAttribute('Name') }); dashed(id, sid); }
+        place([...n.children].filter(c => c.tagName === 'Nguoi'), id, level);
+      });
+    })([...parents, ...tops.filter(n => !parents.includes(n))], null, 0);
+    tops.forEach(function clr(n) { delete n._gid; [...n.children].forEach(clr); });
+  }
+  return { nodes, edges, meta };
+}
+
+function render() {
+  const { nodes, edges, meta } = build();
+  document.getElementById('focus-name').textContent = focusEl.getAttribute('Name');
+  document.getElementById('focus-count').textContent = `· ${nodes.length} người`;
+  document.title = `Grap ${DEPTH} đời - ` + focusEl.getAttribute('Name');
+  document.getElementById('info').style.display = 'none';
+  const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) };
+  const options = {
+    layout: { hierarchical: { direction: 'UD', sortMethod: 'directed', levelSeparation: 160, nodeSpacing: 120, treeSpacing: 160, shakeTowards: 'roots' } },
+    physics: false,
+    edges: { smooth: { type: 'cubicBezier', forceDirection: 'vertical', roundness: 0.4 } },
+    interaction: { hover: true, navigationButtons: false, keyboard: true }
+  };
+  if (network) network.destroy();
+  network = new vis.Network(document.getElementById('net'), data, options);
+  network.once('afterDrawing', () => network.focus(nodes[0] && nodes.find(n => meta[n.id].kind === 'focus').id, { scale: 0.9 }));
+  network.on('click', p => showInfo(p.nodes[0] ? meta[p.nodes[0]] : null));
+  network.on('doubleClick', p => { const m = p.nodes[0] && meta[p.nodes[0]]; if (m && m.ptr && p.nodes[0].startsWith('m:')) recenter(m.ptr); });
+}
+
+function showInfo(m) {
+  const box = document.getElementById('info');
+  if (!m) { box.style.display = 'none'; return; }
+  const isCore = m.ptr && (m.kind === 'line' || m.kind === 'kin' || m.kind === 'focus');
+  box.innerHTML = `<h3>${esc(m.name)}</h3><div class="rel">${esc(m.rel)}</div>
+    ${m.note ? `<div class="note">${esc(String(m.note).replace(/&#13;&#10;|\r\n/g, '\n'))}</div>` : ''}
+    <div class="row">${isCore && m.kind !== 'focus' ? '<button class="primary" id="i-center">🎯 Lấy làm trung tâm</button>' : ''}
+    ${m.ptr ? '<button id="i-open">📖 Mở trong gia phả</button>' : ''}</div>`;
+  box.style.display = 'block';
+  const c = document.getElementById('i-center'); if (c) c.onclick = () => recenter(m.ptr);
+  const o = document.getElementById('i-open'); if (o) o.onclick = () => goBack(m.ptr);
+}
+function recenter(ptr) { const el = ptrToEl(ptr); if (el) { focusEl = el; P.focusPtr = ptr; try { localStorage.setItem('gp_graph3', JSON.stringify(P)); } catch (e) {} render(); } }
+function goBack(ptr) { try { localStorage.setItem('gp_graph3_return', ptr || P.focusPtr); } catch (e) {} location.href = 'index.html'; }
+
+document.getElementById('btn-back').onclick = () => goBack();
+document.getElementById('btn-fit').onclick = () => network && network.fit({ animation: true });
+['btn-ext', 'btn-sp'].forEach(id => document.getElementById(id).onclick = e => { e.currentTarget.classList.toggle('on'); render(); });
+function syncSeg() { document.querySelectorAll('#seg-depth button').forEach(b => b.classList.toggle('on', +b.dataset.d === DEPTH)); }
+document.querySelectorAll('#seg-depth button').forEach(b => b.onclick = () => {
+  DEPTH = +b.dataset.d; syncSeg();
+  try { localStorage.setItem('gp_graph3_depth', DEPTH); } catch (e) {}
+  render();
+});
+syncSeg();
+document.getElementById('btn-legend').onclick = () => document.getElementById('legend').classList.toggle('show');
+document.getElementById('legend').onclick = () => document.getElementById('legend').classList.remove('show');
+try { const t = localStorage.getItem('GiaPhaTheme'); if (t && t !== 'default') document.body.setAttribute('data-theme', t); } catch (e) {}
+if (window.innerWidth > 600) document.getElementById('legend').classList.add('show');
+
+(function init() {
+  if (!P || !P.giapha || typeof vis === 'undefined') {
+    document.getElementById('net').innerHTML = '<div id="empty">Chưa có dữ liệu. Hãy mở trang gia phả, chọn một người rồi bấm “Grap 3 đời”.</div>';
+    return;
+  }
+  const dp = new DOMParser();
+  gDoc = dp.parseFromString(P.giapha, 'application/xml');
+  eDoc = P.ext ? dp.parseFromString(P.ext, 'application/xml') : null;
+  if (eDoc && eDoc.querySelector('parsererror')) eDoc = null;
+  focusEl = ptrToEl(P.focusPtr);
+  if (!isMember(focusEl)) focusEl = gDoc.documentElement.firstElementChild;
+  render();
+})();
+</script>
+</body>
+</html>

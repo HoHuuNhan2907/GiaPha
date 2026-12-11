@@ -1764,6 +1764,7 @@ async function init() {
     document.getElementById('btn-export-xml').onclick = exportXML;
     document.getElementById('btn-export-kydo').onclick = exportNgayKyDoXML;
     document.getElementById('btn-export-ext').onclick = exportExtFamilysXML;
+    document.getElementById('btn-graph3').onclick = openGraph3;
     document.getElementById('btn-load-images').onclick = openImagePickerModal;
     document.getElementById('btn-load-images-overlay').onclick = openImagePickerModal;
 
@@ -2049,6 +2050,17 @@ function initApp() {
     renderTree(curQuery);
     if (selectedNode && selectedNode.ownerDocument !== xmlDoc) {
         selectedNode = prevPtr ? ptrToEl(prevPtr) : null;
+    }
+    if (!selectedNode && xmlDoc) {
+        // Quay về từ trang Grap 3 đời: chọn lại người đã xem
+        try {
+            const back = localStorage.getItem('gp_graph3_return');
+            if (back) {
+                localStorage.removeItem('gp_graph3_return');
+                const backEl = ptrToEl(back);
+                if (backEl && backEl !== xmlDoc.documentElement) { selectMember(backEl, true); return; }
+            }
+        } catch (e) { }
     }
     if (!selectedNode && xmlDoc && xmlDoc.documentElement.firstElementChild) {
         selectMember(xmlDoc.documentElement.firstElementChild, false);
@@ -2375,6 +2387,7 @@ function renderDetail(el) {
         <button class="btn btn-ghost btn-sm" id="btn-edit-member">✏️ Chỉnh sửa</button>
         <button class="btn btn-primary btn-sm" id="btn-add-child">➕ Thêm con</button>
         <button class="btn btn-danger btn-sm" id="btn-delete-member">🗑️ Xóa</button>
+        <button class="btn btn-primary btn-sm" id="btn-graph3-detail">🕸️ Grap 3 đời</button>
     `;
     card.appendChild(actionsBox);
     elements.detailContent.appendChild(card);
@@ -2382,6 +2395,7 @@ function renderDetail(el) {
     document.getElementById('btn-edit-member').onclick = () => openEditModal(el);
     document.getElementById('btn-add-child').onclick = () => openAddChildModal(el);
     document.getElementById('btn-delete-member').onclick = () => handleDeleteMember(el);
+    document.getElementById('btn-graph3-detail').onclick = openGraph3;
 
     // 3. Children Grid
     const children = [...el.children].filter(c => /^F\d+$/.test(c.tagName));
@@ -3114,3 +3128,42 @@ function setupResizer() {
 
 // Khởi chạy ứng dụng
 init();
+
+
+/* ==========================================================================
+   GRAP 3 ĐỜI — chuyển dữ liệu sang graph.html
+   ========================================================================== */
+function openGraph3() {
+    if (!xmlDoc || !selectedNode || selectedNode === xmlDoc.documentElement) {
+        showToast('⚠️ Hãy chọn một thành viên trước');
+        return;
+    }
+    const ser = new XMLSerializer();
+    const imgs = {};
+    [xmlDoc, extFamiliesDoc].forEach(d => {
+        if (!d) return;
+        d.querySelectorAll('[Anh],[Anh_VoChong]').forEach(e => {
+            ['Anh', 'Anh_VoChong'].forEach(a => {
+                const raw = e.getAttribute(a);
+                if (raw && !(raw in imgs)) {
+                    const u = resolveImageUrl(raw);
+                    if (u) imgs[raw] = u;
+                }
+            });
+        });
+    });
+    const payload = {
+        giapha: ser.serializeToString(xmlDoc),
+        ext: extFamiliesDoc ? ser.serializeToString(extFamiliesDoc) : '',
+        focusPtr: elToPtr(selectedNode),
+        imgs
+    };
+    const save = () => localStorage.setItem('gp_graph3', JSON.stringify(payload));
+    try { save(); }
+    catch (e) {
+        // Ảnh dạng data: quá lớn -> bỏ bớt ảnh nhúng
+        for (const k in imgs) if (String(imgs[k]).startsWith('data:')) delete imgs[k];
+        try { save(); } catch (e2) { showToast('❌ Không đủ bộ nhớ để mở đồ thị'); return; }
+    }
+    window.location.href = 'graph.html';
+}

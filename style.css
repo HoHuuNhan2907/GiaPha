@@ -1297,3 +1297,7 @@ textarea:focus {
     margin-top: 16px;
     border-radius: var(--radius-md);
 }
+
+/* Nút Grap 3 đời: chỉ hiện icon trên điện thoại */
+#btn-graph3 { white-space: nowrap; }
+@media (max-width: 768px) { #btn-graph3 .lbl-wide { display: none; } }
