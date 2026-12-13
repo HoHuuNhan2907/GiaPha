@@ -20,13 +20,31 @@ button,label.chk{background:transparent;color:var(--text);border:1px solid var(-
 button.primary{background:var(--accent);border-color:var(--accent);color:#1b1408}
 button.on{background:var(--accent-glow);border-color:var(--accent)}
 button,label.chk{flex-shrink:0;white-space:nowrap}
-@media (max-width:600px){.lbl{display:none}header{flex-wrap:wrap;row-gap:4px}header h1{order:-1;flex-basis:100%;font-size:.85rem}#btn-back{margin-right:auto}#info{left:10px;right:10px;width:auto}}
+@media (max-width:600px){.lbl{display:none}header button{padding:6px 8px}.seg button{padding:6px 8px;min-width:26px}header{flex-wrap:wrap;row-gap:4px}header h1{order:-1;flex-basis:100%;font-size:.85rem}#btn-back{margin-right:auto}#info{left:10px;right:10px;width:auto}}
 
 .seg{display:flex;align-items:center;flex-shrink:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;border-radius:0;padding:6px 9px;min-width:30px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--accent);color:#1b1408;font-weight:700}
 .seg .lbl{padding:0 8px 0 4px;font-size:.8rem;color:var(--dim)}
+#tree{flex:1;min-height:0;overflow:auto;padding:8px 8px 120px;-webkit-overflow-scrolling:touch}
+.tview #btn-fit,.tview #btn-legend,.tview #legend{display:none!important}
+.tnode{margin-left:12px;border-left:2px solid var(--line);padding-left:6px}
+#tree>.tnode{margin-left:0;border-left:0;padding-left:0}
+.tnode.collapsed>.tkids{display:none}
+.tkids{margin-top:4px}
+.tnode{margin-top:4px}
+.tcard{display:flex;align-items:center;gap:8px;background:var(--bg-card);border:1px solid var(--line);border-left:4px solid var(--c,#6c8cff);border-radius:10px;padding:6px 8px;cursor:pointer}
+.tcard img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.tcard .tm{flex:1;min-width:0}
+.tn{font-weight:600;font-size:.9rem;line-height:1.2}
+.ts{font-size:.75rem;color:var(--dim);line-height:1.3}
+.gb{font-size:.7rem;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:1px 5px;flex-shrink:0}
+.chev{background:none;border:0;padding:0 2px;width:20px;color:var(--dim);font-size:.9rem}
+.k-focus{--c:#f5b942;box-shadow:0 0 0 2px #f5b94266;background:var(--bg-hover)}
+.k-line{--c:#6c8cff}.k-kin{--c:#3fb68b}.k-ext{--c:#a37cf0}.k-spouse{--c:#e26da8}
+.tgh{font-size:.8rem;color:#a37cf0;padding:5px 6px;cursor:pointer;border:1px dashed #a37cf0aa;border-radius:8px;display:flex;gap:6px}
+.tgrp>.tgh .gc::before{content:'▾'}.tgrp.collapsed>.tgh .gc::before{content:'▸'}
 #net{flex:1;min-height:0}
 #legend{display:none;position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.75rem;color:var(--dim);line-height:1.7}
 #legend.show{display:block}
@@ -46,10 +64,12 @@ button,label.chk{flex-shrink:0;white-space:nowrap}
   <div class="seg" id="seg-depth" title="Số đời trên / dưới"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><span class="lbl"> đời</span></div>
   <button id="btn-ext" class="on" title="Hiện/ẩn thông gia, bà con">👪<span class="lbl"> Thông gia</span></button>
   <button id="btn-sp" class="on" title="Hiện/ẩn vợ/chồng">💍<span class="lbl"> Vợ/chồng</span></button>
+  <button id="btn-view" title="Đổi kiểu hiển thị: cây dọc / sơ đồ">🌳</button>
   <button id="btn-fit" title="Vừa màn hình">🔍</button>
   <button id="btn-legend" title="Chú thích màu">ℹ️</button>
 </header>
 <div id="net"></div>
+<div id="tree" style="display:none"></div>
 <div id="legend">
   <div><i style="background:#f5b942"></i>Người đang xem</div>
   <div><i style="background:#6c8cff"></i>Trực hệ (tổ tiên / con cháu)</div>
@@ -63,6 +83,7 @@ button,label.chk{flex-shrink:0;white-space:nowrap}
 <script>
 const P = (() => { try { return JSON.parse(localStorage.getItem('gp_graph3') || 'null'); } catch (e) { return null; } })();
 let DEPTH = (() => { try { const d = +localStorage.getItem('gp_graph3_depth'); return [1, 2, 3].includes(d) ? d : 3; } catch (e) { return 3; } })();
+let VIEW = (() => { try { const v = localStorage.getItem('gp_graph3_view'); if (v === 'tree' || v === 'graph') return v; } catch (e) {} return window.innerWidth <= 600 ? 'tree' : 'graph'; })();
 const GEN_LABEL = { '-3': 'Cụ', '-2': 'Ông/Bà', '-1': 'Cha/Mẹ', '1': 'Con', '2': 'Cháu', '3': 'Chắt' };
 const COLOR = { focus: '#f5b942', line: '#6c8cff', kin: '#3fb68b', spouse: '#e26da8', ext: '#a37cf0' };
 let gDoc, eDoc, focusEl, network;
@@ -123,7 +144,7 @@ function build() {
       brokenImage: avatar(name, color), size: kind === 'focus' ? 34 : 24,
       borderWidth: kind === 'focus' ? 5 : 3, color: { border: color, background: color, highlight: { border: '#fff', background: color } },
       font: { color: getComputedStyle(document.body).color, size: kind === 'focus' ? 16 : 13, strokeWidth: 3, strokeColor: getComputedStyle(document.body).backgroundColor } });
-    meta[id] = Object.assign({ name, level, kind }, extra);
+    meta[id] = Object.assign({ name, level, kind, img: img || '' }, extra);
   };
   const solid = (from, to) => edges.push({ from, to, arrows: 'to', color: { color: '#7a809e' }, width: 1.5 });
   const dashed = (from, to, c) => edges.push({ from, to, dashes: true, color: { color: c || '#e26da8' }, width: 1.5, smooth: false });
@@ -138,13 +159,13 @@ function build() {
     const kind = el === focusEl ? 'focus' : lineSet.has(el) ? 'line' : 'kin';
     const rel = el === focusEl ? 'Người đang xem' : (lineSet.has(el) ? (GEN_LABEL[off] || '') + ' (trực hệ)' : 'Họ hàng');
     add(id, name, off + 3, kind, imgUrl(el.getAttribute('Anh')),
-      { ptr, rel: rel + ` · Đời ${genOf(el)} (${off > 0 ? '+' : ''}${off})`, note: el.getAttribute('Note') || '' });
+      { ptr, gen: genOf(el), tag: kind === 'line' ? (GEN_LABEL[off] || '') : '', rel: rel + ` · Đời ${genOf(el)} (${off > 0 ? '+' : ''}${off})`, note: el.getAttribute('Note') || '' });
 
     let spouseId = null;
     const vc = el.getAttribute('VoChong');
     if (showSp && validName(vc)) {
       spouseId = 's:' + ptr;
-      add(spouseId, vc, off + 3, 'spouse', imgUrl(el.getAttribute('Anh_VoChong')), { rel: 'Vợ/chồng của ' + name, ptr });
+      add(spouseId, vc, off + 3, 'spouse', imgUrl(el.getAttribute('Anh_VoChong')), { rel: 'Vợ/chồng của ' + name, ptr, spouseOf: id });
       dashed(id, spouseId);
     }
     if (showExt) addExt(el, id, name, off, spouseId);
@@ -164,7 +185,7 @@ function build() {
       if ((q === 'vợ' || q === 'chồng') && showSp) {
         if (spouseId && norm(meta[spouseId].name) === norm(n.getAttribute('Name'))) { n._gid = spouseId; return; }
         const id = famKey + n.getAttribute('ID');
-        add(id, n.getAttribute('Name'), off + 3, 'spouse', imgUrl(n.getAttribute('Anh')), { rel: q + ' của ' + anchorName, note: n.getAttribute('Note') });
+        add(id, n.getAttribute('Name'), off + 3, 'spouse', imgUrl(n.getAttribute('Anh')), { rel: q + ' của ' + anchorName, note: n.getAttribute('Note'), spouseOf: anchorId });
         dashed(anchorId, id); n._gid = id; if (!spouseId) spouseId = id;
       }
     });
@@ -178,7 +199,7 @@ function build() {
         if (level < 3 - DEPTH || level > 3 + DEPTH) return;
         const id = famKey + n.getAttribute('ID') + ':' + Math.random().toString(36).slice(2, 6);
         n._gid = id;
-        add(id, n.getAttribute('Name'), level, 'ext', imgUrl(n.getAttribute('Anh')), { rel: q + ' — bên ' + anchorName, note: n.getAttribute('Note') });
+        add(id, n.getAttribute('Name'), level, 'ext', imgUrl(n.getAttribute('Anh')), { rel: q + ' — bên ' + anchorName, note: n.getAttribute('Note'), anchor: anchorId, parent: parentGid });
         const lvOff = level - (off + 3);
         if (parentGid) solid(parentGid, id);
         else if (lvOff < 0) solid(id, /vợ|chồng/i.test(q) ? inLaw : anchorId);
@@ -187,7 +208,7 @@ function build() {
           par ? solid(par._gid, id) : dashed(/vợ|chồng/i.test(q) ? inLaw : anchorId, id, '#a37cf0');
         } else solid(anchorId, id);
         const vc = n.getAttribute('Vochong') || n.getAttribute('VoChong');
-        if (showSp && validName(vc)) { const sid = id + ':vc'; add(sid, vc, level, 'spouse', '', { rel: 'Vợ/chồng của ' + n.getAttribute('Name') }); dashed(id, sid); }
+        if (showSp && validName(vc)) { const sid = id + ':vc'; add(sid, vc, level, 'spouse', '', { rel: 'Vợ/chồng của ' + n.getAttribute('Name'), spouseOf: id }); dashed(id, sid); }
         place([...n.children].filter(c => c.tagName === 'Nguoi'), id, level);
       });
     })([...parents, ...tops.filter(n => !parents.includes(n))], null, 0);
@@ -202,6 +223,16 @@ function render() {
   document.getElementById('focus-count').textContent = `· ${nodes.length} người`;
   document.title = `Grap ${DEPTH} đời - ` + focusEl.getAttribute('Name');
   document.getElementById('info').style.display = 'none';
+  const treeEl = document.getElementById('tree'), netEl = document.getElementById('net');
+  document.body.classList.toggle('tview', VIEW === 'tree');
+  document.getElementById('btn-view').textContent = VIEW === 'tree' ? '🕸️' : '🌳';
+  if (VIEW === 'tree') {
+    netEl.style.display = 'none'; treeEl.style.display = 'block';
+    if (network) { network.destroy(); network = null; }
+    renderTree(edges, meta);
+    return;
+  }
+  netEl.style.display = ''; treeEl.style.display = 'none';
   const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) };
   const options = {
     layout: { hierarchical: { direction: 'UD', sortMethod: 'directed', levelSeparation: 160, nodeSpacing: 120, treeSpacing: 160, shakeTowards: 'roots' } },
@@ -214,6 +245,57 @@ function render() {
   network.once('afterDrawing', () => network.focus(nodes[0] && nodes.find(n => meta[n.id].kind === 'focus').id, { scale: 0.9 }));
   network.on('click', p => showInfo(p.nodes[0] ? meta[p.nodes[0]] : null));
   network.on('doubleClick', p => { const m = p.nodes[0] && meta[p.nodes[0]]; if (m && m.ptr && p.nodes[0].startsWith('m:')) recenter(m.ptr); });
+}
+
+function renderTree(edges, meta) {
+  const kids = {}, spouses = {}, extKids = {};
+  edges.forEach(e => { if (!e.dashes && e.from.startsWith('m:') && e.to.startsWith('m:')) (kids[e.from] = kids[e.from] || []).push(e.to); });
+  Object.entries(meta).forEach(([id, m]) => {
+    if (m.spouseOf) (spouses[m.spouseOf] = spouses[m.spouseOf] || []).push(m.name);
+    if (m.kind === 'ext') { const k = m.parent || m.anchor; (extKids[k] = extKids[k] || []).push(id); }
+  });
+  const countExt = id => (extKids[id] || []).reduce((n, c) => n + 1 + countExt(c), 0);
+  const mk = (tag, cls, html) => { const d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; };
+  let focusCard = null;
+
+  function branch(id, isExt) {
+    const m = meta[id];
+    const node = mk('div', 'tnode');
+    const card = mk('div', 'tcard k-' + m.kind);
+    const sp = (spouses[id] || []).map(n => '💍 ' + esc(n)).join(' · ');
+    const sub = [m.tag, sp, isExt ? esc(m.rel) : ''].filter(Boolean).join(' · ');
+    const img = m.img ? `<img src="${esc(m.img)}" alt="" onerror="this.onerror=null;this.src='${avatar(m.name, COLOR[m.kind])}'">` : `<img src="${avatar(m.name, COLOR[m.kind])}" alt="">`;
+    const sub2 = sub ? `<div class="ts">${sub}</div>` : '';
+    const chev = mk('button', 'chev', '');
+    card.append(chev);
+    card.insertAdjacentHTML('beforeend', `${img}<div class="tm"><div class="tn">${esc(m.name)}</div>${sub2}</div>${m.gen ? `<span class="gb">Đ${m.gen}</span>` : ''}`);
+    card.onclick = ev => { if (ev.target === chev) return; showInfo(m); };
+    node.append(card);
+    const body = mk('div', 'tkids');
+    const coreKids = (!isExt && kids[id]) || [];
+    coreKids.forEach(c => body.append(branch(c, false)));
+    const ex = extKids[id] || [];
+    if (ex.length && !isExt) {
+      const grp = mk('div', 'tnode tgrp collapsed');
+      const gh = mk('div', 'tgh', `<span class="gc"></span>👪 Thông gia / bà con (${countExt(id)})`);
+      const gb = mk('div', 'tkids');
+      ex.forEach(c => gb.append(branch(c, true)));
+      gh.onclick = () => grp.classList.toggle('collapsed');
+      grp.append(gh, gb); body.append(grp);
+    } else if (isExt) ex.forEach(c => body.append(branch(c, true)));
+    if (body.children.length) {
+      node.append(body);
+      chev.textContent = '▾';
+      chev.onclick = () => { node.classList.toggle('collapsed'); chev.textContent = node.classList.contains('collapsed') ? '▸' : '▾'; };
+    } else { chev.style.visibility = 'hidden'; }
+    if (m.kind === 'focus') focusCard = card;
+    return node;
+  }
+  const root = Object.keys(meta).find(id => meta[id].ptr && id.startsWith('m:') && !edges.some(e => !e.dashes && e.to === id && e.from.startsWith('m:')));
+  const treeEl = document.getElementById('tree');
+  treeEl.innerHTML = '';
+  treeEl.append(branch(root, false));
+  if (focusCard) setTimeout(() => focusCard.scrollIntoView({ block: 'center' }), 50);
 }
 
 function showInfo(m) {
@@ -241,6 +323,7 @@ document.querySelectorAll('#seg-depth button').forEach(b => b.onclick = () => {
   render();
 });
 syncSeg();
+document.getElementById('btn-view').onclick = () => { VIEW = VIEW === 'tree' ? 'graph' : 'tree'; try { localStorage.setItem('gp_graph3_view', VIEW); } catch (e) {} render(); };
 document.getElementById('btn-legend').onclick = () => document.getElementById('legend').classList.toggle('show');
 document.getElementById('legend').onclick = () => document.getElementById('legend').classList.remove('show');
 try { const t = localStorage.getItem('GiaPhaTheme'); if (t && t !== 'default') document.body.setAttribute('data-theme', t); } catch (e) {}
